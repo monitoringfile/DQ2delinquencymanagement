@@ -35,7 +35,7 @@
 
   <!-- Top Navigation Header: Deep Navy Blue & Bright Golden Yellow -->
   <header class="bg-[#0A2240] text-white shadow-md border-b-4 border-[#FFD100] sticky top-0 z-30">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+    <div class="max-w-[2100px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <div class="bg-[#FFD100]/15 border border-[#FFD100] p-2 rounded-lg text-[#FFD100]">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -44,21 +44,26 @@
         </div>
         <div>
           <h1 class="text-lg font-bold tracking-tight leading-tight text-white">Loan Portfolio Summary &amp; Drill-Down Analyzer</h1>
-          <p class="text-xs text-slate-300">Auto-strips first 6 rows &bull; Hierarchical summary figures &amp; click-to-inspect clients</p>
+          <p class="text-xs text-slate-300">Portfolio auto-strips first 6 rows &bull; Disbursement CSV keeps all rows &bull; Category disbursement &amp; portfolio size</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2.5 flex-wrap">
-        <button id="loadSampleBtn" type="button" class="text-xs font-semibold bg-[#0F2C59] hover:bg-[#163b75] text-[#FFD100] border border-[#FFD100]/40 px-3 py-2 rounded-lg transition cursor-pointer">
-          Load Sample Data
-        </button>
-        <label for="excelFileInput" class="cursor-pointer inline-flex items-center gap-2 bg-[#FFD100] hover:bg-[#F5B800] text-[#0A2240] text-xs sm:text-sm font-bold px-4 py-2 rounded-lg shadow-sm border border-[#0A2240]/20 transition">
+        <label for="excelFileInput" class="cursor-pointer inline-flex items-center gap-2 bg-[#FFD100] hover:bg-[#F5B800] text-[#0A2240] text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg shadow-sm border border-[#0A2240]/20 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
           </svg>
-          <span>Upload Excel File</span>
+          <span>Upload Portfolio</span>
         </label>
         <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+
+        <label for="disbursementFileInput" class="cursor-pointer inline-flex items-center gap-2 bg-[#0F2C59] hover:bg-[#163b75] text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg shadow-sm border border-[#FFD100]/70 transition">
+          <svg class="w-4 h-4 text-[#FFD100]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span id="disbursementBtnLabel">Upload Disbursement (.csv)</span>
+        </label>
+        <input id="disbursementFileInput" type="file" accept=".csv,text/csv" class="hidden" />
       </div>
     </div>
   </header>
@@ -67,32 +72,33 @@
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <main class="flex-1 max-w-[2100px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
     <!-- Empty State / Dropzone -->
     <section id="dropzoneSection" class="bg-white border-2 border-dashed border-slate-400 hover:border-[#0A2240] rounded-2xl p-10 text-center transition-colors shadow-sm">
-      <div class="max-w-lg mx-auto space-y-4">
+      <div class="max-w-2xl mx-auto space-y-4">
         <div class="w-14 h-14 bg-[#0A2240] border-2 border-[#FFD100] text-[#FFD100] rounded-2xl flex items-center justify-center mx-auto">
           <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
           </svg>
         </div>
         <div>
-          <h2 class="text-lg font-bold text-[#0A2240]">Upload Your Portfolio Excel Spreadsheet</h2>
+          <h2 class="text-lg font-bold text-[#0A2240]">Upload Your Portfolio &amp; Disbursement Files</h2>
           <p class="text-sm text-slate-600 mt-1">
-            Drag and drop your <code class="bg-slate-200/80 border border-slate-300 px-1.5 py-0.5 rounded text-[#0A2240] font-mono text-xs">.xlsx</code>, <code class="bg-slate-200/80 border border-slate-300 px-1.5 py-0.5 rounded text-[#0A2240] font-mono text-xs">.xls</code>, or <code class="bg-slate-200/80 border border-slate-300 px-1.5 py-0.5 rounded text-[#0A2240] font-mono text-xs">.csv</code> file here, or click <strong>Upload Excel File</strong> above.
+            Upload your portfolio spreadsheet (<code class="bg-slate-200/80 border border-slate-300 px-1.5 py-0.5 rounded text-[#0A2240] font-mono text-xs">.xlsx</code>, <code class="bg-slate-200/80 border border-slate-300 px-1.5 py-0.5 rounded text-[#0A2240] font-mono text-xs">.xls</code>, or <code class="bg-slate-200/80 border border-slate-300 px-1.5 py-0.5 rounded text-[#0A2240] font-mono text-xs">.csv</code>) and your Disbursement <code class="bg-slate-200/80 border border-slate-300 px-1.5 py-0.5 rounded text-[#0A2240] font-mono text-xs">.csv</code> file.
           </p>
         </div>
         <div class="bg-slate-100 border border-slate-300 rounded-xl p-3.5 text-left text-xs text-slate-700 space-y-1.5">
           <p class="font-semibold text-[#0A2240]">Automatic Processing &amp; Drill-Down Summary:</p>
           <ul class="list-disc list-inside space-y-1">
-            <li>Removes the <strong>first 6 rows</strong> automatically and promotes Row 7 as headers.</li>
-            <li>Evaluates exact formula using <strong>OLB principal</strong> &amp; <strong>Product name</strong>:
+            <li>Portfolio file removes the <strong>first 6 rows</strong> automatically and promotes Row 7 as headers.</li>
+            <li>Disbursement <strong>.csv</strong> file keeps <strong>all rows</strong> (no top rows removed; Row 1 is used as headers).</li>
+            <li>Evaluates classification formula using <strong>Days in arrears</strong>, <strong>Product name</strong>, and <strong>OLB principal</strong>:
               <code class="block mt-1 bg-white border border-slate-300 px-2 py-1 rounded text-[11px] font-mono text-[#0A2240] overflow-x-auto">
-                =IF(AND([@[Days in arrears]]&gt;=28,LEFT([@[Product name]],1)="M"),"PAR Reloan",IF(AND([@[Days in arrears]]&gt;=8,[@[Days in arrears]]&lt;=27),"8-27 Days",IF([@[OLB principal]]&lt;=500,"Below 500","1 - 7 Days")))
+                =IF(AND([@[Days in arrears]]&gt;=28,LEFT([@[Product name]],1)="M"),"PAR Reloan",IF(AND([@[Days in arrears]]&gt;=8,[@[Days in arrears]]&lt;=27),"8-27 Days",IF([@[OLB principal]]&lt;=500,"Below 500",IF(AND([@[Days in arrears]]&gt;=1,[@[Days in arrears]]&lt;=7),"1 - 7 Days",0))))
               </code>
             </li>
-            <li>Summarizes figures across <strong>District &rarr; Area &rarr; Branch &rarr; Credit Officer &rarr; Centre</strong>. Click any figure to view the matching client names.</li>
+            <li>Looks up <strong>Client name</strong> from the Disbursement <strong>.csv</strong> in the Portfolio file's <strong>Client name</strong> column, checks that <strong>Disbursement date</strong> (in any date format) matches the system <strong>Month and Year</strong>, and displays <strong>Actual Disbursement</strong> per category.</li>
           </ul>
         </div>
       </div>
@@ -103,25 +109,16 @@
 
       <!-- Multi-Level Hierarchy Filter Controls -->
       <section class="bg-white border border-slate-300 rounded-xl p-4 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 class="text-sm font-bold text-[#0A2240] flex items-center gap-2">
             <svg class="w-4 h-4 text-[#0A2240]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
             </svg>
             <span>Hierarchy Drill-Down Filters</span>
           </h2>
-          <div class="flex items-center gap-4">
-            <button id="exportSummaryBtn" type="button" class="text-xs font-bold text-[#0F2C59] hover:text-[#C81E1E] hover:underline cursor-pointer">
-              Export Summary (.xlsx)
-            </button>
-            <button id="resetFiltersBtn" type="button" class="text-xs font-bold text-[#0A2240] hover:text-[#C81E1E] hover:underline cursor-pointer">
-              Reset to All Districts
-            </button>
-          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-          <!-- District Filter -->
           <div>
             <label for="filterDistrict" class="block text-xs font-semibold text-[#0A2240] mb-1">1. District</label>
             <select id="filterDistrict" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-slate-100/80 text-[#0A2240] font-medium focus:outline-none focus:ring-2 focus:ring-[#FFD100]">
@@ -129,7 +126,6 @@
             </select>
           </div>
 
-          <!-- Area Filter -->
           <div>
             <label for="filterArea" class="block text-xs font-semibold text-[#0A2240] mb-1">2. Area</label>
             <select id="filterArea" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-slate-100/80 text-[#0A2240] font-medium focus:outline-none focus:ring-2 focus:ring-[#FFD100]">
@@ -137,7 +133,6 @@
             </select>
           </div>
 
-          <!-- Branch Filter -->
           <div>
             <label for="filterBranch" class="block text-xs font-semibold text-[#0A2240] mb-1">3. Branch</label>
             <select id="filterBranch" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-slate-100/80 text-[#0A2240] font-medium focus:outline-none focus:ring-2 focus:ring-[#FFD100]">
@@ -145,7 +140,6 @@
             </select>
           </div>
 
-          <!-- Credit Officer Filter -->
           <div>
             <label for="filterCreditOfficer" class="block text-xs font-semibold text-[#0A2240] mb-1">4. Credit Officer</label>
             <select id="filterCreditOfficer" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-slate-100/80 text-[#0A2240] font-medium focus:outline-none focus:ring-2 focus:ring-[#FFD100]">
@@ -153,7 +147,6 @@
             </select>
           </div>
 
-          <!-- Centre Filter -->
           <div>
             <label for="filterCentre" class="block text-xs font-semibold text-[#0A2240] mb-1">5. Centre</label>
             <select id="filterCentre" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-slate-100/80 text-[#0A2240] font-medium focus:outline-none focus:ring-2 focus:ring-[#FFD100]">
@@ -165,19 +158,15 @@
 
       <!-- Hierarchical Drill-Down Summary Table -->
       <section class="bg-white border border-slate-300 rounded-xl shadow-sm overflow-hidden flex flex-col">
-        <!-- Breadcrumb & Active Grouping Level Header -->
         <div class="px-4 py-3.5 border-b border-slate-300 bg-slate-100 flex flex-wrap items-center justify-between gap-3">
           <div class="space-y-1">
             <div class="flex items-center gap-2 flex-wrap">
               <span id="summaryLevelBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#0A2240] text-[#FFD100] border border-[#FFD100]/60">
                 District Summary
               </span>
-              <span class="text-xs text-slate-700">Click a name to drill down, or click any count figure to inspect clients</span>
+              <span class="text-xs text-slate-700">Click a name to drill down, click any count figure to inspect clients, or hover over Actual Disbursement</span>
             </div>
-            <!-- Interactive Breadcrumb Trail -->
-            <nav id="breadcrumbNav" aria-label="Hierarchy Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs text-slate-600">
-              <!-- Populated dynamically -->
-            </nav>
+            <nav id="breadcrumbNav" aria-label="Hierarchy Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs text-slate-600"></nav>
           </div>
 
           <div class="flex items-center gap-2">
@@ -190,18 +179,11 @@
           </div>
         </div>
 
-        <!-- Figures-Only Summary Table -->
         <div class="table-container overflow-x-auto">
           <table class="min-w-full divide-y divide-slate-200 text-xs">
-            <thead id="summaryTableHead" class="bg-slate-300/80 text-[#0A2240] font-bold uppercase tracking-wider">
-              <!-- Populated dynamically -->
-            </thead>
-            <tbody id="summaryTableBody" class="divide-y divide-slate-200 bg-white">
-              <!-- Populated dynamically -->
-            </tbody>
-            <tfoot id="summaryTableFoot" class="bg-[#0A2240] text-white font-bold border-t-2 border-[#FFD100]">
-              <!-- Grand Total Row Populated dynamically -->
-            </tfoot>
+            <thead id="summaryTableHead" class="bg-slate-300/80 text-[#0A2240] font-bold uppercase tracking-wider"></thead>
+            <tbody id="summaryTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
+            <tfoot id="summaryTableFoot" class="bg-[#0A2240] text-white font-bold border-t-2 border-[#FFD100]"></tfoot>
           </table>
         </div>
       </section>
@@ -209,10 +191,12 @@
     </div>
   </main>
 
-  <!-- Client List Modal Popup (Triggered when clicking any figure) -->
+  <!-- Hover Floating Tooltip for Category Actual Disbursement -->
+  <div id="hoverTooltip" class="fixed z-50 hidden pointer-events-none bg-[#0A2240] text-white border-2 border-[#FFD100] rounded-xl shadow-2xl p-3 text-xs max-w-xs space-y-1.5"></div>
+
+  <!-- Client List Modal Popup -->
   <div id="clientModalBackdrop" class="fixed inset-0 z-50 hidden bg-[#0A2240]/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-300 w-full max-w-5xl max-h-[88vh] flex flex-col overflow-hidden">
-      <!-- Modal Header -->
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-300 w-full max-w-6xl max-h-[88vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b-2 border-[#FFD100] bg-[#0A2240] text-white flex flex-wrap items-center justify-between gap-3">
         <div>
           <div class="flex items-center gap-2 flex-wrap">
@@ -237,10 +221,9 @@
         </div>
       </div>
 
-      <!-- Modal Search Bar -->
       <div class="px-5 py-2.5 border-b border-slate-300 bg-slate-100 flex flex-wrap items-center justify-between gap-3">
         <div class="relative flex-1 min-w-[220px] max-w-md">
-          <input id="modalSearchInput" type="text" placeholder="Search client name, ID, or centre..." class="w-full text-xs border border-slate-300 rounded-lg pl-8 pr-3 py-2 bg-white text-[#0A2240] focus:outline-none focus:ring-2 focus:ring-[#FFD100]" />
+          <input id="modalSearchInput" type="text" placeholder="Search client name, product, or centre..." class="w-full text-xs border border-slate-300 rounded-lg pl-8 pr-3 py-2 bg-white text-[#0A2240] focus:outline-none focus:ring-2 focus:ring-[#FFD100]" />
           <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
           </svg>
@@ -250,19 +233,13 @@
         </div>
       </div>
 
-      <!-- Modal Client Table -->
       <div class="table-container overflow-auto flex-1">
         <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
-          <thead id="modalTableHead" class="bg-slate-300/80 text-[#0A2240] font-bold uppercase tracking-wider sticky top-0 z-10">
-            <!-- Populated dynamically -->
-          </thead>
-          <tbody id="modalTableBody" class="divide-y divide-slate-200 bg-white">
-            <!-- Populated dynamically -->
-          </tbody>
+          <thead id="modalTableHead" class="bg-slate-300/80 text-[#0A2240] font-bold uppercase tracking-wider sticky top-0 z-10"></thead>
+          <tbody id="modalTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
         </table>
       </div>
 
-      <!-- Modal Footer -->
       <div class="px-5 py-3 border-t border-slate-300 bg-slate-100 flex justify-end">
         <button id="modalDoneBtn" type="button" class="px-4 py-1.5 bg-[#0A2240] hover:bg-[#0F2C59] text-[#FFD100] font-semibold text-xs rounded-lg transition cursor-pointer">
           Close
@@ -275,11 +252,41 @@
     // =========================================================================
     // STATE MANAGEMENT
     // =========================================================================
+    const todayStr = new Date().toISOString().slice(0, 10);
+
+    const MONTH_MAP = {
+      jan: '01', january: '01',
+      feb: '02', february: '02',
+      mar: '03', march: '03',
+      apr: '04', april: '04',
+      may: '05',
+      jun: '06', june: '06',
+      jul: '07', july: '07',
+      aug: '08', august: '08',
+      sep: '09', sept: '09', september: '09',
+      oct: '10', october: '10',
+      nov: '11', november: '11',
+      dec: '12', december: '12'
+    };
+
+    const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
     const state = {
       fileName: '',
       sheetName: '',
-      headers: [],           // Row 7 headers from uploaded Excel
-      rawRows: [],           // Objects keyed by header name (from Row 8 onwards)
+      headers: [],
+      rawRows: [],
+      disbursementFileName: '',
+      disbursementHeaders: [],
+      disbursementRows: [],
+      disbursementLookup: new Map(), // normalizedClientName -> [{ amount, date, monthYear, rawDate, raw }]
+      disbursementColMap: {
+        clientName: '',
+        disbursementDate: '',
+        disbursedAmount: ''
+      },
+      systemMonthYear: todayStr.slice(0, 7), // YYYY-MM
+      systemDateSample: todayStr,
       colMap: {
         district: '',
         area: '',
@@ -295,13 +302,12 @@
         clientName: '',
         clientId: ''
       },
-      summaryGroups: [],     // Current aggregated rows rendered in Summary Table
-      modalRecords: [],      // Records loaded into the client drill-down modal
+      summaryGroups: [],
+      modalRecords: [],
       modalTitleText: '',
       modalCategoryText: ''
     };
 
-    // Hierarchy definition in drill-down sequence
     const hierarchyLevels = [
       { key: 'district', label: 'District', plural: 'Districts', selectEl: () => dom.filterDistrict },
       { key: 'area', label: 'Area', plural: 'Areas', selectEl: () => dom.filterArea },
@@ -315,19 +321,18 @@
     // =========================================================================
     const dom = {
       fileInput: document.getElementById('excelFileInput'),
+      disbursementFileInput: document.getElementById('disbursementFileInput'),
+      disbursementBtnLabel: document.getElementById('disbursementBtnLabel'),
       dropzoneSection: document.getElementById('dropzoneSection'),
       workspaceSection: document.getElementById('workspaceSection'),
-      loadSampleBtn: document.getElementById('loadSampleBtn'),
       toastContainer: document.getElementById('toastContainer'),
-
-      exportSummaryBtn: document.getElementById('exportSummaryBtn'),
+      hoverTooltip: document.getElementById('hoverTooltip'),
 
       filterDistrict: document.getElementById('filterDistrict'),
       filterArea: document.getElementById('filterArea'),
       filterBranch: document.getElementById('filterBranch'),
       filterCreditOfficer: document.getElementById('filterCreditOfficer'),
       filterCentre: document.getElementById('filterCentre'),
-      resetFiltersBtn: document.getElementById('resetFiltersBtn'),
 
       summaryLevelBadge: document.getElementById('summaryLevelBadge'),
       breadcrumbNav: document.getElementById('breadcrumbNav'),
@@ -336,7 +341,6 @@
       summaryTableBody: document.getElementById('summaryTableBody'),
       summaryTableFoot: document.getElementById('summaryTableFoot'),
 
-      // Modal elements
       clientModalBackdrop: document.getElementById('clientModalBackdrop'),
       modalTitle: document.getElementById('modalTitle'),
       modalCategoryBadge: document.getElementById('modalCategoryBadge'),
@@ -352,7 +356,7 @@
     };
 
     // =========================================================================
-    // UTILITIES: TOASTS, FORMATTING, HEADER DETECTION
+    // UTILITIES: TOASTS, FORMATTING, FLEXIBLE DATES, HEADER DETECTION
     // =========================================================================
     function showToast(message, type = 'info') {
       const colors = {
@@ -393,8 +397,137 @@
       return safe.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
+    function formatRatio(ratio) {
+      if (!isFinite(ratio) || isNaN(ratio)) return '0.0000';
+      return ratio.toLocaleString(undefined, { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+    }
+
     function normalizeHeader(str) {
       return String(str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    function normalizeClientKey(name) {
+      return String(name ?? '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function formatYearMonthLabel(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || 'N/A';
+      const [y, m] = ym.split('-');
+      const monthIdx = parseInt(m, 10) - 1;
+      const monthLabel = MONTH_NAMES[monthIdx] || m;
+      return `${monthLabel} ${y} (${ym})`;
+    }
+
+    // Accepts virtually any date format: Excel serial, Date object, YYYY-MM-DD,
+    // MM/DD/YYYY, DD/MM/YYYY, DD-Mon-YYYY, Mon DD YYYY, YYYY/MM, Mon YYYY, etc.
+    function parseDateToIso(val) {
+      if (val === null || val === undefined || val === '') return '';
+
+      if (typeof val === 'number' && val > 20000 && val < 80000) {
+        const utcDays = Math.floor(val - 25569);
+        const dt = new Date(utcDays * 86400 * 1000);
+        if (!isNaN(dt.getTime())) return dt.toISOString().slice(0, 10);
+      }
+
+      if (val instanceof Date && !isNaN(val.getTime())) {
+        return val.toISOString().slice(0, 10);
+      }
+
+      const str = String(val).trim();
+      if (!str) return '';
+
+      const dmyNamed = str.match(/\b(\d{1,2})[\s./-]+([A-Za-z]+)[\s,./-]+(\d{2,4})\b/);
+      if (dmyNamed) {
+        const m = MONTH_MAP[dmyNamed[2].toLowerCase()];
+        if (m) {
+          const year = dmyNamed[3].length === 2 ? `20${dmyNamed[3]}` : dmyNamed[3];
+          return `${year}-${m}-${dmyNamed[1].padStart(2, '0')}`;
+        }
+      }
+
+      const mdyNamed = str.match(/\b([A-Za-z]+)[\s./-]+(\d{1,2}),?[\s./-]+(\d{2,4})\b/);
+      if (mdyNamed) {
+        const m = MONTH_MAP[mdyNamed[1].toLowerCase()];
+        if (m) {
+          const year = mdyNamed[3].length === 2 ? `20${mdyNamed[3]}` : mdyNamed[3];
+          return `${year}-${m}-${mdyNamed[2].padStart(2, '0')}`;
+        }
+      }
+
+      const myNamed = str.match(/\b([A-Za-z]+)[\s,./-]+(\d{4})\b/);
+      if (myNamed) {
+        const m = MONTH_MAP[myNamed[1].toLowerCase()];
+        if (m) {
+          return `${myNamed[2]}-${m}-01`;
+        }
+      }
+
+      const ymNumeric = str.match(/^\s*(\d{4})[-/](\d{1,2})\s*$/);
+      if (ymNumeric) {
+        return `${ymNumeric[1]}-${ymNumeric[2].padStart(2, '0')}-01`;
+      }
+
+      const isoMatch = str.match(/\b(\d{4})[-/](\d{1,2})[-/](\d{1,2})\b/);
+      if (isoMatch) {
+        return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
+      }
+
+      const compactMatch = str.match(/^\s*(\d{4})(0[1-9]|1[0-2])([0-2]\d|3[01])\s*$/);
+      if (compactMatch) {
+        return `${compactMatch[1]}-${compactMatch[2]}-${compactMatch[3]}`;
+      }
+
+      const slashMatch = str.match(/\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})\b/);
+      if (slashMatch) {
+        const p1 = parseInt(slashMatch[1], 10);
+        const p2 = parseInt(slashMatch[2], 10);
+        const year = slashMatch[3].length === 2 ? `20${slashMatch[3]}` : slashMatch[3];
+        let month, day;
+        if (p1 > 12) {
+          day = p1;
+          month = p2;
+        } else if (p2 > 12) {
+          month = p1;
+          day = p2;
+        } else {
+          month = p1;
+          day = p2;
+        }
+        if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+          return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        }
+      }
+
+      const parsedNative = new Date(str);
+      if (!isNaN(parsedNative.getTime())) {
+        return parsedNative.toISOString().slice(0, 10);
+      }
+
+      return '';
+    }
+
+    function detectSystemMonthYearFromTopRows(topSixRows) {
+      const foundDates = [];
+      (topSixRows || []).forEach(rowArr => {
+        if (!Array.isArray(rowArr)) return;
+        rowArr.forEach(cell => {
+          const iso = parseDateToIso(cell);
+          if (iso) foundDates.push(iso);
+        });
+      });
+      if (foundDates.length > 0) {
+        foundDates.sort();
+        const latest = foundDates[foundDates.length - 1];
+        return {
+          iso: latest,
+          monthYear: latest.slice(0, 7)
+        };
+      }
+      return null;
     }
 
     function findBestHeader(headers, candidates) {
@@ -413,11 +546,11 @@
     }
 
     // =========================================================================
-    // NESTED FORMULA EVALUATION USING "OLB principal" & "Product name"
-    // PAR Reloan: Days in arrears >= 28 AND first letter of Product name is "M"
-    // 8-27 Days:  Days in arrears >= 8 AND <= 27
-    // Below 500:  OLB principal <= 500
-    // 1 - 7 Days: Everything else
+    // FORMULA EVALUATION:
+    // =IF(AND([@[Days in arrears]]>=28,LEFT([@[Product name]],1)="M"),"PAR Reloan",
+    //    IF(AND([@[Days in arrears]]>=8,[@[Days in arrears]]<=27),"8-27 Days",
+    //       IF([@[OLB principal]]<=500,"Below 500",
+    //          IF(AND([@[Days in arrears]]>=1,[@[Days in arrears]]<=7),"1 - 7 Days",0))))
     // =========================================================================
     function evaluateFormulaCategory(row) {
       const daysVal = parseCleanNumber(row[state.colMap.daysInArrears]);
@@ -425,27 +558,128 @@
       const productName = state.colMap.productName ? String(row[state.colMap.productName] ?? '').trim() : '';
       const startsWithM = productName.charAt(0).toUpperCase() === 'M';
 
-      // Priority 1: [@[Days in arrears]]>=28 AND first letter of Product name is M -> "PAR Reloan"
       if (!isNaN(daysVal) && daysVal >= 28 && startsWithM) {
         return 'PAR Reloan';
       }
-
-      // Priority 2: AND([@[Days in arrears]]>=8, [@[Days in arrears]]<=27) -> "8-27 Days"
       if (!isNaN(daysVal) && daysVal >= 8 && daysVal <= 27) {
         return '8-27 Days';
       }
-
-      // Priority 3: [@[OLB principal]]<=500 -> "Below 500"
       if (!isNaN(principalVal) && principalVal <= 500) {
         return 'Below 500';
       }
-
-      // Default fallback -> "1 - 7 Days"
-      return '1 - 7 Days';
+      if (!isNaN(daysVal) && daysVal >= 1 && daysVal <= 7) {
+        return '1 - 7 Days';
+      }
+      return '0';
     }
 
     // =========================================================================
-    // EXCEL FILE PARSING (REMOVES FIRST 6 ROWS)
+    // SPREADSHEET & CSV PARSERS
+    // =========================================================================
+    function buildRecordsFromMatrix(matrix, startRowIndex = 0) {
+      if (!matrix || matrix.length <= startRowIndex) {
+        return { error: 'No rows found in the file.' };
+      }
+
+      const rawHeaderRow = matrix[startRowIndex];
+      const seenHeaders = new Map();
+      const cleanHeaders = rawHeaderRow.map((cell, idx) => {
+        let base = String(cell || '').trim();
+        if (!base) base = `Column_${idx + 1}`;
+        if (seenHeaders.has(base)) {
+          const count = seenHeaders.get(base) + 1;
+          seenHeaders.set(base, count);
+          return `${base}_${count}`;
+        }
+        seenHeaders.set(base, 1);
+        return base;
+      });
+
+      const records = [];
+      for (let i = startRowIndex + 1; i < matrix.length; i++) {
+        const rowArr = matrix[i];
+        const isEmptyRow = rowArr.every(cell => String(cell ?? '').trim() === '');
+        if (isEmptyRow) continue;
+
+        const obj = {};
+        cleanHeaders.forEach((h, colIdx) => {
+          obj[h] = rowArr[colIdx] !== undefined ? rowArr[colIdx] : '';
+        });
+        records.push(obj);
+      }
+
+      if (records.length === 0) {
+        return { error: 'No data rows found below the header row.' };
+      }
+
+      return { headers: cleanHeaders, records };
+    }
+
+    function parsePortfolioMatrix(arrayBuffer) {
+      const data = new Uint8Array(arrayBuffer);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const firstSheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[firstSheetName];
+      const matrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+      if (matrix.length <= 6) {
+        return { error: 'The uploaded portfolio file has 6 or fewer rows. No data remains after removing the first 6 rows.', sheetName: firstSheetName };
+      }
+
+      const topSixRows = matrix.slice(0, 6);
+      const built = buildRecordsFromMatrix(matrix.slice(6), 0);
+      if (built.error) {
+        return { error: built.error, sheetName: firstSheetName };
+      }
+
+      return { headers: built.headers, records: built.records, topSixRows, sheetName: firstSheetName };
+    }
+
+    function parseDisbursementCsv(csvText) {
+      const workbook = XLSX.read(csvText, { type: 'string' });
+      const firstSheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[firstSheetName];
+      const matrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+      return buildRecordsFromMatrix(matrix, 0);
+    }
+
+    function buildDisbursementLookupMap() {
+      const map = new Map();
+      const clientCol = state.disbursementColMap.clientName;
+      const dateCol = state.disbursementColMap.disbursementDate;
+      const amtCol = state.disbursementColMap.disbursedAmount;
+
+      if (!clientCol) {
+        state.disbursementLookup = map;
+        return;
+      }
+
+      state.disbursementRows.forEach(dRow => {
+        const key = normalizeClientKey(dRow[clientCol]);
+        if (!key) return;
+        const isoDate = dateCol ? parseDateToIso(dRow[dateCol]) : '';
+        const monthYear = isoDate ? isoDate.slice(0, 7) : '';
+        const rawAmt = amtCol ? parseCleanNumber(dRow[amtCol]) : NaN;
+        const amount = isNaN(rawAmt) ? 0 : rawAmt;
+
+        if (!map.has(key)) {
+          map.set(key, []);
+        }
+        map.get(key).push({
+          amount,
+          date: isoDate,
+          monthYear,
+          rawDate: dateCol ? String(dRow[dateCol] ?? '') : '',
+          raw: dRow
+        });
+      });
+
+      state.disbursementLookup = map;
+    }
+
+    // =========================================================================
+    // PORTFOLIO FILE HANDLING (1ST UPLOAD FILE)
     // =========================================================================
     function handleExcelFile(file) {
       if (!file) return;
@@ -454,69 +688,88 @@
       const reader = new FileReader();
       reader.onload = function (e) {
         try {
-          const data = new Uint8Array(e.target.result);
-          const workbook = XLSX.read(data, { type: 'array' });
-          const firstSheetName = workbook.SheetNames[0];
-          state.sheetName = firstSheetName;
-
-          const worksheet = workbook.Sheets[firstSheetName];
-          const matrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
-
-          if (matrix.length <= 6) {
-            showToast('The uploaded file has 6 or fewer rows. No data remains after removing the first 6 rows.', 'error');
+          const parsed = parsePortfolioMatrix(e.target.result);
+          if (parsed.error) {
+            showToast(parsed.error, 'error');
             return;
           }
 
-          // Remove the first 6 rows (indices 0..5). Row 7 (index 6) becomes the header row.
-          const trimmedMatrix = matrix.slice(6);
-          const rawHeaderRow = trimmedMatrix[0];
-
-          const seenHeaders = new Map();
-          const cleanHeaders = rawHeaderRow.map((cell, idx) => {
-            let base = String(cell || '').trim();
-            if (!base) base = `Column_${idx + 1}`;
-            if (seenHeaders.has(base)) {
-              const count = seenHeaders.get(base) + 1;
-              seenHeaders.set(base, count);
-              return `${base}_${count}`;
-            }
-            seenHeaders.set(base, 1);
-            return base;
-          });
-
-          const records = [];
-          for (let i = 1; i < trimmedMatrix.length; i++) {
-            const rowArr = trimmedMatrix[i];
-            const isEmptyRow = rowArr.every(cell => String(cell ?? '').trim() === '');
-            if (isEmptyRow) continue;
-
-            const obj = {};
-            cleanHeaders.forEach((h, colIdx) => {
-              obj[h] = rowArr[colIdx] !== undefined ? rowArr[colIdx] : '';
-            });
-            records.push(obj);
+          state.sheetName = parsed.sheetName;
+          const detectedSys = detectSystemMonthYearFromTopRows(parsed.topSixRows);
+          if (detectedSys) {
+            state.systemDateSample = detectedSys.iso;
+            state.systemMonthYear = detectedSys.monthYear;
+          } else {
+            state.systemDateSample = todayStr;
+            state.systemMonthYear = todayStr.slice(0, 7);
           }
 
-          if (records.length === 0) {
-            showToast('No data rows found below row 7 in the spreadsheet.', 'warning');
-            return;
-          }
-
-          initializeDataset(cleanHeaders, records);
-          showToast(`Loaded ${records.length.toLocaleString()} records (first 6 rows removed).`, 'success');
+          initializeDataset(parsed.headers, parsed.records);
+          showToast(`Loaded ${parsed.records.length.toLocaleString()} portfolio records (Month/Year: ${formatYearMonthLabel(state.systemMonthYear)}).`, 'success');
         } catch (err) {
           console.error(err);
-          showToast('Error reading Excel file. Please ensure it is a valid .xlsx, .xls, or .csv file.', 'error');
+          showToast('Error reading portfolio file. Please ensure it is a valid .xlsx, .xls, or .csv file.', 'error');
         }
       };
       reader.readAsArrayBuffer(file);
+    }
+
+    // =========================================================================
+    // DISBURSEMENT CSV FILE HANDLING (CSV ONLY, NO ROWS REMOVED)
+    // =========================================================================
+    function handleDisbursementFile(file) {
+      if (!file) return;
+
+      const isCsv = file.name.toLowerCase().endsWith('.csv') || file.type === 'text/csv';
+      if (!isCsv) {
+        dom.disbursementFileInput.value = '';
+        showToast('Please upload a CSV (.csv) file for Disbursement.', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = parseDisbursementCsv(e.target.result);
+          if (parsed.error) {
+            showToast(parsed.error, 'error');
+            return;
+          }
+
+          state.disbursementFileName = file.name;
+          state.disbursementHeaders = parsed.headers;
+          state.disbursementRows = parsed.records;
+
+          state.disbursementColMap.clientName = findBestHeader(parsed.headers, ['Client name', 'Client Name', 'Customer Name', 'Member Name', 'Borrower Name', 'Name', 'Client']);
+          state.disbursementColMap.disbursementDate = findBestHeader(parsed.headers, ['Disbursement date', 'Disbursement Date', 'Date Disbursed', 'Disbursed Date', 'Date', 'System Date', 'Posting Date']);
+          state.disbursementColMap.disbursedAmount = findBestHeader(parsed.headers, ['Loan amount disbursed', 'Loan Amount Disbursed', 'Actual disbursement', 'Actual Disbursement', 'Disbursed amount', 'Disbursed Amount', 'Disbursement amount', 'Disbursement Amount', 'Amount', 'Principal Disbursed']);
+
+          buildDisbursementLookupMap();
+
+          dom.disbursementBtnLabel.textContent = `Disb CSV: ${file.name.slice(0, 16)}${file.name.length > 16 ? '…' : ''}`;
+
+          if (state.rawRows.length === 0) {
+            initializeDataset(
+              ['Client name', 'District', 'Area', 'Branch', 'Credit officer', 'Centre', 'Product name', 'OLB principal', 'Days in arrears'],
+              []
+            );
+          }
+
+          recalculateAllCategories();
+          renderSummaryDashboard();
+          showToast(`Loaded ${parsed.records.length.toLocaleString()} disbursement rows from ${file.name} (matching Month/Year: ${formatYearMonthLabel(state.systemMonthYear)}).`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Error reading Disbursement CSV file.', 'error');
+        }
+      };
+      reader.readAsText(file);
     }
 
     function initializeDataset(headers, records) {
       state.headers = headers;
       state.rawRows = records;
 
-      // Auto-detect hierarchy, client, financial, and formula columns
       state.colMap.district = findBestHeader(headers, ['District', 'District Name']);
       state.colMap.area = findBestHeader(headers, ['Area', 'Area Name']);
       state.colMap.branch = findBestHeader(headers, ['Branch', 'Branch Name']);
@@ -530,13 +783,6 @@
       state.colMap.productName = findBestHeader(headers, ['Product name', 'Product Name', 'Product', 'Loan Product']);
       state.colMap.clientName = findBestHeader(headers, ['Client name', 'Client Name', 'Customer Name', 'Member Name', 'Borrower Name', 'Name', 'Client']);
       state.colMap.clientId = findBestHeader(headers, ['Client ID', 'Account ID', 'Loan ID', 'Customer ID', 'Member ID', 'Account No']);
-
-      if (!state.colMap.olbPrincipal) {
-        showToast('Column "OLB principal" was not found in the uploaded file headers.', 'warning');
-      }
-      if (!state.colMap.productName) {
-        showToast('Column "Product name" was not found; PAR Reloan "M" prefix check will evaluate as false.', 'warning');
-      }
 
       recalculateAllCategories();
       resetFilterControls();
@@ -553,6 +799,30 @@
         row.__formulaCategory = evaluateFormulaCategory(row);
         const numPrincipal = parseCleanNumber(row[state.colMap.olbPrincipal]);
         row.__numericOlb = isNaN(numPrincipal) ? 0 : numPrincipal;
+      });
+    }
+
+    // =========================================================================
+    // DISBURSEMENT LOOKUP: CLIENT NAME MATCH + MONTH & YEAR MATCH
+    // =========================================================================
+    function getMatchingDisbursementsForRow(portfolioRow) {
+      if (!state.disbursementLookup || state.disbursementLookup.size === 0) return [];
+      const clientCol = state.colMap.clientName;
+      if (!clientCol) return [];
+
+      const targetKey = normalizeClientKey(portfolioRow[clientCol]);
+      if (!targetKey) return [];
+
+      const entries = state.disbursementLookup.get(targetKey);
+      if (!entries || entries.length === 0) return [];
+
+      const sysYm = state.systemMonthYear || '';
+      const hasDateColumn = Boolean(state.disbursementColMap.disbursementDate);
+
+      return entries.filter(item => {
+        if (!hasDateColumn || !sysYm) return true;
+        if (!item.monthYear) return false;
+        return item.monthYear === sysYm;
       });
     }
 
@@ -627,15 +897,15 @@
     }
 
     function getTargetGroupingLevel() {
-      if (!dom.filterDistrict.value) return hierarchyLevels[0]; // district
-      if (!dom.filterArea.value) return hierarchyLevels[1];     // area
-      if (!dom.filterBranch.value) return hierarchyLevels[2];   // branch
-      if (!dom.filterCreditOfficer.value) return hierarchyLevels[3]; // creditOfficer
-      return hierarchyLevels[4]; // centre
+      if (!dom.filterDistrict.value) return hierarchyLevels[0];
+      if (!dom.filterArea.value) return hierarchyLevels[1];
+      if (!dom.filterBranch.value) return hierarchyLevels[2];
+      if (!dom.filterCreditOfficer.value) return hierarchyLevels[3];
+      return hierarchyLevels[4];
     }
 
     // =========================================================================
-    // SUMMARY TABLE AGGREGATION & RENDERING (FIGURES ONLY)
+    // SUMMARY TABLE AGGREGATION & RENDERING (PER-CATEGORY DISBURSEMENT & SIZE)
     // =========================================================================
     function renderSummaryDashboard() {
       const scopedRows = getActiveHierarchyFilteredRows();
@@ -643,31 +913,14 @@
       const groupColName = state.colMap[targetLevel.key];
 
       let totalOlb = 0;
-      let count8to27 = 0, olb8to27 = 0;
-      let countPar = 0, olbPar = 0;
-      let countBelow500 = 0, olbBelow500 = 0;
-      let count1to7 = 0, olb1to7 = 0;
-
-      scopedRows.forEach(r => {
-        totalOlb += r.__numericOlb;
-        if (r.__formulaCategory === '8-27 Days') {
-          count8to27++;
-          olb8to27 += r.__numericOlb;
-        } else if (r.__formulaCategory === 'PAR Reloan') {
-          countPar++;
-          olbPar += r.__numericOlb;
-        } else if (r.__formulaCategory === 'Below 500') {
-          countBelow500++;
-          olbBelow500 += r.__numericOlb;
-        } else {
-          count1to7++;
-          olb1to7 += r.__numericOlb;
-        }
-      });
-
-      renderBreadcrumbTrail();
+      let count8to27 = 0, olb8to27 = 0, disbAmt8to27 = 0, disbCnt8to27 = 0;
+      let countPar = 0, olbPar = 0, disbAmtPar = 0, disbCntPar = 0;
+      let countBelow500 = 0, olbBelow500 = 0, disbAmtBelow500 = 0, disbCntBelow500 = 0;
+      let count1to7 = 0, olb1to7 = 0, disbAmt1to7 = 0, disbCnt1to7 = 0;
+      let countZero = 0, olbZero = 0, disbAmtZero = 0, disbCntZero = 0;
 
       const groupMap = new Map();
+
       scopedRows.forEach(row => {
         const rawKey = groupColName ? String(row[groupColName] ?? '').trim() : 'All Records';
         const groupName = rawKey || '(Unspecified)';
@@ -680,37 +933,85 @@
             rowsPar: [],
             rowsBelow500: [],
             rows1to7: [],
+            rowsZero: [],
             totalOlb: 0,
-            olb8to27: 0,
-            olbPar: 0,
-            olbBelow500: 0,
-            olb1to7: 0
+            olb8to27: 0, disbAmt8to27: 0, disbCnt8to27: 0, clients8to27: [],
+            olbPar: 0, disbAmtPar: 0, disbCntPar: 0, clientsPar: [],
+            olbBelow500: 0, disbAmtBelow500: 0, disbCntBelow500: 0, clientsBelow500: [],
+            olb1to7: 0, disbAmt1to7: 0, disbCnt1to7: 0, clients1to7: [],
+            olbZero: 0, disbAmtZero: 0, disbCntZero: 0, clientsZero: []
           });
         }
 
         const bucket = groupMap.get(groupName);
         bucket.allRows.push(row);
         bucket.totalOlb += row.__numericOlb;
+        totalOlb += row.__numericOlb;
+
+        const matches = getMatchingDisbursementsForRow(row);
+        row.__disbursementMatches = matches;
+        const rowDisbCount = matches.length;
+        const rowDisbAmt = matches.reduce((s, m) => s + m.amount, 0);
+        row.__disbursedCount = rowDisbCount;
+        row.__disbursedAmount = rowDisbAmt;
+
+        const cName = state.colMap.clientName ? String(row[state.colMap.clientName] ?? '').trim() : '';
 
         if (row.__formulaCategory === '8-27 Days') {
           bucket.rows8to27.push(row);
           bucket.olb8to27 += row.__numericOlb;
+          bucket.disbAmt8to27 += rowDisbAmt;
+          bucket.disbCnt8to27 += rowDisbCount;
+          if (rowDisbCount > 0 && cName && !bucket.clients8to27.includes(cName)) bucket.clients8to27.push(cName);
+          count8to27++; olb8to27 += row.__numericOlb; disbAmt8to27 += rowDisbAmt; disbCnt8to27 += rowDisbCount;
         } else if (row.__formulaCategory === 'PAR Reloan') {
           bucket.rowsPar.push(row);
           bucket.olbPar += row.__numericOlb;
+          bucket.disbAmtPar += rowDisbAmt;
+          bucket.disbCntPar += rowDisbCount;
+          if (rowDisbCount > 0 && cName && !bucket.clientsPar.includes(cName)) bucket.clientsPar.push(cName);
+          countPar++; olbPar += row.__numericOlb; disbAmtPar += rowDisbAmt; disbCntPar += rowDisbCount;
         } else if (row.__formulaCategory === 'Below 500') {
           bucket.rowsBelow500.push(row);
           bucket.olbBelow500 += row.__numericOlb;
-        } else {
+          bucket.disbAmtBelow500 += rowDisbAmt;
+          bucket.disbCntBelow500 += rowDisbCount;
+          if (rowDisbCount > 0 && cName && !bucket.clientsBelow500.includes(cName)) bucket.clientsBelow500.push(cName);
+          countBelow500++; olbBelow500 += row.__numericOlb; disbAmtBelow500 += rowDisbAmt; disbCntBelow500 += rowDisbCount;
+        } else if (row.__formulaCategory === '1 - 7 Days') {
           bucket.rows1to7.push(row);
           bucket.olb1to7 += row.__numericOlb;
+          bucket.disbAmt1to7 += rowDisbAmt;
+          bucket.disbCnt1to7 += rowDisbCount;
+          if (rowDisbCount > 0 && cName && !bucket.clients1to7.includes(cName)) bucket.clients1to7.push(cName);
+          count1to7++; olb1to7 += row.__numericOlb; disbAmt1to7 += rowDisbAmt; disbCnt1to7 += rowDisbCount;
+        } else {
+          bucket.rowsZero.push(row);
+          bucket.olbZero += row.__numericOlb;
+          bucket.disbAmtZero += rowDisbAmt;
+          bucket.disbCntZero += rowDisbCount;
+          if (rowDisbCount > 0 && cName && !bucket.clientsZero.includes(cName)) bucket.clientsZero.push(cName);
+          countZero++; olbZero += row.__numericOlb; disbAmtZero += rowDisbAmt; disbCntZero += rowDisbCount;
         }
       });
+
+      renderBreadcrumbTrail();
 
       const groups = Array.from(groupMap.values()).sort((a, b) =>
         a.name.localeCompare(b.name, undefined, { numeric: true })
       );
+      groups.forEach(g => {
+        g.size8to27 = g.olb8to27 > 0 ? g.disbCnt8to27 / g.olb8to27 : 0;
+        g.sizePar = g.olbPar > 0 ? g.disbCntPar / g.olbPar : 0;
+        g.sizeBelow500 = g.olbBelow500 > 0 ? g.disbCntBelow500 / g.olbBelow500 : 0;
+        g.size1to7 = g.olb1to7 > 0 ? g.disbCnt1to7 / g.olb1to7 : 0;
+      });
       state.summaryGroups = groups;
+
+      const grandSize8to27 = olb8to27 > 0 ? disbCnt8to27 / olb8to27 : 0;
+      const grandSizePar = olbPar > 0 ? disbCntPar / olbPar : 0;
+      const grandSizeBelow500 = olbBelow500 > 0 ? disbCntBelow500 / olbBelow500 : 0;
+      const grandSize1to7 = olb1to7 > 0 ? disbCnt1to7 / olb1to7 : 0;
 
       const canDrillDeeper = targetLevel.key !== 'centre' && Boolean(groupColName);
       dom.summaryLevelBadge.textContent = `${targetLevel.label} Summary (${groups.length})`;
@@ -720,21 +1021,33 @@
           <th class="px-4 py-3 text-left border-b border-slate-400">${escapeHtml(targetLevel.label)}</th>
           <th class="px-3 py-3 text-right border-b border-slate-400">Total Accounts</th>
           <th class="px-3 py-3 text-right border-b border-slate-400">OLB Principal</th>
+
           <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#FFD100]/35 text-[#0A2240]">8-27 Days (Count)</th>
           <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#FFD100]/35 text-[#0A2240]">8-27 Days OLB Principal</th>
+          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#FFD100]/35 text-[#0A2240]">8-27 Days Actual Disbursement</th>
+          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#FFD100]/25 text-[#0A2240]">8-27 Days Loan Portfolio Size</th>
+
           <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#C81E1E]/15 text-[#991B1B]">PAR Reloan (Count)</th>
           <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#C81E1E]/15 text-[#991B1B]">PAR Reloan OLB Principal</th>
+          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#C81E1E]/15 text-[#991B1B]">PAR Reloan Actual Disbursement</th>
+          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#C81E1E]/10 text-[#991B1B]">PAR Reloan Loan Portfolio Size</th>
+
           <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#0F2C59]/15 text-[#0A2240]">Below 500 (Count)</th>
           <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#0F2C59]/15 text-[#0A2240]">Below 500 OLB Principal</th>
+          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#0F2C59]/15 text-[#0A2240]">Below 500 Actual Disbursement</th>
+          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#0F2C59]/10 text-[#0A2240]">Below 500 Loan Portfolio Size</th>
+
           <th class="px-3 py-3 text-right border-b border-slate-400 text-[#0A2240]">1 - 7 Days (Count)</th>
           <th class="px-3 py-3 text-right border-b border-slate-400 text-[#0A2240]">1 - 7 Days OLB Principal</th>
+          <th class="px-3 py-3 text-right border-b border-slate-400 text-[#0A2240]">1 - 7 Days Actual Disbursement</th>
+          <th class="px-3 py-3 text-right border-b border-slate-400 bg-slate-200/70 text-[#0A2240]">1 - 7 Days Loan Portfolio Size</th>
         </tr>
       `;
 
       if (groups.length === 0) {
         dom.summaryTableBody.innerHTML = `
           <tr>
-            <td colspan="11" class="px-4 py-10 text-center text-slate-500">
+            <td colspan="19" class="px-4 py-10 text-center text-slate-500">
               No summary figures match the selected filters.
             </td>
           </tr>`;
@@ -764,21 +1077,37 @@
               ${renderClickableFigure(idx, '8-27 Days', g.rows8to27.length, 'bg-[#FFD100] hover:bg-[#F5B800] text-[#0A2240] border border-[#0A2240]/20')}
             </td>
             <td class="px-3 py-3 text-right tabular-nums bg-[#FFD100]/15 text-[#0A2240] font-semibold">${formatCurrency(g.olb8to27)}</td>
+            <td class="px-3 py-3 text-right tabular-nums bg-[#FFD100]/15 text-[#0A2240] font-bold cursor-help underline decoration-dotted disb-hover-cell" data-group-idx="${idx}" data-cat-key="8to27">
+              ${formatCurrency(g.disbAmt8to27)}
+            </td>
+            <td class="px-3 py-3 text-right tabular-nums bg-[#FFD100]/10 text-[#0A2240] font-semibold">${formatRatio(g.size8to27)}</td>
 
             <td class="px-3 py-3 text-right tabular-nums bg-[#C81E1E]/10">
               ${renderClickableFigure(idx, 'PAR Reloan', g.rowsPar.length, 'bg-[#C81E1E]/20 hover:bg-[#C81E1E]/30 text-[#991B1B] border border-[#C81E1E]/50')}
             </td>
             <td class="px-3 py-3 text-right tabular-nums bg-[#C81E1E]/10 text-[#991B1B] font-semibold">${formatCurrency(g.olbPar)}</td>
+            <td class="px-3 py-3 text-right tabular-nums bg-[#C81E1E]/10 text-[#991B1B] font-bold cursor-help underline decoration-dotted disb-hover-cell" data-group-idx="${idx}" data-cat-key="par">
+              ${formatCurrency(g.disbAmtPar)}
+            </td>
+            <td class="px-3 py-3 text-right tabular-nums bg-[#C81E1E]/5 text-[#991B1B] font-semibold">${formatRatio(g.sizePar)}</td>
 
             <td class="px-3 py-3 text-right tabular-nums bg-[#0F2C59]/10">
               ${renderClickableFigure(idx, 'Below 500', g.rowsBelow500.length, 'bg-[#0F2C59]/20 hover:bg-[#0F2C59]/30 text-[#0A2240] border border-[#0F2C59]/40')}
             </td>
             <td class="px-3 py-3 text-right tabular-nums bg-[#0F2C59]/10 text-[#0A2240] font-semibold">${formatCurrency(g.olbBelow500)}</td>
+            <td class="px-3 py-3 text-right tabular-nums bg-[#0F2C59]/10 text-[#0A2240] font-bold cursor-help underline decoration-dotted disb-hover-cell" data-group-idx="${idx}" data-cat-key="below500">
+              ${formatCurrency(g.disbAmtBelow500)}
+            </td>
+            <td class="px-3 py-3 text-right tabular-nums bg-[#0F2C59]/5 text-[#0A2240] font-semibold">${formatRatio(g.sizeBelow500)}</td>
 
             <td class="px-3 py-3 text-right tabular-nums">
               ${renderClickableFigure(idx, '1 - 7 Days', g.rows1to7.length, 'bg-slate-200 hover:bg-slate-300 text-[#0A2240] border border-slate-300')}
             </td>
             <td class="px-3 py-3 text-right tabular-nums text-[#0A2240] font-semibold">${formatCurrency(g.olb1to7)}</td>
+            <td class="px-3 py-3 text-right tabular-nums text-[#0A2240] font-bold cursor-help underline decoration-dotted disb-hover-cell" data-group-idx="${idx}" data-cat-key="1to7">
+              ${formatCurrency(g.disbAmt1to7)}
+            </td>
+            <td class="px-3 py-3 text-right tabular-nums bg-slate-100/70 text-[#0A2240] font-semibold">${formatRatio(g.size1to7)}</td>
           </tr>
         `;
       }).join('');
@@ -790,22 +1119,42 @@
             <button type="button" data-scope-cat="ALL" class="scope-figure-btn underline decoration-slate-400 hover:text-[#FFD100] cursor-pointer">${scopedRows.length.toLocaleString()}</button>
           </td>
           <td class="px-3 py-3 text-right tabular-nums">${formatCurrency(totalOlb)}</td>
+
           <td class="px-3 py-3 text-right tabular-nums">
             <button type="button" data-scope-cat="8-27 Days" class="scope-figure-btn underline decoration-[#FFD100] text-[#FFD100] hover:text-white cursor-pointer">${count8to27.toLocaleString()}</button>
           </td>
           <td class="px-3 py-3 text-right tabular-nums text-[#FFD100]">${formatCurrency(olb8to27)}</td>
+          <td class="px-3 py-3 text-right tabular-nums text-[#FFD100] cursor-help underline decoration-dotted disb-hover-cell" data-group-idx="GRAND" data-cat-key="8to27">
+            ${formatCurrency(disbAmt8to27)}
+          </td>
+          <td class="px-3 py-3 text-right tabular-nums text-[#FFD100]">${formatRatio(grandSize8to27)}</td>
+
           <td class="px-3 py-3 text-right tabular-nums">
             <button type="button" data-scope-cat="PAR Reloan" class="scope-figure-btn underline decoration-[#FCA5A5] text-[#FCA5A5] hover:text-white cursor-pointer">${countPar.toLocaleString()}</button>
           </td>
           <td class="px-3 py-3 text-right tabular-nums text-[#FCA5A5]">${formatCurrency(olbPar)}</td>
+          <td class="px-3 py-3 text-right tabular-nums text-[#FCA5A5] cursor-help underline decoration-dotted disb-hover-cell" data-group-idx="GRAND" data-cat-key="par">
+            ${formatCurrency(disbAmtPar)}
+          </td>
+          <td class="px-3 py-3 text-right tabular-nums text-[#FCA5A5]">${formatRatio(grandSizePar)}</td>
+
           <td class="px-3 py-3 text-right tabular-nums">
             <button type="button" data-scope-cat="Below 500" class="scope-figure-btn underline decoration-slate-300 text-slate-200 hover:text-[#FFD100] cursor-pointer">${countBelow500.toLocaleString()}</button>
           </td>
           <td class="px-3 py-3 text-right tabular-nums text-slate-200">${formatCurrency(olbBelow500)}</td>
+          <td class="px-3 py-3 text-right tabular-nums text-slate-200 cursor-help underline decoration-dotted disb-hover-cell" data-group-idx="GRAND" data-cat-key="below500">
+            ${formatCurrency(disbAmtBelow500)}
+          </td>
+          <td class="px-3 py-3 text-right tabular-nums text-slate-200">${formatRatio(grandSizeBelow500)}</td>
+
           <td class="px-3 py-3 text-right tabular-nums">
             <button type="button" data-scope-cat="1 - 7 Days" class="scope-figure-btn underline decoration-slate-400 hover:text-[#FFD100] cursor-pointer">${count1to7.toLocaleString()}</button>
           </td>
           <td class="px-3 py-3 text-right tabular-nums text-white">${formatCurrency(olb1to7)}</td>
+          <td class="px-3 py-3 text-right tabular-nums text-white cursor-help underline decoration-dotted disb-hover-cell" data-group-idx="GRAND" data-cat-key="1to7">
+            ${formatCurrency(disbAmt1to7)}
+          </td>
+          <td class="px-3 py-3 text-right tabular-nums text-[#FFD100]">${formatRatio(grandSize1to7)}</td>
         </tr>
       `;
     }
@@ -843,6 +1192,79 @@
       } else {
         dom.stepUpBtn.classList.add('hidden');
       }
+    }
+
+    // =========================================================================
+    // HOVER TOOLTIP ON CATEGORY ACTUAL DISBURSEMENT
+    // =========================================================================
+    function positionTooltip(e) {
+      const offset = 14;
+      const rect = dom.hoverTooltip.getBoundingClientRect();
+      let left = e.clientX + offset;
+      let top = e.clientY + offset;
+      if (left + rect.width > window.innerWidth - 12) {
+        left = Math.max(12, e.clientX - rect.width - offset);
+      }
+      if (top + rect.height > window.innerHeight - 12) {
+        top = Math.max(12, e.clientY - rect.height - offset);
+      }
+      dom.hoverTooltip.style.left = `${left}px`;
+      dom.hoverTooltip.style.top = `${top}px`;
+    }
+
+    function showDisbursementHover(targetEl, e) {
+      const idxAttr = targetEl.dataset.groupIdx;
+      const catKey = targetEl.dataset.catKey;
+      const catMetaMap = {
+        '8to27': { label: '8-27 Days', olbProp: 'olb8to27', amtProp: 'disbAmt8to27', cntProp: 'disbCnt8to27', sizeProp: 'size8to27', clientsProp: 'clients8to27' },
+        'par': { label: 'PAR Reloan', olbProp: 'olbPar', amtProp: 'disbAmtPar', cntProp: 'disbCntPar', sizeProp: 'sizePar', clientsProp: 'clientsPar' },
+        'below500': { label: 'Below 500', olbProp: 'olbBelow500', amtProp: 'disbAmtBelow500', cntProp: 'disbCntBelow500', sizeProp: 'sizeBelow500', clientsProp: 'clientsBelow500' },
+        '1to7': { label: '1 - 7 Days', olbProp: 'olb1to7', amtProp: 'disbAmt1to7', cntProp: 'disbCnt1to7', sizeProp: 'size1to7', clientsProp: 'clients1to7' }
+      };
+      const meta = catMetaMap[catKey];
+      if (!meta) return;
+
+      let html = '';
+
+      if (idxAttr === 'GRAND') {
+        const gOlb = state.summaryGroups.reduce((s, g) => s + g[meta.olbProp], 0);
+        const gAmt = state.summaryGroups.reduce((s, g) => s + g[meta.amtProp], 0);
+        const gCnt = state.summaryGroups.reduce((s, g) => s + g[meta.cntProp], 0);
+        const gSize = gOlb > 0 ? gCnt / gOlb : 0;
+
+        html = `
+          <div class="font-bold text-[#FFD100] border-b border-white/15 pb-1">Grand Total — ${escapeHtml(meta.label)}</div>
+          <div class="flex justify-between gap-4"><span>Actual Disbursement:</span><strong class="tabular-nums text-emerald-300">${formatCurrency(gAmt)}</strong></div>
+          <div class="flex justify-between gap-4"><span>Actual Disbursed Count:</span><strong class="tabular-nums">${gCnt.toLocaleString()}</strong></div>
+          <div class="flex justify-between gap-4"><span>Category OLB Principal:</span><strong class="tabular-nums">${formatCurrency(gOlb)}</strong></div>
+          <div class="flex justify-between gap-4"><span>Loan Portfolio Size:</span><strong class="tabular-nums text-[#FFD100]">${formatRatio(gSize)}</strong></div>
+          <div class="text-[11px] text-slate-300 pt-0.5">System Month/Year: ${escapeHtml(formatYearMonthLabel(state.systemMonthYear))}</div>
+        `;
+      } else {
+        const g = state.summaryGroups[parseInt(idxAttr, 10)];
+        if (!g) return;
+        const cList = g[meta.clientsProp] || [];
+        const clientsPreview = cList.length > 0
+          ? cList.slice(0, 5).join(', ') + (cList.length > 5 ? ` (+${cList.length - 5} more)` : '')
+          : 'None in system month/year';
+
+        html = `
+          <div class="font-bold text-[#FFD100] border-b border-white/15 pb-1">${escapeHtml(g.name)} — ${escapeHtml(meta.label)}</div>
+          <div class="flex justify-between gap-4"><span>Actual Disbursement:</span><strong class="tabular-nums text-emerald-300">${formatCurrency(g[meta.amtProp])}</strong></div>
+          <div class="flex justify-between gap-4"><span>Actual Disbursed Count:</span><strong class="tabular-nums">${g[meta.cntProp].toLocaleString()}</strong></div>
+          <div class="flex justify-between gap-4"><span>Category OLB Principal:</span><strong class="tabular-nums">${formatCurrency(g[meta.olbProp])}</strong></div>
+          <div class="flex justify-between gap-4"><span>Loan Portfolio Size:</span><strong class="tabular-nums text-[#FFD100]">${formatRatio(g[meta.sizeProp])}</strong></div>
+          <div class="text-[11px] text-slate-300 pt-0.5">Matched Clients: ${escapeHtml(clientsPreview)}</div>
+        `;
+      }
+
+      dom.hoverTooltip.innerHTML = html;
+      dom.hoverTooltip.classList.remove('hidden');
+      positionTooltip(e);
+    }
+
+    function hideDisbursementHover() {
+      dom.hoverTooltip.classList.add('hidden');
     }
 
     // =========================================================================
@@ -898,6 +1320,7 @@
       if (cat === '8-27 Days') return 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FFD100] text-[#0A2240] border border-[#0A2240]/20';
       if (cat === 'PAR Reloan') return 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#C81E1E] text-white border border-[#991B1B]';
       if (cat === 'Below 500') return 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#0A2240] text-[#FFD100] border border-[#FFD100]/40';
+      if (cat === '1 - 7 Days') return 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-900 border border-sky-300';
       return 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-[#0A2240] border border-slate-400';
     }
 
@@ -936,6 +1359,7 @@
         <tr>
           <th class="px-3 py-2.5 border-b border-slate-300">#</th>
           ${displayCols.map(c => `<th class="px-3 py-2.5 border-b border-slate-300 whitespace-nowrap">${escapeHtml(c)}</th>`).join('')}
+          <th class="px-3 py-2.5 border-b border-slate-300 whitespace-nowrap text-right">Disbursed Amt</th>
           <th class="px-3 py-2.5 border-b border-slate-300 whitespace-nowrap">Formula Status</th>
         </tr>
       `;
@@ -943,7 +1367,7 @@
       if (visible.length === 0) {
         dom.modalTableBody.innerHTML = `
           <tr>
-            <td colspan="${displayCols.length + 2}" class="px-4 py-8 text-center text-slate-500">
+            <td colspan="${displayCols.length + 3}" class="px-4 py-8 text-center text-slate-500">
               No clients match your search query.
             </td>
           </tr>`;
@@ -966,6 +1390,7 @@
           <tr class="hover:bg-slate-100 transition-colors">
             <td class="px-3 py-2 text-slate-400 font-mono">${idx + 1}</td>
             ${cells}
+            <td class="px-3 py-2 whitespace-nowrap text-right tabular-nums font-semibold text-emerald-900">${formatCurrency(row.__disbursedAmount || 0)}</td>
             <td class="px-3 py-2 whitespace-nowrap">
               <span class="${getCategoryBadgeClasses(row.__formulaCategory)}">${escapeHtml(row.__formulaCategory)}</span>
             </td>
@@ -1023,43 +1448,18 @@
       showToast(`Exported ${rowsToExport.length.toLocaleString()} records to ${finalName}`, 'success');
     }
 
-    function exportSummaryTableToExcel() {
-      if (!state.summaryGroups || state.summaryGroups.length === 0) {
-        showToast('No summary rows available to export.', 'warning');
-        return;
-      }
-
-      const targetLevel = getTargetGroupingLevel();
-      const summaryRows = state.summaryGroups.map(g => ({
-        [targetLevel.label]: g.name,
-        'Total Accounts': g.allRows.length,
-        'OLB Principal': Number(g.totalOlb.toFixed(2)),
-        '8-27 Days (Count)': g.rows8to27.length,
-        '8-27 Days OLB Principal': Number(g.olb8to27.toFixed(2)),
-        'PAR Reloan (Count)': g.rowsPar.length,
-        'PAR Reloan OLB Principal': Number(g.olbPar.toFixed(2)),
-        'Below 500 (Count)': g.rowsBelow500.length,
-        'Below 500 OLB Principal': Number(g.olbBelow500.toFixed(2)),
-        '1 - 7 Days (Count)': g.rows1to7.length,
-        '1 - 7 Days OLB Principal': Number(g.olb1to7.toFixed(2))
-      }));
-
-      const worksheet = XLSX.utils.json_to_sheet(summaryRows);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, `${targetLevel.label}_Summary`);
-
-      const dateStamp = new Date().toISOString().slice(0, 10);
-      const fileName = `Portfolio_${targetLevel.label}_Summary_${dateStamp}.xlsx`;
-      XLSX.writeFile(workbook, fileName);
-      showToast(`Exported ${targetLevel.label} summary to ${fileName}`, 'success');
-    }
-
     // =========================================================================
     // EVENT LISTENERS
     // =========================================================================
     dom.fileInput.addEventListener('change', (e) => {
       if (e.target.files && e.target.files[0]) {
         handleExcelFile(e.target.files[0]);
+      }
+    });
+
+    dom.disbursementFileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleDisbursementFile(e.target.files[0]);
       }
     });
 
@@ -1084,7 +1484,6 @@
       }
     });
 
-    // Cascading Dropdown Changes
     hierarchyLevels.forEach((level, idx) => {
       level.selectEl().addEventListener('change', () => {
         for (let i = idx + 1; i < hierarchyLevels.length; i++) {
@@ -1095,15 +1494,8 @@
       });
     });
 
-    dom.resetFiltersBtn.addEventListener('click', () => {
-      resetFilterControls();
-      updateCascadingDropdowns();
-      renderSummaryDashboard();
-    });
-
     dom.stepUpBtn.addEventListener('click', stepUpOneLevel);
 
-    // Breadcrumb Navigation Clicks
     dom.breadcrumbNav.addEventListener('click', (e) => {
       const btn = e.target.closest('.crumb-btn');
       if (!btn) return;
@@ -1115,7 +1507,6 @@
       renderSummaryDashboard();
     });
 
-    // Summary Table Delegated Clicks (Drill-down entity names & clickable figures)
     dom.summaryTableBody.addEventListener('click', (e) => {
       const drillBtn = e.target.closest('.drill-entity-btn');
       if (drillBtn) {
@@ -1135,13 +1526,26 @@
         else if (cat === 'PAR Reloan') targetRows = group.rowsPar;
         else if (cat === 'Below 500') targetRows = group.rowsBelow500;
         else if (cat === '1 - 7 Days') targetRows = group.rows1to7;
+        else if (cat === '0') targetRows = group.rowsZero;
 
         const targetLevel = getTargetGroupingLevel();
         openClientModal(targetRows, `${targetLevel.label}: ${group.name}`, cat);
       }
     });
 
-    // Grand Total Footer Clickable Figures
+    function handleHoverMove(e) {
+      const cell = e.target.closest('.disb-hover-cell');
+      if (cell) {
+        showDisbursementHover(cell, e);
+      } else {
+        hideDisbursementHover();
+      }
+    }
+    dom.summaryTableBody.addEventListener('mousemove', handleHoverMove);
+    dom.summaryTableBody.addEventListener('mouseleave', hideDisbursementHover);
+    dom.summaryTableFoot.addEventListener('mousemove', handleHoverMove);
+    dom.summaryTableFoot.addEventListener('mouseleave', hideDisbursementHover);
+
     dom.summaryTableFoot.addEventListener('click', (e) => {
       const scopeBtn = e.target.closest('.scope-figure-btn');
       if (!scopeBtn) return;
@@ -1151,7 +1555,6 @@
       openClientModal(filtered, 'Current Filtered Scope (Grand Total)', cat);
     });
 
-    // Modal Controls
     dom.modalSearchInput.addEventListener('input', renderModalClientTable);
     dom.closeModalBtn.addEventListener('click', closeClientModal);
     dom.modalDoneBtn.addEventListener('click', closeClientModal);
@@ -1167,50 +1570,6 @@
       const visible = getFilteredModalRecords();
       const safeLabel = state.modalCategoryText.replace(/[^a-zA-Z0-9_-]/g, '_');
       exportRecordsToExcel(visible, `Client_List_${safeLabel}`);
-    });
-
-    dom.exportSummaryBtn.addEventListener('click', exportSummaryTableToExcel);
-
-    // =========================================================================
-    // SAMPLE DATA GENERATOR
-    // =========================================================================
-    dom.loadSampleBtn.addEventListener('click', () => {
-      const simulatedExcelRows = [
-        ['MICROFINANCE PORTFOLIO REPORT'],
-        ['Generated Date: 2026-12-01'],
-        ['Currency: PHP / USD'],
-        ['Filter: Active & Arrears Accounts'],
-        ['Confidential - Internal Use Only'],
-        [''], // Row 6 (stripped)
-        // Row 7 -> Headers
-        ['Account ID', 'Client name', 'District', 'Area', 'Branch', 'Credit officer', 'Centre', 'Product name', 'OLB principal', 'OLB total', 'Overdue principal + interest', 'Deposit Balance', 'Days in arrears'],
-        // Row 8+ -> Data
-        ['LN-1001', 'Maria Santos', 'North District', 'Area A', 'Cagayan Main', 'J. Reyes', 'Centre 01', 'Micro Enterprise', 420.00, 455.00, 0.00, 120.00, 0],
-        ['LN-1002', 'Pedro Cruz', 'North District', 'Area A', 'Cagayan Main', 'J. Reyes', 'Centre 01', 'Micro Regular', 350.00, 380.00, 85.00, 95.00, 12],
-        ['LN-1003', 'Ana Lim', 'North District', 'Area A', 'Cagayan Main', 'M. Torres', 'Centre 02', 'Micro Reloan', 490.00, 530.00, 210.00, 150.00, 34],
-        ['LN-1004', 'Carlos Mendoza', 'North District', 'Area B', 'Iligan Branch', 'R. Gomez', 'Centre 05', 'Agri Loan', 1850.00, 1980.00, 320.00, 400.00, 19],
-        ['LN-1005', 'Elena Bautista', 'South District', 'Area C', 'Davao Central', 'L. Tan', 'Centre 08', 'Micro Business', 2400.00, 2610.00, 740.00, 510.00, 45],
-        ['LN-1006', 'Jose Villanueva', 'South District', 'Area C', 'Davao Central', 'L. Tan', 'Centre 08', 'Small Business', 500.00, 540.00, 45.00, 110.00, 3],
-        ['LN-1007', 'Sofia Ramos', 'South District', 'Area D', 'General Santos', 'K. Aquino', 'Centre 11', 'Micro Group', 3200.00, 3490.00, 0.00, 680.00, 0],
-        ['LN-1008', 'Miguel Navarro', 'North District', 'Area B', 'Iligan Branch', 'R. Gomez', 'Centre 06', 'Regular Loan', 1200.00, 1310.00, 290.00, 240.00, 27],
-        ['LN-1009', 'Lucia Flores', 'North District', 'Area B', 'Iligan Branch', 'R. Gomez', 'Centre 06', 'Micro Express', 980.00, 1065.00, 310.00, 200.00, 28],
-        ['LN-1010', 'Rafael Castro', 'South District', 'Area D', 'General Santos', 'K. Aquino', 'Centre 12', 'General Loan', 150.00, 165.00, 30.00, 50.00, 8],
-        ['LN-1011', 'Teresa Aquino', 'North District', 'Area A', 'Cagayan Main', 'J. Reyes', 'Centre 03', 'Micro Plus', 280.00, 305.00, 0.00, 80.00, 0],
-        ['LN-1012', 'Ramon Diaz', 'South District', 'Area C', 'Davao Central', 'L. Tan', 'Centre 09', 'Business Plus', 1540.00, 1675.00, 260.00, 330.00, 15]
-      ];
-
-      const trimmed = simulatedExcelRows.slice(6);
-      const headers = trimmed[0];
-      const records = trimmed.slice(1).map(r => {
-        const obj = {};
-        headers.forEach((h, i) => obj[h] = r[i]);
-        return obj;
-      });
-
-      state.fileName = 'Sample_Portfolio_Report.xlsx';
-      state.sheetName = 'Portfolio';
-      initializeDataset(headers, records);
-      showToast('Loaded sample portfolio data (12 records across 2 Districts).', 'success');
     });
   </script>
 </body>
