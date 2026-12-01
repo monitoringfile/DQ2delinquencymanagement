@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loan Portfolio Summary &amp; Drill-Down Analyzer</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230A2240'/%3E%3Crect x='3' y='3' width='58' height='58' rx='8' fill='none' stroke='%23FFD100' stroke-width='3'/%3E%3Crect x='13' y='15' width='38' height='34' rx='3' fill='none' stroke='%23FFD100' stroke-width='3'/%3E%3Cline x1='13' y1='26' x2='51' y2='26' stroke='%23FFD100' stroke-width='2.5'/%3E%3Cline x1='13' y1='37' x2='51' y2='37' stroke='%23FFD100' stroke-width='2.5'/%3E%3Cline x1='26' y1='15' x2='26' y2='49' stroke='%23FFD100' stroke-width='2.5'/%3E%3Cline x1='38' y1='15' x2='38' y2='49' stroke='%23FFD100' stroke-width='2.5'/%3E%3Cpolyline points='17,44 28,33 35,39 47,22' fill='none' stroke='%23FFD100' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpolygon points='41,21 49,20 48,28' fill='%23FFD100'/%3E%3Ccircle cx='44' cy='18' r='4' fill='%23C81E1E'/%3E%3C/svg%3E"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS (xlsx) for reading & exporting Excel spreadsheets -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <style>
+    /* Silver/cool gray & navy custom scrollbar for wide financial tables */
+    .table-container::-webkit-scrollbar {
+      height: 10px;
+      width: 10px;
+    }
+    .table-container::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 6px;
+    }
+    .table-container::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 6px;
+    }
+    .table-container::-webkit-scrollbar-thumb:hover {
+      background: #0F2C59;
+    }
+  </style>
+</head>
+<body class="bg-slate-200/70 text-[#0A2240] font-sans antialiased min-h-screen flex flex-col selection:bg-[#FFD100]/45 selection:text-[#0A2240]">
+
+  <!-- Top Navigation Header: Deep Navy Blue & Bright Golden Yellow -->
+  <header class="bg-[#0A2240] text-white shadow-md border-b-4 border-[#FFD100] sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="bg-[#FFD100]/15 border border-[#FFD100] p-2 rounded-lg text-[#FFD100]">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight leading-tight text-white">Loan Portfolio Summary &amp; Drill-Down Analyzer</h1>
+          <p class="text-xs text-slate-300">Auto-strips first 6 rows &bull; Hierarchical summary figures &amp; click-to-inspect clients</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <button id="loadSampleBtn" type="button" class="text-xs font-semibold bg-[#0F2C59] hover:bg-[#163b75] text-[#FFD100] border border-[#FFD100]/40 px-3 py-2 rounded-lg transition cursor-pointer">
+          Load Sample Data
+        </button>
+        <label for="excelFileInput" class="cursor-pointer inline-flex items-center gap-2 bg-[#FFD100] hover:bg-[#F5B800] text-[#0A2240] text-xs sm:text-sm font-bold px-4 py-2 rounded-lg shadow-sm border border-[#0A2240]/20 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span>Upload Excel File</span>
+        </label>
+        <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Empty State / Dropzone -->
+    <section id="dropzoneSection" class="bg-white border-2 border-dashed border-slate-400 hover:border-[#0A2240] rounded-2xl p-10 text-center transition-colors shadow-sm">
+      <div class="max-w-lg mx-auto space-y-4">
+        <div class="w-14 h-14 bg-[#0A2240] border-2 border-[#FFD100] text-[#FFD100] rounded-2xl flex items-center justify-center mx-auto">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-lg font-bold text-[#0A2240]">Upload Your Portfolio Excel Spreadsheet</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Drag and drop your <code class="bg-slate-200/80 border border-slate-300 px-1.5 py-0.5 rounded text-[#0A2240] font-mono text-xs">.xlsx</code>, <code class="bg-slate-200/80 border border-slate-300 px-1.5 py-0.5 rounded text-[#0A2240] font-mono text-xs">.xls</code>, or <code class="bg-slate-200/80 border border-slate-300 px-1.5 py-0.5 rounded text-[#0A2240] font-mono text-xs">.csv</code> file here, or click <strong>Upload Excel File</strong> above.
+          </p>
+        </div>
+        <div class="bg-slate-100 border border-slate-300 rounded-xl p-3.5 text-left text-xs text-slate-700 space-y-1.5">
+          <p class="font-semibold text-[#0A2240]">Automatic Processing &amp; Drill-Down Summary:</p>
+          <ul class="list-disc list-inside space-y-1">
+            <li>Removes the <strong>first 6 rows</strong> automatically and promotes Row 7 as headers.</li>
+            <li>Evaluates exact formula using <strong>OLB principal</strong> &amp; <strong>Product name</strong>:
+              <code class="block mt-1 bg-white border border-slate-300 px-2 py-1 rounded text-[11px] font-mono text-[#0A2240] overflow-x-auto">
+                =IF(AND([@[Days in arrears]]&gt;=28,LEFT([@[Product name]],1)="M"),"PAR Reloan",IF(AND([@[Days in arrears]]&gt;=8,[@[Days in arrears]]&lt;=27),"8-27 Days",IF([@[OLB principal]]&lt;=500,"Below 500","1 - 7 Days")))
+              </code>
+            </li>
+            <li>Summarizes figures across <strong>District &rarr; Area &rarr; Branch &rarr; Credit Officer &rarr; Centre</strong>. Click any figure to view the matching client names.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workspace (Hidden until data is loaded) -->
+    <div id="workspaceSection" class="hidden space-y-5">
+
+      <!-- Multi-Level Hierarchy Filter Controls -->
+      <section class="bg-white border border-slate-300 rounded-xl p-4 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-[#0A2240] flex items-center gap-2">
+            <svg class="w-4 h-4 text-[#0A2240]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+            </svg>
+            <span>Hierarchy Drill-Down Filters</span>
+          </h2>
+          <div class="flex items-center gap-4">
+            <button id="exportSummaryBtn" type="button" class="text-xs font-bold text-[#0F2C59] hover:text-[#C81E1E] hover:underline cursor-pointer">
+              Export Summary (.xlsx)
+            </button>
+            <button id="resetFiltersBtn" type="button" class="text-xs font-bold text-[#0A2240] hover:text-[#C81E1E] hover:underline cursor-pointer">
+              Reset to All Districts
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+          <!-- District Filter -->
+          <div>
+            <label for="filterDistrict" class="block text-xs font-semibold text-[#0A2240] mb-1">1. District</label>
+            <select id="filterDistrict" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-slate-100/80 text-[#0A2240] font-medium focus:outline-none focus:ring-2 focus:ring-[#FFD100]">
+              <option value="">All Districts</option>
+            </select>
+          </div>
+
+          <!-- Area Filter -->
+          <div>
+            <label for="filterArea" class="block text-xs font-semibold text-[#0A2240] mb-1">2. Area</label>
+            <select id="filterArea" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-slate-100/80 text-[#0A2240] font-medium focus:outline-none focus:ring-2 focus:ring-[#FFD100]">
+              <option value="">All Areas</option>
+            </select>
+          </div>
+
+          <!-- Branch Filter -->
+          <div>
+            <label for="filterBranch" class="block text-xs font-semibold text-[#0A2240] mb-1">3. Branch</label>
+            <select id="filterBranch" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-slate-100/80 text-[#0A2240] font-medium focus:outline-none focus:ring-2 focus:ring-[#FFD100]">
+              <option value="">All Branches</option>
+            </select>
+          </div>
+
+          <!-- Credit Officer Filter -->
+          <div>
+            <label for="filterCreditOfficer" class="block text-xs font-semibold text-[#0A2240] mb-1">4. Credit Officer</label>
+            <select id="filterCreditOfficer" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-slate-100/80 text-[#0A2240] font-medium focus:outline-none focus:ring-2 focus:ring-[#FFD100]">
+              <option value="">All Credit Officers</option>
+            </select>
+          </div>
+
+          <!-- Centre Filter -->
+          <div>
+            <label for="filterCentre" class="block text-xs font-semibold text-[#0A2240] mb-1">5. Centre</label>
+            <select id="filterCentre" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-slate-100/80 text-[#0A2240] font-medium focus:outline-none focus:ring-2 focus:ring-[#FFD100]">
+              <option value="">All Centres</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hierarchical Drill-Down Summary Table -->
+      <section class="bg-white border border-slate-300 rounded-xl shadow-sm overflow-hidden flex flex-col">
+        <!-- Breadcrumb & Active Grouping Level Header -->
+        <div class="px-4 py-3.5 border-b border-slate-300 bg-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="summaryLevelBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#0A2240] text-[#FFD100] border border-[#FFD100]/60">
+                District Summary
+              </span>
+              <span class="text-xs text-slate-700">Click a name to drill down, or click any count figure to inspect clients</span>
+            </div>
+            <!-- Interactive Breadcrumb Trail -->
+            <nav id="breadcrumbNav" aria-label="Hierarchy Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs text-slate-600">
+              <!-- Populated dynamically -->
+            </nav>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="stepUpBtn" type="button" class="hidden inline-flex items-center gap-1 text-xs font-semibold bg-white hover:bg-slate-200/70 text-[#0A2240] border border-slate-300 px-3 py-1.5 rounded-lg shadow-2xs transition cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+              <span>Back Up One Level</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Figures-Only Summary Table -->
+        <div class="table-container overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-xs">
+            <thead id="summaryTableHead" class="bg-slate-300/80 text-[#0A2240] font-bold uppercase tracking-wider">
+              <!-- Populated dynamically -->
+            </thead>
+            <tbody id="summaryTableBody" class="divide-y divide-slate-200 bg-white">
+              <!-- Populated dynamically -->
+            </tbody>
+            <tfoot id="summaryTableFoot" class="bg-[#0A2240] text-white font-bold border-t-2 border-[#FFD100]">
+              <!-- Grand Total Row Populated dynamically -->
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Client List Modal Popup (Triggered when clicking any figure) -->
+  <div id="clientModalBackdrop" class="fixed inset-0 z-50 hidden bg-[#0A2240]/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-300 w-full max-w-5xl max-h-[88vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b-2 border-[#FFD100] bg-[#0A2240] text-white flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 id="modalTitle" class="text-base font-bold text-white">Client List</h3>
+            <span id="modalCategoryBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FFD100] text-[#0A2240]">All</span>
+          </div>
+          <p id="modalSubtitle" class="text-xs text-slate-300 mt-0.5">0 clients matching selection</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="modalExportBtn" type="button" class="inline-flex items-center gap-1.5 bg-[#FFD100] hover:bg-[#F5B800] text-[#0A2240] text-xs font-bold px-3 py-2 rounded-lg transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Export Client List (.xlsx)</span>
+          </button>
+          <button id="closeModalBtn" type="button" class="p-2 text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition cursor-pointer" title="Close modal">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Search Bar -->
+      <div class="px-5 py-2.5 border-b border-slate-300 bg-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="relative flex-1 min-w-[220px] max-w-md">
+          <input id="modalSearchInput" type="text" placeholder="Search client name, ID, or centre..." class="w-full text-xs border border-slate-300 rounded-lg pl-8 pr-3 py-2 bg-white text-[#0A2240] focus:outline-none focus:ring-2 focus:ring-[#FFD100]" />
+          <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+        </div>
+        <div class="text-xs text-slate-700 tabular-nums">
+          Showing <strong id="modalFilteredCount" class="text-[#0A2240]">0</strong> clients &bull; Total OLB Principal: <strong id="modalFilteredOlb" class="text-[#0A2240]">0.00</strong>
+        </div>
+      </div>
+
+      <!-- Modal Client Table -->
+      <div class="table-container overflow-auto flex-1">
+        <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+          <thead id="modalTableHead" class="bg-slate-300/80 text-[#0A2240] font-bold uppercase tracking-wider sticky top-0 z-10">
+            <!-- Populated dynamically -->
+          </thead>
+          <tbody id="modalTableBody" class="divide-y divide-slate-200 bg-white">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3 border-t border-slate-300 bg-slate-100 flex justify-end">
+        <button id="modalDoneBtn" type="button" class="px-4 py-1.5 bg-[#0A2240] hover:bg-[#0F2C59] text-[#FFD100] font-semibold text-xs rounded-lg transition cursor-pointer">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE MANAGEMENT
+    // =========================================================================
+    const state = {
+      fileName: '',
+      sheetName: '',
+      headers: [],           // Row 7 headers from uploaded Excel
+      rawRows: [],           // Objects keyed by header name (from Row 8 onwards)
+      colMap: {
+        district: '',
+        area: '',
+        branch: '',
+        creditOfficer: '',
+        centre: '',
+        daysInArrears: '',
+        olbPrincipal: '',
+        olbTotal: '',
+        overduePrincipalInterest: '',
+        depositBalance: '',
+        productName: '',
+        clientName: '',
+        clientId: ''
+      },
+      summaryGroups: [],     // Current aggregated rows rendered in Summary Table
+      modalRecords: [],      // Records loaded into the client drill-down modal
+      modalTitleText: '',
+      modalCategoryText: ''
+    };
+
+    // Hierarchy definition in drill-down sequence
+    const hierarchyLevels = [
+      { key: 'district', label: 'District', plural: 'Districts', selectEl: () => dom.filterDistrict },
+      { key: 'area', label: 'Area', plural: 'Areas', selectEl: () => dom.filterArea },
+      { key: 'branch', label: 'Branch', plural: 'Branches', selectEl: () => dom.filterBranch },
+      { key: 'creditOfficer', label: 'Credit Officer', plural: 'Credit Officers', selectEl: () => dom.filterCreditOfficer },
+      { key: 'centre', label: 'Centre', plural: 'Centres', selectEl: () => dom.filterCentre }
+    ];
+
+    // =========================================================================
+    // DOM REFERENCES
+    // =========================================================================
+    const dom = {
+      fileInput: document.getElementById('excelFileInput'),
+      dropzoneSection: document.getElementById('dropzoneSection'),
+      workspaceSection: document.getElementById('workspaceSection'),
+      loadSampleBtn: document.getElementById('loadSampleBtn'),
+      toastContainer: document.getElementById('toastContainer'),
+
+      exportSummaryBtn: document.getElementById('exportSummaryBtn'),
+
+      filterDistrict: document.getElementById('filterDistrict'),
+      filterArea: document.getElementById('filterArea'),
+      filterBranch: document.getElementById('filterBranch'),
+      filterCreditOfficer: document.getElementById('filterCreditOfficer'),
+      filterCentre: document.getElementById('filterCentre'),
+      resetFiltersBtn: document.getElementById('resetFiltersBtn'),
+
+      summaryLevelBadge: document.getElementById('summaryLevelBadge'),
+      breadcrumbNav: document.getElementById('breadcrumbNav'),
+      stepUpBtn: document.getElementById('stepUpBtn'),
+      summaryTableHead: document.getElementById('summaryTableHead'),
+      summaryTableBody: document.getElementById('summaryTableBody'),
+      summaryTableFoot: document.getElementById('summaryTableFoot'),
+
+      // Modal elements
+      clientModalBackdrop: document.getElementById('clientModalBackdrop'),
+      modalTitle: document.getElementById('modalTitle'),
+      modalCategoryBadge: document.getElementById('modalCategoryBadge'),
+      modalSubtitle: document.getElementById('modalSubtitle'),
+      modalSearchInput: document.getElementById('modalSearchInput'),
+      modalFilteredCount: document.getElementById('modalFilteredCount'),
+      modalFilteredOlb: document.getElementById('modalFilteredOlb'),
+      modalTableHead: document.getElementById('modalTableHead'),
+      modalTableBody: document.getElementById('modalTableBody'),
+      modalExportBtn: document.getElementById('modalExportBtn'),
+      closeModalBtn: document.getElementById('closeModalBtn'),
+      modalDoneBtn: document.getElementById('modalDoneBtn')
+    };
+
+    // =========================================================================
+    // UTILITIES: TOASTS, FORMATTING, HEADER DETECTION
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const colors = {
+        success: 'bg-[#0A2240] text-[#FFD100] border-[#FFD100]',
+        warning: 'bg-[#0A2240] text-[#FFD100] border-[#FFD100]',
+        error: 'bg-[#C81E1E] text-white border-[#FFD100]',
+        info: 'bg-[#0F2C59] text-white border-slate-300'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs font-semibold transition-opacity duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      dom.toastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function parseCleanNumber(val) {
+      if (val === null || val === undefined || val === '') return NaN;
+      if (typeof val === 'number') return val;
+      const cleaned = String(val).replace(/,/g, '').replace(/[^\d.-]/g, '').trim();
+      if (cleaned === '' || cleaned === '-' || cleaned === '.') return NaN;
+      return parseFloat(cleaned);
+    }
+
+    function formatCurrency(num) {
+      const safe = isNaN(num) ? 0 : num;
+      return safe.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function normalizeHeader(str) {
+      return String(str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    function findBestHeader(headers, candidates) {
+      const normalizedHeaders = headers.map(h => ({ original: h, norm: normalizeHeader(h) }));
+      for (const candidate of candidates) {
+        const target = normalizeHeader(candidate);
+        const exact = normalizedHeaders.find(h => h.norm === target);
+        if (exact) return exact.original;
+      }
+      for (const candidate of candidates) {
+        const target = normalizeHeader(candidate);
+        const partial = normalizedHeaders.find(h => h.norm.includes(target));
+        if (partial) return partial.original;
+      }
+      return '';
+    }
+
+    // =========================================================================
+    // NESTED FORMULA EVALUATION USING "OLB principal" & "Product name"
+    // PAR Reloan: Days in arrears >= 28 AND first letter of Product name is "M"
+    // 8-27 Days:  Days in arrears >= 8 AND <= 27
+    // Below 500:  OLB principal <= 500
+    // 1 - 7 Days: Everything else
+    // =========================================================================
+    function evaluateFormulaCategory(row) {
+      const daysVal = parseCleanNumber(row[state.colMap.daysInArrears]);
+      const principalVal = parseCleanNumber(row[state.colMap.olbPrincipal]);
+      const productName = state.colMap.productName ? String(row[state.colMap.productName] ?? '').trim() : '';
+      const startsWithM = productName.charAt(0).toUpperCase() === 'M';
+
+      // Priority 1: [@[Days in arrears]]>=28 AND first letter of Product name is M -> "PAR Reloan"
+      if (!isNaN(daysVal) && daysVal >= 28 && startsWithM) {
+        return 'PAR Reloan';
+      }
+
+      // Priority 2: AND([@[Days in arrears]]>=8, [@[Days in arrears]]<=27) -> "8-27 Days"
+      if (!isNaN(daysVal) && daysVal >= 8 && daysVal <= 27) {
+        return '8-27 Days';
+      }
+
+      // Priority 3: [@[OLB principal]]<=500 -> "Below 500"
+      if (!isNaN(principalVal) && principalVal <= 500) {
+        return 'Below 500';
+      }
+
+      // Default fallback -> "1 - 7 Days"
+      return '1 - 7 Days';
+    }
+
+    // =========================================================================
+    // EXCEL FILE PARSING (REMOVES FIRST 6 ROWS)
+    // =========================================================================
+    function handleExcelFile(file) {
+      if (!file) return;
+      state.fileName = file.name;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheetName = workbook.SheetNames[0];
+          state.sheetName = firstSheetName;
+
+          const worksheet = workbook.Sheets[firstSheetName];
+          const matrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+          if (matrix.length <= 6) {
+            showToast('The uploaded file has 6 or fewer rows. No data remains after removing the first 6 rows.', 'error');
+            return;
+          }
+
+          // Remove the first 6 rows (indices 0..5). Row 7 (index 6) becomes the header row.
+          const trimmedMatrix = matrix.slice(6);
+          const rawHeaderRow = trimmedMatrix[0];
+
+          const seenHeaders = new Map();
+          const cleanHeaders = rawHeaderRow.map((cell, idx) => {
+            let base = String(cell || '').trim();
+            if (!base) base = `Column_${idx + 1}`;
+            if (seenHeaders.has(base)) {
+              const count = seenHeaders.get(base) + 1;
+              seenHeaders.set(base, count);
+              return `${base}_${count}`;
+            }
+            seenHeaders.set(base, 1);
+            return base;
+          });
+
+          const records = [];
+          for (let i = 1; i < trimmedMatrix.length; i++) {
+            const rowArr = trimmedMatrix[i];
+            const isEmptyRow = rowArr.every(cell => String(cell ?? '').trim() === '');
+            if (isEmptyRow) continue;
+
+            const obj = {};
+            cleanHeaders.forEach((h, colIdx) => {
+              obj[h] = rowArr[colIdx] !== undefined ? rowArr[colIdx] : '';
+            });
+            records.push(obj);
+          }
+
+          if (records.length === 0) {
+            showToast('No data rows found below row 7 in the spreadsheet.', 'warning');
+            return;
+          }
+
+          initializeDataset(cleanHeaders, records);
+          showToast(`Loaded ${records.length.toLocaleString()} records (first 6 rows removed).`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Error reading Excel file. Please ensure it is a valid .xlsx, .xls, or .csv file.', 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function initializeDataset(headers, records) {
+      state.headers = headers;
+      state.rawRows = records;
+
+      // Auto-detect hierarchy, client, financial, and formula columns
+      state.colMap.district = findBestHeader(headers, ['District', 'District Name']);
+      state.colMap.area = findBestHeader(headers, ['Area', 'Area Name']);
+      state.colMap.branch = findBestHeader(headers, ['Branch', 'Branch Name']);
+      state.colMap.creditOfficer = findBestHeader(headers, ['Credit officer', 'Credit Officer', 'Officer', 'Loan Officer', 'CO']);
+      state.colMap.centre = findBestHeader(headers, ['Centre', 'Center', 'Centre Name', 'Center Name']);
+      state.colMap.daysInArrears = findBestHeader(headers, ['Days in arrears', 'Days In Arrears', 'Arrears Days', 'Days Past Due']);
+      state.colMap.olbPrincipal = findBestHeader(headers, ['OLB principal', 'OLB Principal', 'Principal OLB', 'Principal Balance']);
+      state.colMap.olbTotal = findBestHeader(headers, ['OLB total', 'OLB Total', 'Total OLB']);
+      state.colMap.overduePrincipalInterest = findBestHeader(headers, ['Overdue principal + interest', 'Overdue Principal + Interest', 'Overdue Principal and Interest', 'Overdue Total']);
+      state.colMap.depositBalance = findBestHeader(headers, ['Deposit Balance', 'Deposit balance', 'Savings Balance', 'Deposit']);
+      state.colMap.productName = findBestHeader(headers, ['Product name', 'Product Name', 'Product', 'Loan Product']);
+      state.colMap.clientName = findBestHeader(headers, ['Client name', 'Client Name', 'Customer Name', 'Member Name', 'Borrower Name', 'Name', 'Client']);
+      state.colMap.clientId = findBestHeader(headers, ['Client ID', 'Account ID', 'Loan ID', 'Customer ID', 'Member ID', 'Account No']);
+
+      if (!state.colMap.olbPrincipal) {
+        showToast('Column "OLB principal" was not found in the uploaded file headers.', 'warning');
+      }
+      if (!state.colMap.productName) {
+        showToast('Column "Product name" was not found; PAR Reloan "M" prefix check will evaluate as false.', 'warning');
+      }
+
+      recalculateAllCategories();
+      resetFilterControls();
+
+      dom.dropzoneSection.classList.add('hidden');
+      dom.workspaceSection.classList.remove('hidden');
+
+      updateCascadingDropdowns();
+      renderSummaryDashboard();
+    }
+
+    function recalculateAllCategories() {
+      state.rawRows.forEach(row => {
+        row.__formulaCategory = evaluateFormulaCategory(row);
+        const numPrincipal = parseCleanNumber(row[state.colMap.olbPrincipal]);
+        row.__numericOlb = isNaN(numPrincipal) ? 0 : numPrincipal;
+      });
+    }
+
+    // =========================================================================
+    // CASCADING DROPDOWN FILTERS & DRILL-DOWN LEVEL DETERMINATION
+    // =========================================================================
+    function updateCascadingDropdowns() {
+      hierarchyLevels.forEach((level, idx) => {
+        const selectEl = level.selectEl();
+        const colName = state.colMap[level.key];
+
+        if (!colName) {
+          selectEl.innerHTML = `<option value="">(No "${level.label}" col)</option>`;
+          selectEl.disabled = true;
+          return;
+        }
+
+        selectEl.disabled = false;
+        const previousValue = selectEl.value;
+
+        const parentFiltered = state.rawRows.filter(row => {
+          for (let p = 0; p < idx; p++) {
+            const parentLevel = hierarchyLevels[p];
+            const parentCol = state.colMap[parentLevel.key];
+            const parentVal = parentLevel.selectEl().value;
+            if (parentCol && parentVal !== '') {
+              if (String(row[parentCol] ?? '').trim() !== parentVal) return false;
+            }
+          }
+          return true;
+        });
+
+        const uniqueVals = Array.from(
+          new Set(
+            parentFiltered
+              .map(r => String(r[colName] ?? '').trim())
+              .filter(v => v !== '')
+          )
+        ).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+        selectEl.innerHTML =
+          `<option value="">All ${level.plural} (${uniqueVals.length})</option>` +
+          uniqueVals.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+
+        if (uniqueVals.includes(previousValue)) {
+          selectEl.value = previousValue;
+        } else {
+          selectEl.value = '';
+        }
+      });
+    }
+
+    function resetFilterControls() {
+      hierarchyLevels.forEach(lvl => {
+        lvl.selectEl().value = '';
+      });
+    }
+
+    function getActiveHierarchyFilteredRows() {
+      return state.rawRows.filter(row => {
+        for (const level of hierarchyLevels) {
+          const colName = state.colMap[level.key];
+          const selectedVal = level.selectEl().value;
+          if (colName && selectedVal !== '') {
+            if (String(row[colName] ?? '').trim() !== selectedVal) {
+              return false;
+            }
+          }
+        }
+        return true;
+      });
+    }
+
+    function getTargetGroupingLevel() {
+      if (!dom.filterDistrict.value) return hierarchyLevels[0]; // district
+      if (!dom.filterArea.value) return hierarchyLevels[1];     // area
+      if (!dom.filterBranch.value) return hierarchyLevels[2];   // branch
+      if (!dom.filterCreditOfficer.value) return hierarchyLevels[3]; // creditOfficer
+      return hierarchyLevels[4]; // centre
+    }
+
+    // =========================================================================
+    // SUMMARY TABLE AGGREGATION & RENDERING (FIGURES ONLY)
+    // =========================================================================
+    function renderSummaryDashboard() {
+      const scopedRows = getActiveHierarchyFilteredRows();
+      const targetLevel = getTargetGroupingLevel();
+      const groupColName = state.colMap[targetLevel.key];
+
+      let totalOlb = 0;
+      let count8to27 = 0, olb8to27 = 0;
+      let countPar = 0, olbPar = 0;
+      let countBelow500 = 0, olbBelow500 = 0;
+      let count1to7 = 0, olb1to7 = 0;
+
+      scopedRows.forEach(r => {
+        totalOlb += r.__numericOlb;
+        if (r.__formulaCategory === '8-27 Days') {
+          count8to27++;
+          olb8to27 += r.__numericOlb;
+        } else if (r.__formulaCategory === 'PAR Reloan') {
+          countPar++;
+          olbPar += r.__numericOlb;
+        } else if (r.__formulaCategory === 'Below 500') {
+          countBelow500++;
+          olbBelow500 += r.__numericOlb;
+        } else {
+          count1to7++;
+          olb1to7 += r.__numericOlb;
+        }
+      });
+
+      renderBreadcrumbTrail();
+
+      const groupMap = new Map();
+      scopedRows.forEach(row => {
+        const rawKey = groupColName ? String(row[groupColName] ?? '').trim() : 'All Records';
+        const groupName = rawKey || '(Unspecified)';
+
+        if (!groupMap.has(groupName)) {
+          groupMap.set(groupName, {
+            name: groupName,
+            allRows: [],
+            rows8to27: [],
+            rowsPar: [],
+            rowsBelow500: [],
+            rows1to7: [],
+            totalOlb: 0,
+            olb8to27: 0,
+            olbPar: 0,
+            olbBelow500: 0,
+            olb1to7: 0
+          });
+        }
+
+        const bucket = groupMap.get(groupName);
+        bucket.allRows.push(row);
+        bucket.totalOlb += row.__numericOlb;
+
+        if (row.__formulaCategory === '8-27 Days') {
+          bucket.rows8to27.push(row);
+          bucket.olb8to27 += row.__numericOlb;
+        } else if (row.__formulaCategory === 'PAR Reloan') {
+          bucket.rowsPar.push(row);
+          bucket.olbPar += row.__numericOlb;
+        } else if (row.__formulaCategory === 'Below 500') {
+          bucket.rowsBelow500.push(row);
+          bucket.olbBelow500 += row.__numericOlb;
+        } else {
+          bucket.rows1to7.push(row);
+          bucket.olb1to7 += row.__numericOlb;
+        }
+      });
+
+      const groups = Array.from(groupMap.values()).sort((a, b) =>
+        a.name.localeCompare(b.name, undefined, { numeric: true })
+      );
+      state.summaryGroups = groups;
+
+      const canDrillDeeper = targetLevel.key !== 'centre' && Boolean(groupColName);
+      dom.summaryLevelBadge.textContent = `${targetLevel.label} Summary (${groups.length})`;
+
+      dom.summaryTableHead.innerHTML = `
+        <tr>
+          <th class="px-4 py-3 text-left border-b border-slate-400">${escapeHtml(targetLevel.label)}</th>
+          <th class="px-3 py-3 text-right border-b border-slate-400">Total Accounts</th>
+          <th class="px-3 py-3 text-right border-b border-slate-400">OLB Principal</th>
+          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#FFD100]/35 text-[#0A2240]">8-27 Days (Count)</th>
+          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#FFD100]/35 text-[#0A2240]">8-27 Days OLB Principal</th>
+          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#C81E1E]/15 text-[#991B1B]">PAR Reloan (Count)</th>
+          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#C81E1E]/15 text-[#991B1B]">PAR Reloan OLB Principal</th>
+          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#0F2C59]/15 text-[#0A2240]">Below 500 (Count)</th>
+          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#0F2C59]/15 text-[#0A2240]">Below 500 OLB Principal</th>
+          <th class="px-3 py-3 text-right border-b border-slate-400 text-[#0A2240]">1 - 7 Days (Count)</th>
+          <th class="px-3 py-3 text-right border-b border-slate-400 text-[#0A2240]">1 - 7 Days OLB Principal</th>
+        </tr>
+      `;
+
+      if (groups.length === 0) {
+        dom.summaryTableBody.innerHTML = `
+          <tr>
+            <td colspan="11" class="px-4 py-10 text-center text-slate-500">
+              No summary figures match the selected filters.
+            </td>
+          </tr>`;
+        dom.summaryTableFoot.innerHTML = '';
+        return;
+      }
+
+      dom.summaryTableBody.innerHTML = groups.map((g, idx) => {
+        const nameCell = canDrillDeeper
+          ? `<button type="button" data-drill-value="${escapeHtml(g.name)}" class="drill-entity-btn inline-flex items-center gap-1.5 font-bold text-[#0A2240] hover:text-[#C81E1E] text-left group cursor-pointer">
+               <span>${escapeHtml(g.name)}</span>
+               <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-[#C81E1E] group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+               </svg>
+             </button>`
+          : `<span class="font-bold text-[#0A2240]">${escapeHtml(g.name)}</span>`;
+
+        return `
+          <tr class="hover:bg-slate-200/50 transition-colors">
+            <td class="px-4 py-3 whitespace-nowrap">${nameCell}</td>
+            <td class="px-3 py-3 text-right tabular-nums">
+              ${renderClickableFigure(idx, 'ALL', g.allRows.length, 'bg-slate-200 hover:bg-slate-300 text-[#0A2240] border border-slate-400')}
+            </td>
+            <td class="px-3 py-3 text-right tabular-nums font-semibold text-[#0A2240]">${formatCurrency(g.totalOlb)}</td>
+
+            <td class="px-3 py-3 text-right tabular-nums bg-[#FFD100]/15">
+              ${renderClickableFigure(idx, '8-27 Days', g.rows8to27.length, 'bg-[#FFD100] hover:bg-[#F5B800] text-[#0A2240] border border-[#0A2240]/20')}
+            </td>
+            <td class="px-3 py-3 text-right tabular-nums bg-[#FFD100]/15 text-[#0A2240] font-semibold">${formatCurrency(g.olb8to27)}</td>
+
+            <td class="px-3 py-3 text-right tabular-nums bg-[#C81E1E]/10">
+              ${renderClickableFigure(idx, 'PAR Reloan', g.rowsPar.length, 'bg-[#C81E1E]/20 hover:bg-[#C81E1E]/30 text-[#991B1B] border border-[#C81E1E]/50')}
+            </td>
+            <td class="px-3 py-3 text-right tabular-nums bg-[#C81E1E]/10 text-[#991B1B] font-semibold">${formatCurrency(g.olbPar)}</td>
+
+            <td class="px-3 py-3 text-right tabular-nums bg-[#0F2C59]/10">
+              ${renderClickableFigure(idx, 'Below 500', g.rowsBelow500.length, 'bg-[#0F2C59]/20 hover:bg-[#0F2C59]/30 text-[#0A2240] border border-[#0F2C59]/40')}
+            </td>
+            <td class="px-3 py-3 text-right tabular-nums bg-[#0F2C59]/10 text-[#0A2240] font-semibold">${formatCurrency(g.olbBelow500)}</td>
+
+            <td class="px-3 py-3 text-right tabular-nums">
+              ${renderClickableFigure(idx, '1 - 7 Days', g.rows1to7.length, 'bg-slate-200 hover:bg-slate-300 text-[#0A2240] border border-slate-300')}
+            </td>
+            <td class="px-3 py-3 text-right tabular-nums text-[#0A2240] font-semibold">${formatCurrency(g.olb1to7)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      dom.summaryTableFoot.innerHTML = `
+        <tr>
+          <td class="px-4 py-3 uppercase tracking-wider text-xs text-[#FFD100]">Grand Total (${groups.length} ${groups.length === 1 ? targetLevel.label : targetLevel.plural})</td>
+          <td class="px-3 py-3 text-right tabular-nums">
+            <button type="button" data-scope-cat="ALL" class="scope-figure-btn underline decoration-slate-400 hover:text-[#FFD100] cursor-pointer">${scopedRows.length.toLocaleString()}</button>
+          </td>
+          <td class="px-3 py-3 text-right tabular-nums">${formatCurrency(totalOlb)}</td>
+          <td class="px-3 py-3 text-right tabular-nums">
+            <button type="button" data-scope-cat="8-27 Days" class="scope-figure-btn underline decoration-[#FFD100] text-[#FFD100] hover:text-white cursor-pointer">${count8to27.toLocaleString()}</button>
+          </td>
+          <td class="px-3 py-3 text-right tabular-nums text-[#FFD100]">${formatCurrency(olb8to27)}</td>
+          <td class="px-3 py-3 text-right tabular-nums">
+            <button type="button" data-scope-cat="PAR Reloan" class="scope-figure-btn underline decoration-[#FCA5A5] text-[#FCA5A5] hover:text-white cursor-pointer">${countPar.toLocaleString()}</button>
+          </td>
+          <td class="px-3 py-3 text-right tabular-nums text-[#FCA5A5]">${formatCurrency(olbPar)}</td>
+          <td class="px-3 py-3 text-right tabular-nums">
+            <button type="button" data-scope-cat="Below 500" class="scope-figure-btn underline decoration-slate-300 text-slate-200 hover:text-[#FFD100] cursor-pointer">${countBelow500.toLocaleString()}</button>
+          </td>
+          <td class="px-3 py-3 text-right tabular-nums text-slate-200">${formatCurrency(olbBelow500)}</td>
+          <td class="px-3 py-3 text-right tabular-nums">
+            <button type="button" data-scope-cat="1 - 7 Days" class="scope-figure-btn underline decoration-slate-400 hover:text-[#FFD100] cursor-pointer">${count1to7.toLocaleString()}</button>
+          </td>
+          <td class="px-3 py-3 text-right tabular-nums text-white">${formatCurrency(olb1to7)}</td>
+        </tr>
+      `;
+    }
+
+    function renderClickableFigure(groupIndex, categoryKey, count, badgeClasses) {
+      if (count === 0) {
+        return `<span class="text-slate-400 font-normal">0</span>`;
+      }
+      return `<button type="button" data-group-idx="${groupIndex}" data-cat="${categoryKey}" title="Click to view ${count} client(s)" class="figure-btn inline-flex items-center justify-end min-w-[2.25rem] px-2.5 py-1 rounded-md font-bold ${badgeClasses} transition cursor-pointer">${count.toLocaleString()}</button>`;
+    }
+
+    function renderBreadcrumbTrail() {
+      const crumbs = [
+        { label: 'All Districts', levelIdx: -1 }
+      ];
+
+      hierarchyLevels.forEach((lvl, idx) => {
+        const val = lvl.selectEl().value;
+        if (val) {
+          crumbs.push({ label: `${lvl.label}: ${val}`, levelIdx: idx });
+        }
+      });
+
+      dom.breadcrumbNav.innerHTML = crumbs.map((c, i) => {
+        const isLast = i === crumbs.length - 1;
+        const separator = i > 0 ? `<span class="text-slate-400">/</span>` : '';
+        if (isLast) {
+          return `${separator}<span class="font-bold text-[#0A2240]">${escapeHtml(c.label)}</span>`;
+        }
+        return `${separator}<button type="button" data-crumb-level="${c.levelIdx}" class="crumb-btn text-[#0A2240] hover:text-[#C81E1E] hover:underline font-semibold cursor-pointer">${escapeHtml(c.label)}</button>`;
+      }).join('');
+
+      if (dom.filterDistrict.value) {
+        dom.stepUpBtn.classList.remove('hidden');
+      } else {
+        dom.stepUpBtn.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // DRILL-DOWN NAVIGATION ACTIONS
+    // =========================================================================
+    function drillDownIntoEntity(entityValue) {
+      const targetLevel = getTargetGroupingLevel();
+      const selectEl = targetLevel.selectEl();
+      selectEl.value = entityValue;
+
+      const currentIdx = hierarchyLevels.findIndex(l => l.key === targetLevel.key);
+      for (let i = currentIdx + 1; i < hierarchyLevels.length; i++) {
+        hierarchyLevels[i].selectEl().value = '';
+      }
+
+      updateCascadingDropdowns();
+      renderSummaryDashboard();
+    }
+
+    function stepUpOneLevel() {
+      for (let i = hierarchyLevels.length - 1; i >= 0; i--) {
+        if (hierarchyLevels[i].selectEl().value !== '') {
+          hierarchyLevels[i].selectEl().value = '';
+          break;
+        }
+      }
+      updateCascadingDropdowns();
+      renderSummaryDashboard();
+    }
+
+    // =========================================================================
+    // CLICKABLE FIGURE -> CLIENT LIST MODAL POPUP
+    // =========================================================================
+    function openClientModal(records, titleText, categoryLabel) {
+      state.modalRecords = records || [];
+      state.modalTitleText = titleText;
+      state.modalCategoryText = categoryLabel;
+
+      dom.modalTitle.textContent = titleText;
+      dom.modalCategoryBadge.textContent = categoryLabel === 'ALL' ? 'All Categories' : categoryLabel;
+      dom.modalCategoryBadge.className = getCategoryBadgeClasses(categoryLabel);
+      dom.modalSearchInput.value = '';
+
+      renderModalClientTable();
+      dom.clientModalBackdrop.classList.remove('hidden');
+    }
+
+    function closeClientModal() {
+      dom.clientModalBackdrop.classList.add('hidden');
+    }
+
+    function getCategoryBadgeClasses(cat) {
+      if (cat === '8-27 Days') return 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FFD100] text-[#0A2240] border border-[#0A2240]/20';
+      if (cat === 'PAR Reloan') return 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#C81E1E] text-white border border-[#991B1B]';
+      if (cat === 'Below 500') return 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#0A2240] text-[#FFD100] border border-[#FFD100]/40';
+      return 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-[#0A2240] border border-slate-400';
+    }
+
+    function getFilteredModalRecords() {
+      const q = dom.modalSearchInput.value.trim().toLowerCase();
+      if (!q) return state.modalRecords;
+      return state.modalRecords.filter(r =>
+        state.headers.some(h => String(r[h] ?? '').toLowerCase().includes(q))
+      );
+    }
+
+    function renderModalClientTable() {
+      const visible = getFilteredModalRecords();
+      const totalOlb = visible.reduce((sum, r) => sum + r.__numericOlb, 0);
+
+      dom.modalSubtitle.textContent = `${state.modalRecords.length.toLocaleString()} total client(s) in this selection`;
+      dom.modalFilteredCount.textContent = visible.length.toLocaleString();
+      dom.modalFilteredOlb.textContent = formatCurrency(totalOlb);
+
+      const preferredCols = [
+        state.colMap.clientId,
+        state.colMap.clientName,
+        state.colMap.productName,
+        state.colMap.district,
+        state.colMap.area,
+        state.colMap.branch,
+        state.colMap.creditOfficer,
+        state.colMap.centre,
+        state.colMap.olbPrincipal,
+        state.colMap.daysInArrears
+      ].filter((col, idx, arr) => col && arr.indexOf(col) === idx);
+
+      const displayCols = preferredCols.length > 0 ? preferredCols : state.headers.slice(0, 8);
+
+      dom.modalTableHead.innerHTML = `
+        <tr>
+          <th class="px-3 py-2.5 border-b border-slate-300">#</th>
+          ${displayCols.map(c => `<th class="px-3 py-2.5 border-b border-slate-300 whitespace-nowrap">${escapeHtml(c)}</th>`).join('')}
+          <th class="px-3 py-2.5 border-b border-slate-300 whitespace-nowrap">Formula Status</th>
+        </tr>
+      `;
+
+      if (visible.length === 0) {
+        dom.modalTableBody.innerHTML = `
+          <tr>
+            <td colspan="${displayCols.length + 2}" class="px-4 py-8 text-center text-slate-500">
+              No clients match your search query.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      dom.modalTableBody.innerHTML = visible.map((row, idx) => {
+        const cells = displayCols.map(c => {
+          const isClientName = c === state.colMap.clientName;
+          const isNumeric = c === state.colMap.olbPrincipal || c === state.colMap.daysInArrears;
+          const cellClass = isClientName
+            ? 'font-semibold text-[#0A2240]'
+            : isNumeric
+              ? 'tabular-nums font-medium text-[#0A2240]'
+              : 'text-slate-600';
+          return `<td class="px-3 py-2 whitespace-nowrap ${cellClass}">${escapeHtml(row[c])}</td>`;
+        }).join('');
+
+        return `
+          <tr class="hover:bg-slate-100 transition-colors">
+            <td class="px-3 py-2 text-slate-400 font-mono">${idx + 1}</td>
+            ${cells}
+            <td class="px-3 py-2 whitespace-nowrap">
+              <span class="${getCategoryBadgeClasses(row.__formulaCategory)}">${escapeHtml(row.__formulaCategory)}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // EXCEL EXPORTS (.xlsx)
+    // =========================================================================
+    function exportRecordsToExcel(rowsToExport, baseFileName) {
+      if (!rowsToExport || rowsToExport.length === 0) {
+        showToast('No records available to export for this selection.', 'warning');
+        return;
+      }
+
+      const exportColumns = [
+        { header: 'District', mappedCol: state.colMap.district },
+        { header: 'Area', mappedCol: state.colMap.area },
+        { header: 'Branch', mappedCol: state.colMap.branch },
+        { header: 'Credit officer', mappedCol: state.colMap.creditOfficer },
+        { header: 'Client name', mappedCol: state.colMap.clientName },
+        { header: 'OLB principal', mappedCol: state.colMap.olbPrincipal },
+        { header: 'OLB total', mappedCol: state.colMap.olbTotal },
+        { header: 'Overdue principal + interest', mappedCol: state.colMap.overduePrincipalInterest },
+        { header: 'Deposit Balance', mappedCol: state.colMap.depositBalance },
+        { header: 'Centre', mappedCol: state.colMap.centre },
+        { header: 'Product name', mappedCol: state.colMap.productName }
+      ];
+
+      const exportData = rowsToExport.map(row => {
+        const cleanObj = {};
+        exportColumns.forEach(({ header, mappedCol }) => {
+          cleanObj[header] = mappedCol ? (row[mappedCol] ?? '') : '';
+        });
+        return cleanObj;
+      });
+
+      const worksheet = XLSX.utils.json_to_sheet(exportData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Exported_Clients');
+
+      const activeFilters = hierarchyLevels
+        .map(l => l.selectEl().value)
+        .filter(Boolean);
+
+      const suffix = activeFilters.length > 0
+        ? '_' + activeFilters.join('_').replace(/[^a-zA-Z0-9_-]/g, '')
+        : '';
+
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      const finalName = `${baseFileName}${suffix}_${dateStamp}.xlsx`;
+      XLSX.writeFile(workbook, finalName);
+      showToast(`Exported ${rowsToExport.length.toLocaleString()} records to ${finalName}`, 'success');
+    }
+
+    function exportSummaryTableToExcel() {
+      if (!state.summaryGroups || state.summaryGroups.length === 0) {
+        showToast('No summary rows available to export.', 'warning');
+        return;
+      }
+
+      const targetLevel = getTargetGroupingLevel();
+      const summaryRows = state.summaryGroups.map(g => ({
+        [targetLevel.label]: g.name,
+        'Total Accounts': g.allRows.length,
+        'OLB Principal': Number(g.totalOlb.toFixed(2)),
+        '8-27 Days (Count)': g.rows8to27.length,
+        '8-27 Days OLB Principal': Number(g.olb8to27.toFixed(2)),
+        'PAR Reloan (Count)': g.rowsPar.length,
+        'PAR Reloan OLB Principal': Number(g.olbPar.toFixed(2)),
+        'Below 500 (Count)': g.rowsBelow500.length,
+        'Below 500 OLB Principal': Number(g.olbBelow500.toFixed(2)),
+        '1 - 7 Days (Count)': g.rows1to7.length,
+        '1 - 7 Days OLB Principal': Number(g.olb1to7.toFixed(2))
+      }));
+
+      const worksheet = XLSX.utils.json_to_sheet(summaryRows);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, `${targetLevel.label}_Summary`);
+
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      const fileName = `Portfolio_${targetLevel.label}_Summary_${dateStamp}.xlsx`;
+      XLSX.writeFile(workbook, fileName);
+      showToast(`Exported ${targetLevel.label} summary to ${fileName}`, 'success');
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    dom.fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleExcelFile(e.target.files[0]);
+      }
+    });
+
+    ['dragenter', 'dragover'].forEach(evtName => {
+      dom.dropzoneSection.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        dom.dropzoneSection.classList.add('border-[#0A2240]', 'bg-[#FFD100]/10');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(evtName => {
+      dom.dropzoneSection.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        dom.dropzoneSection.classList.remove('border-[#0A2240]', 'bg-[#FFD100]/10');
+      });
+    });
+
+    dom.dropzoneSection.addEventListener('drop', (e) => {
+      const files = e.dataTransfer?.files;
+      if (files && files[0]) {
+        handleExcelFile(files[0]);
+      }
+    });
+
+    // Cascading Dropdown Changes
+    hierarchyLevels.forEach((level, idx) => {
+      level.selectEl().addEventListener('change', () => {
+        for (let i = idx + 1; i < hierarchyLevels.length; i++) {
+          hierarchyLevels[i].selectEl().value = '';
+        }
+        updateCascadingDropdowns();
+        renderSummaryDashboard();
+      });
+    });
+
+    dom.resetFiltersBtn.addEventListener('click', () => {
+      resetFilterControls();
+      updateCascadingDropdowns();
+      renderSummaryDashboard();
+    });
+
+    dom.stepUpBtn.addEventListener('click', stepUpOneLevel);
+
+    // Breadcrumb Navigation Clicks
+    dom.breadcrumbNav.addEventListener('click', (e) => {
+      const btn = e.target.closest('.crumb-btn');
+      if (!btn) return;
+      const levelIdx = parseInt(btn.dataset.crumbLevel, 10);
+      for (let i = levelIdx + 1; i < hierarchyLevels.length; i++) {
+        hierarchyLevels[i].selectEl().value = '';
+      }
+      updateCascadingDropdowns();
+      renderSummaryDashboard();
+    });
+
+    // Summary Table Delegated Clicks (Drill-down entity names & clickable figures)
+    dom.summaryTableBody.addEventListener('click', (e) => {
+      const drillBtn = e.target.closest('.drill-entity-btn');
+      if (drillBtn) {
+        drillDownIntoEntity(drillBtn.dataset.drillValue);
+        return;
+      }
+
+      const figBtn = e.target.closest('.figure-btn');
+      if (figBtn) {
+        const groupIdx = parseInt(figBtn.dataset.groupIdx, 10);
+        const cat = figBtn.dataset.cat;
+        const group = state.summaryGroups[groupIdx];
+        if (!group) return;
+
+        let targetRows = group.allRows;
+        if (cat === '8-27 Days') targetRows = group.rows8to27;
+        else if (cat === 'PAR Reloan') targetRows = group.rowsPar;
+        else if (cat === 'Below 500') targetRows = group.rowsBelow500;
+        else if (cat === '1 - 7 Days') targetRows = group.rows1to7;
+
+        const targetLevel = getTargetGroupingLevel();
+        openClientModal(targetRows, `${targetLevel.label}: ${group.name}`, cat);
+      }
+    });
+
+    // Grand Total Footer Clickable Figures
+    dom.summaryTableFoot.addEventListener('click', (e) => {
+      const scopeBtn = e.target.closest('.scope-figure-btn');
+      if (!scopeBtn) return;
+      const cat = scopeBtn.dataset.scopeCat;
+      const scoped = getActiveHierarchyFilteredRows();
+      const filtered = cat === 'ALL' ? scoped : scoped.filter(r => r.__formulaCategory === cat);
+      openClientModal(filtered, 'Current Filtered Scope (Grand Total)', cat);
+    });
+
+    // Modal Controls
+    dom.modalSearchInput.addEventListener('input', renderModalClientTable);
+    dom.closeModalBtn.addEventListener('click', closeClientModal);
+    dom.modalDoneBtn.addEventListener('click', closeClientModal);
+    dom.clientModalBackdrop.addEventListener('click', (e) => {
+      if (e.target === dom.clientModalBackdrop) closeClientModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !dom.clientModalBackdrop.classList.contains('hidden')) {
+        closeClientModal();
+      }
+    });
+    dom.modalExportBtn.addEventListener('click', () => {
+      const visible = getFilteredModalRecords();
+      const safeLabel = state.modalCategoryText.replace(/[^a-zA-Z0-9_-]/g, '_');
+      exportRecordsToExcel(visible, `Client_List_${safeLabel}`);
+    });
+
+    dom.exportSummaryBtn.addEventListener('click', exportSummaryTableToExcel);
+
+    // =========================================================================
+    // SAMPLE DATA GENERATOR
+    // =========================================================================
+    dom.loadSampleBtn.addEventListener('click', () => {
+      const simulatedExcelRows = [
+        ['MICROFINANCE PORTFOLIO REPORT'],
+        ['Generated Date: 2026-12-01'],
+        ['Currency: PHP / USD'],
+        ['Filter: Active & Arrears Accounts'],
+        ['Confidential - Internal Use Only'],
+        [''], // Row 6 (stripped)
+        // Row 7 -> Headers
+        ['Account ID', 'Client name', 'District', 'Area', 'Branch', 'Credit officer', 'Centre', 'Product name', 'OLB principal', 'OLB total', 'Overdue principal + interest', 'Deposit Balance', 'Days in arrears'],
+        // Row 8+ -> Data
+        ['LN-1001', 'Maria Santos', 'North District', 'Area A', 'Cagayan Main', 'J. Reyes', 'Centre 01', 'Micro Enterprise', 420.00, 455.00, 0.00, 120.00, 0],
+        ['LN-1002', 'Pedro Cruz', 'North District', 'Area A', 'Cagayan Main', 'J. Reyes', 'Centre 01', 'Micro Regular', 350.00, 380.00, 85.00, 95.00, 12],
+        ['LN-1003', 'Ana Lim', 'North District', 'Area A', 'Cagayan Main', 'M. Torres', 'Centre 02', 'Micro Reloan', 490.00, 530.00, 210.00, 150.00, 34],
+        ['LN-1004', 'Carlos Mendoza', 'North District', 'Area B', 'Iligan Branch', 'R. Gomez', 'Centre 05', 'Agri Loan', 1850.00, 1980.00, 320.00, 400.00, 19],
+        ['LN-1005', 'Elena Bautista', 'South District', 'Area C', 'Davao Central', 'L. Tan', 'Centre 08', 'Micro Business', 2400.00, 2610.00, 740.00, 510.00, 45],
+        ['LN-1006', 'Jose Villanueva', 'South District', 'Area C', 'Davao Central', 'L. Tan', 'Centre 08', 'Small Business', 500.00, 540.00, 45.00, 110.00, 3],
+        ['LN-1007', 'Sofia Ramos', 'South District', 'Area D', 'General Santos', 'K. Aquino', 'Centre 11', 'Micro Group', 3200.00, 3490.00, 0.00, 680.00, 0],
+        ['LN-1008', 'Miguel Navarro', 'North District', 'Area B', 'Iligan Branch', 'R. Gomez', 'Centre 06', 'Regular Loan', 1200.00, 1310.00, 290.00, 240.00, 27],
+        ['LN-1009', 'Lucia Flores', 'North District', 'Area B', 'Iligan Branch', 'R. Gomez', 'Centre 06', 'Micro Express', 980.00, 1065.00, 310.00, 200.00, 28],
+        ['LN-1010', 'Rafael Castro', 'South District', 'Area D', 'General Santos', 'K. Aquino', 'Centre 12', 'General Loan', 150.00, 165.00, 30.00, 50.00, 8],
+        ['LN-1011', 'Teresa Aquino', 'North District', 'Area A', 'Cagayan Main', 'J. Reyes', 'Centre 03', 'Micro Plus', 280.00, 305.00, 0.00, 80.00, 0],
+        ['LN-1012', 'Ramon Diaz', 'South District', 'Area C', 'Davao Central', 'L. Tan', 'Centre 09', 'Business Plus', 1540.00, 1675.00, 260.00, 330.00, 15]
+      ];
+
+      const trimmed = simulatedExcelRows.slice(6);
+      const headers = trimmed[0];
+      const records = trimmed.slice(1).map(r => {
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = r[i]);
+        return obj;
+      });
+
+      state.fileName = 'Sample_Portfolio_Report.xlsx';
+      state.sheetName = 'Portfolio';
+      initializeDataset(headers, records);
+      showToast('Loaded sample portfolio data (12 records across 2 Districts).', 'success');
+    });
+  </script>
+</body>
+</html>
