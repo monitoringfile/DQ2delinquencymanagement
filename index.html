@@ -3,2084 +3,2003 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title> DQ2 Delinquency Management</title>
-   <link
-    rel="icon"
-    type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230A2240'/%3E%3Crect x='3' y='3' width='58' height='58' rx='8' fill='none' stroke='%23FFD100' stroke-width='3'/%3E%3Crect x='13' y='15' width='38' height='34' rx='3' fill='none' stroke='%23FFD100' stroke-width='3'/%3E%3Cline x1='13' y1='26' x2='51' y2='26' stroke='%23FFD100' stroke-width='2.5'/%3E%3Cline x1='13' y1='37' x2='51' y2='37' stroke='%23FFD100' stroke-width='2.5'/%3E%3Cline x1='26' y1='15' x2='26' y2='49' stroke='%23FFD100' stroke-width='2.5'/%3E%3Cline x1='38' y1='15' x2='38' y2='49' stroke='%23FFD100' stroke-width='2.5'/%3E%3Cpolyline points='17,44 28,33 35,39 47,22' fill='none' stroke='%23FFD100' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpolygon points='41,21 49,20 48,28' fill='%23FFD100'/%3E%3Ccircle cx='44' cy='18' r='4' fill='%23C81E1E'/%3E%3C/svg%3E"
-  />
-  <!-- Load Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Load SheetJS (XLSX) for client-side .xlsx Excel workbook parsing with fallback -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" onerror="window.__xlsxPrimaryFailed=true"></script>
-  <script>
-    if (typeof XLSX === 'undefined') {
-      const fallbackScript = document.createElement('script');
-      fallbackScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
-      document.head.appendChild(fallbackScript);
-    }
-  </script>
-  <!-- Load Inter Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            dqYellow: {
-              DEFAULT: '#FDB813',
-              bright: '#FCB912',
-              soft: '#FFFBEB',
-              tint: '#FEF3C7',
-              border: '#FCD34D',
-              dark: '#92400E',
-            },
-            dqNavy: {
-              DEFAULT: '#002D72',
-              deep: '#0A2540',
-              mid: '#163A70',
-              soft: '#EFF6FF',
-              tint: '#DBEAFE',
-            },
-          },
-        },
-      },
-    };
-  </script>
+  <title>DQ2 Delinquency Management</title>
+  <!-- SheetJS for parsing .xlsx and .csv files -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
-    /* Custom subtle scrollbars for Navy & Golden Yellow aesthetic */
-    ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
+    :root {
+      /* Brand Color Palette */
+      --brand-yellow: #FDB813;
+      --brand-yellow-alt: #FCB912;
+      --brand-yellow-hover: #E5A406;
+      --brand-yellow-soft: #FFFBEB;
+      --brand-charcoal: #231F20;
+      --brand-dark: #333333;
+      --neutral-muted: #5A626A;
+      --neutral-light: #FFFFFF;
+      --brand-cerulean: #0072CE;
+      --brand-cerulean-hover: #005AA3;
+      --brand-sky: #83ABC1;
+      --brand-sky-soft: #EDF5FA;
+      --brand-red: #D9383A;
+      --brand-red-hover: #B8292B;
+      --brand-red-soft: #FDECEC;
+      --bg-page: #F7F8FA;
+      --border: #D9E2EC;
+      --radius: 12px;
+      --shadow: 0 8px 24px rgba(35, 31, 32, 0.08);
     }
-    ::-webkit-scrollbar-track {
-      background: #F8FAFC;
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
-      border-radius: 9999px;
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--brand-dark);
+      line-height: 1.5;
+      min-height: 100vh;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
+
+    /* Dominant Golden Yellow / Amber Top Banner Grounded by Charcoal Gray & Cerulean Accents */
+    .top-banner {
+      position: relative;
+      background: linear-gradient(120deg, var(--brand-yellow) 0%, var(--brand-yellow-alt) 62%, #F4A900 100%);
+      color: var(--brand-charcoal);
+      padding: 22px 24px 38px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(35, 31, 32, 0.14);
+      transition: outline 0.15s ease;
+    }
+
+    .top-banner.dragover {
+      outline: 3px dashed var(--brand-charcoal);
+      outline-offset: -6px;
+    }
+
+    /* Charcoal & Cerulean Structural Curve Accent */
+    .top-banner::before {
+      content: "";
+      position: absolute;
+      top: -45%;
+      right: -8%;
+      width: 46%;
+      height: 210%;
+      background: linear-gradient(160deg, var(--brand-charcoal) 0%, #333333 100%);
+      border-radius: 50% 0 0 50%;
+      transform: rotate(-8deg);
+      opacity: 0.96;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .top-banner::after {
+      content: "";
+      position: absolute;
+      bottom: -24px;
+      left: 0;
+      right: 0;
+      height: 36px;
+      background: var(--bg-page);
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      z-index: 1;
+    }
+
+    .banner-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 1520px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: var(--brand-charcoal);
+      color: var(--brand-yellow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      box-shadow: 0 4px 12px rgba(35, 31, 32, 0.22);
+      border-bottom: 4px solid var(--brand-cerulean);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--brand-charcoal);
+      line-height: 1.2;
+    }
+
+    .brand-text h1 span {
+      color: var(--neutral-light);
+      background: var(--brand-charcoal);
+      padding: 1px 8px;
+      border-radius: 6px;
+      margin-left: 4px;
+    }
+
+    .brand-text p {
+      color: var(--brand-dark);
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    /* Compact Top Action Bar on Clean White Base */
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: var(--neutral-light);
+      padding: 8px 12px;
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(35, 31, 32, 0.2);
+      border: 2px solid var(--brand-charcoal);
+    }
+
+    .file-pill-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .file-status-tag {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--neutral-muted);
+      max-width: 135px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 2px 7px;
+      background: #F1F3F5;
+      border-radius: 5px;
+    }
+
+    .file-status-tag.loaded {
+      background: var(--brand-sky-soft);
+      color: var(--brand-cerulean);
+      border: 1px solid var(--brand-sky);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--brand-charcoal);
+      color: var(--neutral-light);
+      border: none;
+      border-radius: 7px;
+      padding: 7px 13px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #3A3537;
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-xs {
+      padding: 6px 11px;
+      font-size: 0.78rem;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+
+    .btn-yellow {
+      background: var(--brand-yellow);
+      color: var(--brand-charcoal);
+      border: 1px solid #D99B00;
+    }
+
+    .btn-yellow:hover {
+      background: var(--brand-yellow-hover);
+    }
+
+    .btn-cerulean {
+      background: var(--brand-cerulean);
+      color: var(--neutral-light);
+    }
+
+    .btn-cerulean:hover {
+      background: var(--brand-cerulean-hover);
+    }
+
+    .btn-red {
+      background: var(--brand-red);
+      color: var(--neutral-light);
+    }
+
+    .btn-red:hover {
+      background: var(--brand-red-hover);
+    }
+
+    .btn-outline {
+      background: var(--neutral-light);
+      color: var(--brand-charcoal);
+      border: 1px solid var(--brand-sky);
+    }
+
+    .btn-outline:hover {
+      background: var(--brand-sky-soft);
+      border-color: var(--brand-cerulean);
+      color: var(--brand-cerulean);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 16px 24px 40px;
+    }
+
+    /* Alert Banners */
+    .alert {
+      display: none;
+      margin-bottom: 16px;
+      padding: 11px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert-error {
+      background: var(--brand-red-soft);
+      color: var(--brand-red);
+      border: 1px solid #F8B4B9;
+    }
+
+    .alert-warn {
+      background: var(--brand-yellow-soft);
+      color: var(--brand-charcoal);
+      border: 1px solid var(--brand-yellow);
+    }
+
+    /* Empty Landing Prompt when no files are uploaded yet */
+    .welcome-panel {
+      background: var(--neutral-light);
+      border: 2px dashed var(--brand-sky);
+      border-radius: var(--radius);
+      padding: 46px 24px;
+      text-align: center;
+      margin-top: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .welcome-panel.hidden {
+      display: none;
+    }
+
+    .welcome-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      color: var(--brand-charcoal);
+      background: var(--brand-yellow);
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--brand-charcoal);
+    }
+
+    .welcome-panel h2 {
+      font-size: 1.15rem;
+      color: var(--brand-charcoal);
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .welcome-panel p {
+      font-size: 0.88rem;
+      color: var(--neutral-muted);
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    /* Workspace Section */
+    .table-section {
+      display: none;
+      margin-top: 8px;
+    }
+
+    .table-section.active {
+      display: block;
+    }
+
+    .section-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-heading h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--brand-charcoal);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-heading h2::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 20px;
+      background: var(--brand-yellow);
+      border: 1px solid var(--brand-charcoal);
+      border-radius: 3px;
+    }
+
+    .section-meta {
+      font-size: 0.82rem;
+      color: var(--neutral-muted);
+      font-weight: 600;
+    }
+
+    /* Drill-Down Summary Cards */
+    .summary-card {
+      background: var(--neutral-light);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--brand-cerulean);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .summary-card.recovery-highlight {
+      border-top: 4px solid var(--brand-yellow);
+    }
+
+    .summary-card.category-card[data-cat="Below 500"] {
+      border-top-color: var(--brand-cerulean);
+    }
+
+    .summary-card.category-card[data-cat="1-7 Days"] {
+      border-top-color: var(--brand-yellow);
+    }
+
+    .summary-card.category-card[data-cat="8-27 Days"] {
+      border-top-color: var(--brand-sky);
+    }
+
+    .summary-card.category-card[data-cat="PAR Reloan"] {
+      border-top-color: var(--brand-red);
+    }
+
+    .summary-card.category-card[data-cat="Supple with >28 days"] {
+      border-top-color: var(--brand-charcoal);
+    }
+
+    .summary-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--neutral-light);
+    }
+
+    .summary-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .summary-title-wrap h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--brand-charcoal);
+    }
+
+    .summary-desc {
+      font-size: 0.82rem;
+      color: var(--neutral-muted);
+    }
+
+    .breadcrumb-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--brand-sky-soft);
+      font-size: 0.82rem;
+    }
+
+    .crumb-btn {
+      background: var(--neutral-light);
+      color: var(--brand-cerulean);
+      border: 1px solid var(--brand-sky);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .crumb-btn:hover {
+      background: var(--brand-yellow-soft);
+      border-color: var(--brand-yellow);
+      color: var(--brand-charcoal);
+    }
+
+    .crumb-current {
+      font-weight: 800;
+      color: var(--brand-charcoal);
+      padding: 3px 6px;
+    }
+
+    .crumb-sep {
+      color: var(--brand-cerulean);
+      font-weight: 800;
+    }
+
+    .drill-row {
+      cursor: pointer;
+    }
+
+    .drill-row:hover {
+      background-color: var(--brand-yellow-soft) !important;
+    }
+
+    .drill-action {
+      color: var(--brand-cerulean);
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-left: 8px;
+    }
+
+    .total-row td {
+      background: var(--brand-sky-soft);
+      color: var(--brand-charcoal);
+      font-weight: 800;
+      border-top: 2px solid var(--brand-cerulean);
+    }
+
+    .par-categories-section {
+      margin-top: 24px;
+      margin-bottom: 24px;
+    }
+
+    .category-frames-container {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Table Wrapper */
+    .table-wrapper {
+      background: var(--neutral-light);
+      overflow-x: auto;
+      max-height: 360px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      text-align: left;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: var(--brand-charcoal);
+      color: var(--neutral-light);
+      font-weight: 700;
+      padding: 11px 14px;
+      border-bottom: 3px solid var(--brand-yellow);
+      white-space: nowrap;
+      z-index: 2;
+    }
+
+    thead th.num-header {
+      text-align: center;
+    }
+
+    tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #EDF2F7;
+      color: var(--brand-dark);
+      white-space: nowrap;
+      max-width: 280px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    tbody tr:hover {
+      background-color: var(--brand-sky-soft);
+    }
+
+    /* All figures centered */
+    .num-cell {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .badge-recovered {
+      background: var(--brand-sky-soft);
+      color: var(--brand-cerulean);
+      border: 1px solid var(--brand-sky);
+    }
+
+    .badge-partial {
+      background: var(--brand-yellow-soft);
+      color: var(--brand-charcoal);
+      border: 1px solid var(--brand-yellow);
+    }
+
+    .badge-danger {
+      background: var(--brand-red-soft);
+      color: var(--brand-red);
+      border: 1px solid #F8B4B9;
+    }
+
+    .badge-info {
+      background: var(--brand-sky-soft);
+      color: var(--brand-cerulean);
+      border: 1px solid var(--brand-sky);
+    }
+
+    .badge-neutral {
+      background: #ECEEEF;
+      color: var(--brand-charcoal);
+      border: 1px solid #C8CFD6;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 20px;
+      color: var(--neutral-muted);
+      font-weight: 500;
     }
   </style>
 </head>
-<body class="bg-[#F8FAFC] text-[#0A2540] antialiased min-h-screen flex flex-col selection:bg-[#FDB813]/40 selection:text-[#002D72]">
-
-  <!-- Top Navigation Header -->
-  <header class="bg-[#002D72] text-white border-b-4 border-[#FDB813] sticky top-0 z-30 shadow-md">
-    <div class="w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <!-- DQ2 Signature Golden Yellow Badge -->
-        <div class="w-10 h-10 rounded-xl bg-[#FDB813] text-[#002D72] font-extrabold text-sm flex items-center justify-center shadow-sm shrink-0 tracking-tight">
-          DQ2
+<body>
+  <!-- Branded Top Banner with Dominant Golden Yellow / Amber & Charcoal Grounding -->
+  <header id="topBanner" class="top-banner">
+    <div class="banner-inner">
+      <div class="brand-block">
+        <div class="brand-mark">DQ2</div>
+        <div class="brand-text">
+          <h1>DQ2 <span>Delinquency Management</span></h1>
+          <p>Portfolio At Risk &amp; Recovery Reconciliation Dashboard</p>
         </div>
-
-        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">
-          Delinquency Management for OLD PAR Recoveries
-        </h1>
       </div>
 
-      <!-- Top Right Upload Buttons + Clear All Controls -->
-      <div class="flex items-center gap-2 shrink-0">
-        <!-- Hidden File Inputs -->
-        <input
-          id="parFileInput"
-          type="file"
-          accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-          class="hidden"
-        />
-        <input
-          id="txFileInput"
-          type="file"
-          accept=".csv,text/csv"
-          class="hidden"
-        />
+      <!-- Small Upload Buttons Beside Clear Files -->
+      <div class="top-actions">
+        <div class="file-pill-group">
+          <button type="button" id="parBrowseBtn" class="btn btn-cerulean btn-xs">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+            </svg>
+            PAR (.xlsx)
+          </button>
+          <span id="parStatus" class="file-status-tag" title="No PAR file loaded">No PAR file</span>
+          <input type="file" id="parFileInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden />
+        </div>
 
-        <!-- Upload PAR (.xlsx) Button -->
-        <button
-          id="parUploadBtn"
-          type="button"
-          class="px-2.5 py-1.5 text-xs font-bold text-[#002D72] bg-[#FFFBEB] hover:bg-[#FEF3C7] border border-[#FDB813] rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
-          title="Upload PAR Report (.xlsx)"
-        >
-          <svg class="w-3.5 h-3.5 text-[#002D72]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-          </svg>
-          <span>PAR (.xlsx)</span>
-          <span id="parUploadDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
-        </button>
+        <div class="file-pill-group">
+          <button type="button" id="dq2BrowseBtn" class="btn btn-yellow btn-xs">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            DQ2 (.csv)
+          </button>
+          <span id="dq2Status" class="file-status-tag" title="No DQ2 CSV loaded">No DQ2 CSV</span>
+          <input type="file" id="dq2FileInput" accept=".csv,text/csv" hidden />
+        </div>
 
-        <!-- Upload Tx (.csv) Button -->
-        <button
-          id="txUploadBtn"
-          type="button"
-          class="px-2.5 py-1.5 text-xs font-bold text-[#002D72] bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-white/40 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
-          title="Upload Transaction Updates (.csv)"
-        >
-          <svg class="w-3.5 h-3.5 text-[#002D72]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-          </svg>
-          <span>Tx (.csv)</span>
-          <span id="txUploadDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
-        </button>
-
-        <!-- Clear All Button -->
-        <button
-          id="clearAllBtn"
-          type="button"
-          class="hidden px-3 py-1.5 text-xs sm:text-sm font-semibold text-[#002D72] bg-[#FDB813] hover:bg-[#FCB912] rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs shrink-0"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-          </svg>
-          Clear All
-        </button>
+        <button type="button" id="resetBtn" class="btn btn-red btn-xs" style="display: none;">Clear Files</button>
       </div>
     </div>
   </header>
 
-  <!-- MAIN WORKSPACE -->
-  <main class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <main class="container">
+    <!-- Error / Warning Alerts -->
+    <div id="errorBox" class="alert alert-error"></div>
+    <div id="warnBox" class="alert alert-warn"></div>
 
-    <!-- Status / Notification Banner -->
-    <div id="statusBanner" class="hidden rounded-2xl p-4 border flex items-start justify-between gap-3 transition-all" role="alert">
-      <div class="flex items-start gap-3">
-        <span id="statusIcon" class="mt-0.5 shrink-0"></span>
-        <div>
-          <h3 id="statusTitle" class="text-sm font-bold"></h3>
-          <p id="statusMessage" class="text-xs sm:text-sm mt-0.5 opacity-90"></p>
-        </div>
-      </div>
-      <button id="dismissBannerBtn" type="button" class="p-1 rounded-lg hover:bg-black/5 transition-colors cursor-pointer" aria-label="Dismiss notification">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-      </button>
+    <!-- Welcome Empty State -->
+    <div id="welcomePanel" class="welcome-panel">
+      <svg class="welcome-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+      </svg>
+      <h2>Upload DQ2 PAR (.xlsx) and DQ2 Updates (.csv)</h2>
+      <p>Use the upload buttons in the top bar (or drag &amp; drop files onto the header) to reconcile delinquency statuses, OLB movement, and recovery breakdowns.</p>
     </div>
 
-    <!-- Welcome / Empty Prompt Card when no files are loaded yet -->
-    <section id="emptyWorkspacePrompt" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs flex items-center justify-between gap-4">
-      <div class="space-y-1">
-        <h2 class="text-base sm:text-lg font-extrabold text-[#002D72]">Delinquency Management for OLD PAR Recoveries</h2>
-        <p class="text-xs sm:text-sm text-slate-600">
-          Use the top upload buttons to load PAR (.xlsx) and Transaction (.csv) files.
-        </p>
-      </div>
-    </section>
-
-    <!-- Active Workspace Section -->
-    <section id="workspaceSection" class="hidden space-y-6">
-
-      <!-- Hidden/retained controls for JS compatibility -->
-      <div class="hidden">
-        <button id="tabParBtn" type="button"></button>
-        <button id="tabTxBtn" type="button"></button>
-        <button id="clearActiveBtn" type="button"></button>
-        <select id="sheetSelect"></select>
-        <input id="headerRowInput" type="number" value="7" />
-        <input id="searchInput" type="text" />
-        <button id="clearSearchBtn" type="button"></button>
-      </div>
-
-      <!-- PAR Summary Section: Territory Filters on TOP, followed by Overall Summary & Category Tables -->
-      <section id="parSummarySection" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-6">
-        <!-- Top Territory Filters Bar -->
-        <div class="bg-[#FFFBEB]/60 border border-[#FDB813]/70 rounded-2xl p-4 space-y-3.5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="text-sm font-extrabold text-[#002D72]">Territory Filters</h3>
-              <span class="text-xs text-slate-600">
-                Drill-down: <span id="summaryDrilldownBadge" class="font-bold text-[#002D72] bg-[#FDB813]/40 px-2 py-0.5 rounded-md">District</span>
-              </span>
-            </div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <button
-                type="button"
-                class="export-client-list-btn px-3 py-1.5 text-xs font-bold text-white bg-[#002D72] hover:bg-[#0A2540] rounded-xl transition-colors cursor-pointer shrink-0"
-              >
-                export client list
-              </button>
-              <button
-                id="resetTerritoryFiltersBtn"
-                type="button"
-                class="px-3 py-1.5 text-xs font-bold text-[#002D72] bg-[#FDB813] hover:bg-[#FCB912] rounded-xl transition-colors cursor-pointer shrink-0"
-              >
-                Reset Filters
-              </button>
-            </div>
+    <!-- Reconciliation & Summary Workspace -->
+    <div id="parWorkspace" class="table-section">
+      <!-- Recovered & Partial Pay Interactive Drill-Down Summary Table -->
+      <div class="summary-card recovery-highlight">
+        <div class="summary-header">
+          <div class="summary-title-wrap">
+            <h3>Over All PAR Summary (Recovered &amp; Partial Pay)</h3>
+            <span class="badge badge-recovered">Recovered</span>
+            <span class="badge badge-partial">Partial Pay</span>
           </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-            <div>
-              <label for="filterDistrict" class="block text-xs font-bold text-[#002D72] mb-1">District</label>
-              <select id="filterDistrict" class="w-full text-xs sm:text-sm bg-white border border-slate-200 rounded-xl px-3 py-2 text-[#0A2540] focus:border-[#002D72] focus:outline-none cursor-pointer">
-                <option value="">All Districts</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="filterArea" class="block text-xs font-bold text-[#002D72] mb-1">Area</label>
-              <select id="filterArea" class="w-full text-xs sm:text-sm bg-white border border-slate-200 rounded-xl px-3 py-2 text-[#0A2540] focus:border-[#002D72] focus:outline-none cursor-pointer">
-                <option value="">All Areas</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="filterBranch" class="block text-xs font-bold text-[#002D72] mb-1">Branch</label>
-              <select id="filterBranch" class="w-full text-xs sm:text-sm bg-white border border-slate-200 rounded-xl px-3 py-2 text-[#0A2540] focus:border-[#002D72] focus:outline-none cursor-pointer">
-                <option value="">All Branches</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="filterCreditOfficer" class="block text-xs font-bold text-[#002D72] mb-1">Credit Officer</label>
-              <select id="filterCreditOfficer" class="w-full text-xs sm:text-sm bg-white border border-slate-200 rounded-xl px-3 py-2 text-[#0A2540] focus:border-[#002D72] focus:outline-none cursor-pointer">
-                <option value="">All Credit Officers</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="filterCentre" class="block text-xs font-bold text-[#002D72] mb-1">Centre</label>
-              <select id="filterCentre" class="w-full text-xs sm:text-sm bg-white border border-slate-200 rounded-xl px-3 py-2 text-[#0A2540] focus:border-[#002D72] focus:outline-none cursor-pointer">
-                <option value="">All Centres</option>
-              </select>
-            </div>
-          </div>
+          <button type="button" id="resetDrillBtn" class="btn btn-outline btn-sm" style="display: none;">Reset to District</button>
         </div>
-
-        <!-- Overall Summary Table (Flexible full-width, no horizontal scrollbar) -->
-        <div class="rounded-2xl border border-[#002D72]/20 bg-white overflow-hidden">
-          <div class="px-4 py-3 bg-[#002D72] text-white border-b-2 border-[#FDB813] flex items-center justify-between gap-2 flex-wrap">
-            <div class="flex items-center gap-2.5 flex-wrap">
-              <div>
-                <h3 class="text-sm font-bold text-white">Overall Summary</h3>
-                <p class="text-xs text-blue-100/80">
-                  Grouped by <span id="overallDrilldownSublabel" class="font-bold text-[#FDB813]">District</span>
-                </p>
-              </div>
-              <span id="overallSummaryCountBadge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#FDB813] text-[#002D72]">
-                0 total acct(s)
-              </span>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                data-export-category=""
-                class="export-client-list-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-white text-[#002D72] hover:bg-blue-50 transition-colors cursor-pointer shrink-0"
-              >
-                export client list
-              </button>
-              <button
-                id="exportOverallSummaryBtn"
-                type="button"
-                class="px-3 py-1.5 text-xs font-bold rounded-lg bg-[#FDB813] hover:bg-[#FCB912] text-[#002D72] transition-colors cursor-pointer shrink-0"
-              >
-                Export CSV
-              </button>
-            </div>
-          </div>
-          <div class="w-full">
-            <table class="w-full text-left border-collapse table-auto">
-              <thead class="text-[11px] font-bold text-[#002D72] uppercase tracking-tight">
-                <tr class="bg-slate-100 border-b border-slate-200">
-                  <th id="overallSummaryGroupHeader" rowspan="2" class="py-2 px-2.5 align-bottom bg-slate-50 border-b border-slate-200">District</th>
-                  <th rowspan="2" class="py-2 px-2 text-center align-bottom bg-slate-50 border-b border-slate-200">Total Account</th>
-                  <th rowspan="2" class="py-2 px-2 text-center align-bottom bg-slate-50 border-b border-slate-200">Total OLB principal</th>
-                  <th colspan="2" class="py-1 px-2 text-center bg-emerald-50 text-[#002D72] border-b border-l border-emerald-200">Totals</th>
-                  <th colspan="2" class="py-1 px-2 text-center bg-[#FFFBEB] text-[#002D72] border-b border-l border-[#FDB813]/60">Partial (Repayment)</th>
-                  <th colspan="3" class="py-1 px-2 text-center bg-[#EFF6FF] text-[#002D72] border-b border-l border-[#002D72]/25">Disbursement Only</th>
-                </tr>
-                <tr class="bg-slate-50 border-b border-slate-200">
-                  <th class="py-1.5 px-2 text-center bg-emerald-50/80 border-l border-emerald-200">Total Count collected</th>
-                  <th class="py-1.5 px-2 text-center bg-emerald-50/80">total amoun recovered</th>
-                  <th class="py-1.5 px-2 text-center bg-[#FFFBEB] border-l border-[#FDB813]/60">Count</th>
-                  <th class="py-1.5 px-2 text-center bg-[#FFFBEB]">Total Amount</th>
-                  <th class="py-1.5 px-2 text-center bg-[#EFF6FF] border-l border-[#002D72]/25">Count</th>
-                  <th class="py-1.5 px-2 text-center bg-[#EFF6FF]">Total Amount</th>
-                  <th class="py-1.5 px-2 text-center bg-[#EFF6FF]">Olb recovered</th>
-                </tr>
-              </thead>
-              <tbody id="overallSummaryBody" class="divide-y divide-slate-100 text-xs sm:text-sm bg-white">
-                <!-- Populated dynamically -->
-              </tbody>
-              <tfoot id="overallSummaryFoot" class="bg-[#FFFBEB] border-t-2 border-[#FDB813] text-xs sm:text-sm font-extrabold text-[#002D72]">
-                <!-- Populated dynamically -->
-              </tfoot>
-            </table>
-          </div>
+        <div id="drillBreadcrumb" class="breadcrumb-bar">
+          <span class="crumb-current">District</span>
         </div>
-
-        <!-- Individual Category Tables arranged next-to-next (vertically stacked one after another) -->
-        <div class="space-y-4 pt-1">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-[#002D72]">
-              Individual Category Breakdown by <span id="individualDrilldownLabel" class="underline decoration-[#FDB813] decoration-2 underline-offset-4">District</span>
-            </h4>
-          </div>
-          <div id="parCategoryTablesContainer" class="flex flex-col space-y-5">
-            <!-- Populated dynamically -->
-          </div>
-        </div>
-      </section>
-
-      <!-- Transaction Updates Table Card (Displayed when only Transaction updates CSV is loaded) -->
-      <div id="txTableCard" class="hidden bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
-        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 flex-wrap">
-          <h3 class="text-xs sm:text-sm font-bold text-[#002D72]">Transaction Updates Table</h3>
-          <div class="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              data-export-category=""
-              class="export-client-list-btn px-3 py-1.5 text-xs font-bold text-white bg-[#002D72] hover:bg-[#0A2540] rounded-lg shadow-2xs transition-colors cursor-pointer"
-            >
-              export client list
-            </button>
-            <button
-              id="exportMainTableTopBtn"
-              type="button"
-              class="px-3 py-1.5 text-xs font-bold bg-[#002D72] hover:bg-[#0A2540] text-white rounded-lg shadow-2xs transition-colors cursor-pointer"
-            >
-              Export CSV
-            </button>
-          </div>
-        </div>
-
-        <div class="w-full">
-          <table class="w-full text-left border-collapse table-auto">
-            <thead id="tableHead" class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-[#002D72] uppercase tracking-tight">
-              <!-- Dynamic Header Columns Injected Here -->
-            </thead>
-            <tbody id="tableBody" class="divide-y divide-slate-100 text-xs sm:text-sm text-[#0A2540]">
-              <!-- Dynamic Table Rows Injected Here -->
-            </tbody>
+        <div class="table-wrapper">
+          <table>
+            <thead id="recoverySummaryHead"></thead>
+            <tbody id="recoverySummaryBody"></tbody>
           </table>
         </div>
-
-        <div id="emptyFilterState" class="hidden py-12 px-4 text-center">
-          <h4 class="text-sm font-bold text-[#002D72]">No matching records found</h4>
-          <button
-            id="resetFilterBtn"
-            type="button"
-            class="mt-3 px-3.5 py-1.5 text-xs font-bold text-[#002D72] bg-[#FDB813] hover:bg-[#FCB912] rounded-xl transition-colors cursor-pointer"
-          >
-            Reset Filter
-          </button>
-        </div>
-
-        <div class="bg-slate-50 border-t border-slate-200 px-4 py-3 flex items-center justify-between gap-2 text-xs text-slate-600">
-          <div id="rowCountSummary" class="font-medium">Showing 0 of 0 entries</div>
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              data-export-category=""
-              class="export-client-list-btn px-3 py-1.5 text-xs font-bold text-white bg-[#002D72] hover:bg-[#0A2540] rounded-lg shadow-2xs transition-colors cursor-pointer"
-            >
-              export client list
-            </button>
-            <button
-              id="exportCsvBtn"
-              type="button"
-              class="px-3.5 py-1.5 bg-[#002D72] hover:bg-[#0A2540] text-white font-semibold rounded-lg shadow-2xs transition-colors cursor-pointer"
-            >
-              Export CSV
-            </button>
-          </div>
-        </div>
       </div>
 
-    </section>
-
+      <!-- Individual Frames & Tables for Each PAR Category -->
+      <div class="par-categories-section">
+        <div class="section-heading">
+          <h2>PAR Categories Breakdown</h2>
+          <span class="section-meta">Drill-down summary per PAR bucket with client list Excel export</span>
+        </div>
+        <div id="parCategoryFrames" class="category-frames-container"></div>
+      </div>
+    </div>
   </main>
 
-  <!-- Footer -->
-  <footer class="border-t border-slate-200 bg-white py-3.5 mt-auto">
-    <div class="w-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 text-xs text-slate-500">
-      <span>Delinquency Management for OLD PAR Recoveries</span>
-      <span class="font-medium text-[#002D72]">DQ2</span>
-    </div>
-  </footer>
-
   <script>
-    /**
-     * Strictly allowed source headers from Row 7 for PAR Report (in exact display order).
-     */
-    const ALLOWED_HEADERS = [
-      'District',
-      'Area',
-      'Branch',
-      'Credit officer',
-      'Centre',
-      'Centre meeting day',
-      'Product name',
-      'Client name',
-      'Account',
-      'Client (at date) mobile number',
-      'Days in arrears',
-      'OLB principal',
-      'Overdue principal + interest',
-      'Loan Cycle',
+    // Excel Row 7 is 0-based index 6
+    const HEADER_ROW_INDEX = 6;
+
+    // 11 base PAR columns
+    const SOURCE_COLUMNS = [
+      "District",
+      "Area",
+      "Branch",
+      "Centre",
+      "Client credit officer name",
+      "Client name",
+      "Days in arrears",
+      "Product ID",
+      "OLB principal",
+      "OLB total",
+      "Loan Cycle"
     ];
 
-    /**
-     * Computed columns appended to each PAR Report row.
-     */
-    const COMPUTED_HEADERS = [
-      'Prod and Supple',
-      'Par categories',
-      'Amount collected',
-      'Transaction type',
+    const DISTRICT_IDX = SOURCE_COLUMNS.indexOf("District");
+    const AREA_IDX = SOURCE_COLUMNS.indexOf("Area");
+    const BRANCH_IDX = SOURCE_COLUMNS.indexOf("Branch");
+    const CENTRE_IDX = SOURCE_COLUMNS.indexOf("Centre");
+    const CREDIT_OFFICER_IDX = SOURCE_COLUMNS.indexOf("Client credit officer name");
+    const CLIENT_NAME_IDX = SOURCE_COLUMNS.indexOf("Client name");
+    const DAYS_IN_ARREARS_IDX = SOURCE_COLUMNS.indexOf("Days in arrears");
+    const PRODUCT_ID_IDX = SOURCE_COLUMNS.indexOf("Product ID");
+    const OLB_PRINCIPAL_IDX = SOURCE_COLUMNS.indexOf("OLB principal");
+    const OLB_TOTAL_IDX = SOURCE_COLUMNS.indexOf("OLB total");
+
+    const PRODUCT_TYPE_COL = "Product Type";
+    const COMBI_COL = "combi";
+    const PAR_CATEGORIES_COL = "PAR Categories";
+    const OLB_FROM_DQ2_COL = "olb from dq2 update";
+    const UPDATED_STATUS_COL = "Updated Status";
+    const OLB_MOVEMENT_COL = "OLB Movement";
+    const REMARKS_COL = "Remarks";
+
+    const DAYS_IN_ARREARS_FROM_PAR_COL = "DaysInArrears frm par data";
+    const PAR_REMARKS_COL = "PAR remarks";
+    const STATUS_COL = "status";
+
+    const BASE_DERIVED_COLUMNS = [
+      ...SOURCE_COLUMNS,
+      PRODUCT_TYPE_COL,
+      COMBI_COL
     ];
 
-    /**
-     * Displayed headers for Transaction updates (in exact requested order).
-     */
-    const TX_DISPLAY_HEADERS = [
-      'Branch',
-      'Username',
-      'Client Name',
-      'Account ID',
-      'Loan Product ID',
-      'Transaction Type',
-      'Transaction Amount',
-      'Loan Amount',
+    const PAR_DISPLAY_COLUMNS = [
+      ...BASE_DERIVED_COLUMNS,
+      PAR_CATEGORIES_COL,
+      OLB_FROM_DQ2_COL,
+      UPDATED_STATUS_COL,
+      OLB_MOVEMENT_COL,
+      REMARKS_COL
     ];
 
-    const PAR_CATEGORY_ROWS = [
-      { key: 'Below 500', label: 'Below 500' },
-      { key: '1-7 Days', label: '1-7 Days' },
-      { key: '1-27 Days', label: '1-27 Days' },
-      { key: 'Par Reloan', label: 'Par Reloan' },
+    const DQ2_DISPLAY_COLUMNS = [
+      ...BASE_DERIVED_COLUMNS,
+      DAYS_IN_ARREARS_FROM_PAR_COL,
+      PAR_REMARKS_COL,
+      STATUS_COL
     ];
 
-    function normalizeHeaderKey(label) {
-      return String(label ?? '')
-        .replace(/\s+/g, ' ')
-        .trim()
-        .toLowerCase();
+    const COMBI_COL_IDX = BASE_DERIVED_COLUMNS.indexOf(COMBI_COL);
+
+    // PAR column indices
+    const PAR_CATEGORIES_IDX = PAR_DISPLAY_COLUMNS.indexOf(PAR_CATEGORIES_COL);
+    const OLB_FROM_DQ2_IDX = PAR_DISPLAY_COLUMNS.indexOf(OLB_FROM_DQ2_COL);
+    const UPDATED_STATUS_IDX = PAR_DISPLAY_COLUMNS.indexOf(UPDATED_STATUS_COL);
+    const OLB_MOVEMENT_IDX = PAR_DISPLAY_COLUMNS.indexOf(OLB_MOVEMENT_COL);
+    const REMARKS_IDX = PAR_DISPLAY_COLUMNS.indexOf(REMARKS_COL);
+
+    // DQ2 column indices
+    const DAYS_IN_ARREARS_FROM_PAR_IDX = DQ2_DISPLAY_COLUMNS.indexOf(DAYS_IN_ARREARS_FROM_PAR_COL);
+    const PAR_REMARKS_IDX = DQ2_DISPLAY_COLUMNS.indexOf(PAR_REMARKS_COL);
+    const DQ2_STATUS_IDX = DQ2_DISPLAY_COLUMNS.indexOf(STATUS_COL);
+
+    const SUPPLE_OVER_28_LABEL = "Supple with >28 days";
+
+    // Individual PAR Categories configuration
+    const PAR_CATEGORY_DEFINITIONS = [
+      {
+        value: "Below 500",
+        title: "Below 500",
+        description: "Accounts with OLB total ≤ 500",
+        badgeClass: "badge-info"
+      },
+      {
+        value: "1-7 Days",
+        title: "1-7 Days",
+        description: "Accounts 1 to 7 days in arrears (OLB > 500)",
+        badgeClass: "badge-partial"
+      },
+      {
+        value: "8-27 Days",
+        title: "8-27 Days",
+        description: "Accounts 8 to 27 days in arrears (OLB > 500)",
+        badgeClass: "badge-partial"
+      },
+      {
+        value: "PAR Reloan",
+        title: "PAR Reloan",
+        description: "Prod accounts ≥ 28 days in arrears (OLB > 500)",
+        badgeClass: "badge-danger"
+      },
+      {
+        value: SUPPLE_OVER_28_LABEL,
+        title: "Supple PAR",
+        description: "Supple accounts with > 28 days in arrears (OLB > 500)",
+        badgeClass: "badge-neutral"
+      }
+    ];
+
+    // Drill-down hierarchy: District -> Area -> Branch -> Credit Officer -> Centre
+    const DRILL_LEVELS = [
+      { key: "district", label: "District", colIdx: DISTRICT_IDX },
+      { key: "area", label: "Area", colIdx: AREA_IDX },
+      { key: "branch", label: "Branch", colIdx: BRANCH_IDX },
+      { key: "creditOfficer", label: "Client credit officer name", colIdx: CREDIT_OFFICER_IDX },
+      { key: "centre", label: "Centre", colIdx: CENTRE_IDX }
+    ];
+
+    // DOM References
+    const topBanner = document.getElementById("topBanner");
+    const parFileInput = document.getElementById("parFileInput");
+    const parBrowseBtn = document.getElementById("parBrowseBtn");
+    const parStatus = document.getElementById("parStatus");
+
+    const dq2FileInput = document.getElementById("dq2FileInput");
+    const dq2BrowseBtn = document.getElementById("dq2BrowseBtn");
+    const dq2Status = document.getElementById("dq2Status");
+
+    const resetBtn = document.getElementById("resetBtn");
+    const errorBox = document.getElementById("errorBox");
+    const warnBox = document.getElementById("warnBox");
+    const welcomePanel = document.getElementById("welcomePanel");
+
+    const parWorkspace = document.getElementById("parWorkspace");
+    const resetDrillBtn = document.getElementById("resetDrillBtn");
+    const drillBreadcrumb = document.getElementById("drillBreadcrumb");
+    const recoverySummaryHead = document.getElementById("recoverySummaryHead");
+    const recoverySummaryBody = document.getElementById("recoverySummaryBody");
+    const parCategoryFrames = document.getElementById("parCategoryFrames");
+
+    // State
+    let workbook = null;
+    let parHeaders = [...PAR_DISPLAY_COLUMNS];
+    let parRawRows = [];
+    let drillSelections = [];
+    let categoryDrillStates = {};
+
+    let dq2RawRows = [];
+    let parWarnings = [];
+    let dq2Warnings = [];
+
+    function resetCategoryDrillStates() {
+      categoryDrillStates = {};
+      PAR_CATEGORY_DEFINITIONS.forEach((catDef) => {
+        categoryDrillStates[String(catDef.value)] = [];
+      });
+    }
+    resetCategoryDrillStates();
+
+    function normalizeHeader(str) {
+      return String(str || "").trim().replace(/\s+/g, " ").toLowerCase();
     }
 
-    function normalizeMatchText(value) {
-      return String(value ?? '')
-        .replace(/\s+/g, ' ')
-        .trim()
-        .toLowerCase();
+    function normalizeLookupKey(str) {
+      return String(str ?? "").trim().toLowerCase();
     }
 
-    const ALLOWED_HEADER_MAP = new Map(
-      ALLOWED_HEADERS.map((canonical) => [normalizeHeaderKey(canonical), canonical])
-    );
-
-    const TX_SOURCE_KEYS = [
-      'Branch',
-      'Username',
-      'First Name',
-      'Middle Name',
-      'Last Name',
-      'Account ID',
-      'Loan Product ID',
-      'Transaction Type',
-      'Transaction Amount',
-      'Loan Amount',
-    ];
-
-    const TX_SOURCE_HEADER_MAP = new Map(
-      TX_SOURCE_KEYS.map((canonical) => [normalizeHeaderKey(canonical), canonical])
-    );
-
-    function parseNumericValue(rawVal) {
-      const cleaned = String(rawVal ?? '').trim().replace(/[$,₱\s]/g, '').replace(/,/g, '');
-      if (cleaned === '') return NaN;
+    function toNumber(val) {
+      if (typeof val === "number") return Number.isFinite(val) ? val : NaN;
+      const cleaned = String(val ?? "").replace(/,/g, "").trim();
+      if (cleaned === "") return NaN;
       const num = Number(cleaned);
       return Number.isFinite(num) ? num : NaN;
     }
 
-    function formatCurrencyNumber(num) {
-      return Number(num || 0).toLocaleString(undefined, {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
+    // Hide all zeros for integer counts
+    function formatCountHideZero(num) {
+      if (!Number.isFinite(num) || num === 0) return "";
+      return num.toLocaleString();
+    }
+
+    // Hide all zeros for decimal/currency figures
+    function formatCalculatedNumber(num) {
+      if (Number.isNaN(num)) return "";
+      const rounded = Math.round((num + Number.EPSILON) * 100) / 100;
+      if (rounded === 0) return "";
+      return rounded.toLocaleString(undefined, {
+        minimumFractionDigits: Number.isInteger(rounded) ? 0 : 2,
+        maximumFractionDigits: 2
       });
     }
 
-    /**
-     * Hides zero counts and zero currency amounts so summary tables stay clean.
-     */
-    function displayCountOrBlank(countVal) {
-      const n = Number(countVal || 0);
-      return n === 0 ? '' : n.toLocaleString();
+    function computeProductType(productId) {
+      const val = String(productId ?? "").trim();
+      return val.charAt(0).toUpperCase() === "M" ? "Prod" : "Supple";
     }
 
-    function displayCurrencyOrBlank(amountVal) {
-      const n = Number(amountVal || 0);
-      return Math.abs(n) < 0.00001 ? '' : formatCurrencyNumber(n);
+    function computeCombi(clientName, productType) {
+      return `${String(clientName ?? "")}${String(productType ?? "")}`;
     }
 
-    function getParOlbTotalNumeric(rowObj) {
-      if (!rowObj) return 0;
-      const rawOlbTotal = rowObj['OLB total'] !== undefined && String(rowObj['OLB total']).trim() !== ''
-        ? rowObj['OLB total']
-        : rowObj['OLB principal'];
-      const parsed = parseNumericValue(rawOlbTotal);
-      return Number.isFinite(parsed) ? parsed : 0;
-    }
-
-    function computeDerivedColumns(rowObj) {
-      const productName = String(rowObj['Product name'] ?? '').trim();
-      const prodAndSupple = productName ? productName.charAt(0) : '';
-      rowObj['Prod and Supple'] = prodAndSupple;
-
-      const olbTotal = getParOlbTotalNumeric(rowObj);
-      const daysInArrears = parseNumericValue(rowObj['Days in arrears']);
-
-      let parCategory = '0';
-      if (olbTotal <= 500) {
-        parCategory = 'Below 500';
-      } else if (Number.isFinite(daysInArrears)) {
-        if (daysInArrears >= 1 && daysInArrears <= 7) {
-          parCategory = '1-7 Days';
-        } else if (daysInArrears >= 8 && daysInArrears <= 27) {
-          parCategory = '1-27 Days';
-        } else if (daysInArrears >= 28 && prodAndSupple === 'M') {
-          parCategory = 'Par Reloan';
-        }
+    function computeParCategories(olbTotalRaw, daysInArrearsRaw, productType) {
+      const olbTotal = toNumber(olbTotalRaw);
+      if (!Number.isNaN(olbTotal) && olbTotal <= 500) {
+        return "Below 500";
       }
-      rowObj['Par categories'] = parCategory;
+
+      const days = toNumber(daysInArrearsRaw);
+      if (!Number.isNaN(days) && days >= 1 && days <= 7) {
+        return "1-7 Days";
+      }
+
+      if (!Number.isNaN(days) && days >= 8 && days <= 27) {
+        return "8-27 Days";
+      }
+
+      if (!Number.isNaN(days) && days >= 28 && productType === "Prod") {
+        return "PAR Reloan";
+      }
+
+      if (!Number.isNaN(days) && days > 28 && productType === "Supple") {
+        return SUPPLE_OVER_28_LABEL;
+      }
+
+      return 0;
     }
 
-    function reconcileParWithTransactions() {
-      const parDs = appState.datasets.par;
-      const txDs = appState.datasets.tx;
+    function computeParRemarks(daysInArrearsRaw) {
+      const days = toNumber(daysInArrearsRaw);
+      return !Number.isNaN(days) && days > 0 ? "PAR" : 0;
+    }
 
-      if (!parDs || !Array.isArray(parDs.tabularRows) || parDs.tabularRows.length === 0) {
+    function computeDq2Status(parRemarks, daysInArrearsFromPar) {
+      if (parRemarks === 0 || parRemarks === "0") {
+        return "Active";
+      }
+      if (daysInArrearsFromPar === parRemarks) {
+        return "In Arrears";
+      }
+      return "New Inclusion";
+    }
+
+    function computeOlbMovement(updatedStatus, olbPrincipalRaw, olbFromDq2Raw) {
+      if (updatedStatus === "Active") {
+        const p = toNumber(olbPrincipalRaw);
+        return Number.isNaN(p) ? "" : formatCalculatedNumber(p);
+      }
+      const olbPrincipal = toNumber(olbPrincipalRaw);
+      const olbFromDq2 = toNumber(olbFromDq2Raw);
+      if (Number.isNaN(olbPrincipal)) return "";
+      const diff = olbPrincipal - (Number.isNaN(olbFromDq2) ? 0 : olbFromDq2);
+      return formatCalculatedNumber(diff);
+    }
+
+    function computeParRowRemarks(updatedStatus, olbMovementRaw) {
+      if (updatedStatus === "Old PAR Recovery") {
+        return "Recovered";
+      }
+      const olbMove = toNumber(olbMovementRaw);
+      if (!Number.isNaN(olbMove) && olbMove > 0) {
+        return "Partial Pay";
+      }
+      return "";
+    }
+
+    function exportClientList(filePrefix, rows) {
+      if (!rows || rows.length === 0) return;
+
+      const sheetData = [parHeaders, ...rows];
+      const ws = XLSX.utils.aoa_to_sheet(sheetData);
+      const wb = XLSX.utils.book_new();
+      const safeSheetName = String(filePrefix || "Clients").replace(/[\\/?*[\]]/g, "_").slice(0, 31) || "Clients";
+      XLSX.utils.book_append_sheet(wb, ws, safeSheetName);
+
+      const safeFileSlug = String(filePrefix || "Clients").replace(/[^a-zA-Z0-9_-]+/g, "_");
+      XLSX.writeFile(wb, `DQ2_${safeFileSlug}_Clients.xlsx`);
+    }
+
+    function renderBreadcrumbBar(containerEl, selections, onSelectLevel) {
+      const maxLevelIdx = DRILL_LEVELS.length - 1;
+      const activeLevelIdx = Math.min(selections.length, maxLevelIdx);
+
+      containerEl.innerHTML = "";
+      const rootBtn = document.createElement("button");
+      rootBtn.type = "button";
+      rootBtn.className = selections.length === 0 ? "crumb-current" : "crumb-btn";
+      rootBtn.textContent = "District";
+      if (selections.length > 0) {
+        rootBtn.addEventListener("click", () => onSelectLevel([]));
+      }
+      containerEl.appendChild(rootBtn);
+
+      selections.forEach((selVal, idx) => {
+        const sep = document.createElement("span");
+        sep.className = "crumb-sep";
+        sep.textContent = "›";
+        containerEl.appendChild(sep);
+
+        const valSpan = document.createElement("span");
+        valSpan.className = "crumb-current";
+        valSpan.textContent = `${DRILL_LEVELS[idx].label}: ${selVal}`;
+        containerEl.appendChild(valSpan);
+
+        const nextLevelIdx = idx + 1;
+        if (nextLevelIdx <= activeLevelIdx) {
+          const nextSep = document.createElement("span");
+          nextSep.className = "crumb-sep";
+          nextSep.textContent = "›";
+          containerEl.appendChild(nextSep);
+
+          if (nextLevelIdx === activeLevelIdx) {
+            const curSpan = document.createElement("span");
+            curSpan.className = "crumb-current";
+            curSpan.textContent = DRILL_LEVELS[nextLevelIdx].label;
+            containerEl.appendChild(curSpan);
+          } else {
+            const backBtn = document.createElement("button");
+            backBtn.type = "button";
+            backBtn.className = "crumb-btn";
+            backBtn.textContent = DRILL_LEVELS[nextLevelIdx].label;
+            backBtn.addEventListener("click", () => onSelectLevel(selections.slice(0, nextLevelIdx)));
+            containerEl.appendChild(backBtn);
+          }
+        }
+      });
+    }
+
+    function renderOldParRecoverySummary() {
+      const maxLevelIdx = DRILL_LEVELS.length - 1;
+      const activeLevelIdx = Math.min(drillSelections.length, maxLevelIdx);
+      const currentLevel = DRILL_LEVELS[activeLevelIdx];
+      const canDrillFurther = activeLevelIdx < maxLevelIdx;
+
+      resetDrillBtn.style.display = drillSelections.length > 0 ? "inline-flex" : "none";
+      renderBreadcrumbBar(drillBreadcrumb, drillSelections, (nextSel) => {
+        drillSelections = nextSel;
+        renderOldParRecoverySummary();
+      });
+
+      recoverySummaryHead.innerHTML = "";
+      const trHead = document.createElement("tr");
+
+      const headerDefs = [
+        { label: currentLevel.label, align: "left" },
+        { label: "Recovered Accounts", align: "center" },
+        { label: "Recovered OLB", align: "center" },
+        { label: "Partial Pay Accounts", align: "center" },
+        { label: "Partial Pay OLB", align: "center" },
+        { label: "Total Count Collected", align: "center" },
+        { label: "Total Amount Collected", align: "center" }
+      ];
+
+      headerDefs.forEach((col) => {
+        const th = document.createElement("th");
+        th.textContent = col.label;
+        if (col.align === "center") {
+          th.className = "num-header";
+        }
+        trHead.appendChild(th);
+      });
+
+      recoverySummaryHead.appendChild(trHead);
+
+      const matchingRows = parRawRows.filter((row) => {
+        const remark = row[REMARKS_IDX];
+        if (remark !== "Recovered" && remark !== "Partial Pay") return false;
+        for (let i = 0; i < drillSelections.length; i++) {
+          const levelColIdx = DRILL_LEVELS[i].colIdx;
+          const rowVal = String(row[levelColIdx] ?? "").trim() || "(Blank)";
+          if (rowVal !== drillSelections[i]) return false;
+        }
+        return true;
+      });
+
+      const groupsMap = new Map();
+      let grandRecoveredCount = 0;
+      let grandRecoveredOlb = 0;
+      let grandPartialCount = 0;
+      let grandPartialOlb = 0;
+
+      matchingRows.forEach((row) => {
+        const rawGroupVal = String(row[currentLevel.colIdx] ?? "").trim();
+        const groupKey = rawGroupVal || "(Blank)";
+        const remark = row[REMARKS_IDX];
+        const olbMoveNum = toNumber(row[OLB_MOVEMENT_IDX]);
+        const safeOlb = Number.isNaN(olbMoveNum) ? 0 : olbMoveNum;
+
+        if (!groupsMap.has(groupKey)) {
+          groupsMap.set(groupKey, {
+            label: groupKey,
+            recoveredCount: 0,
+            recoveredOlb: 0,
+            partialCount: 0,
+            partialOlb: 0
+          });
+        }
+        const entry = groupsMap.get(groupKey);
+
+        if (remark === "Recovered") {
+          entry.recoveredCount += 1;
+          entry.recoveredOlb += safeOlb;
+          grandRecoveredCount += 1;
+          grandRecoveredOlb += safeOlb;
+        } else if (remark === "Partial Pay") {
+          entry.partialCount += 1;
+          entry.partialOlb += safeOlb;
+          grandPartialCount += 1;
+          grandPartialOlb += safeOlb;
+        }
+      });
+
+      const groupedList = Array.from(groupsMap.values()).sort((a, b) =>
+        a.label.localeCompare(b.label, undefined, { sensitivity: "base" })
+      );
+
+      recoverySummaryBody.innerHTML = "";
+
+      if (groupedList.length === 0) {
+        const trEmpty = document.createElement("tr");
+        const tdEmpty = document.createElement("td");
+        tdEmpty.colSpan = 7;
+        tdEmpty.className = "empty-state";
+        tdEmpty.textContent = "No Recovered or Partial Pay records found for the current selection.";
+        trEmpty.appendChild(tdEmpty);
+        recoverySummaryBody.appendChild(trEmpty);
         return;
       }
 
-      const txRows = (txDs && Array.isArray(txDs.tabularRows)) ? txDs.tabularRows : [];
-
-      if (txRows.length === 0) {
-        parDs.tabularRows.forEach((row) => {
-          row['Amount collected'] = formatCurrencyNumber(0);
-          row['Transaction type'] = '';
-          row._repaymentCount = 0;
-          row._repaymentAmount = 0;
-          row._disbursedCount = 0;
-          row._disbursedAmount = 0;
-          row._olbRecovered = 0;
-          row._amountCollectedSource = 'No transaction file loaded';
-        });
-        return;
-      }
-
-      const accountTotals = new Map();
-      const disbursementClientStats = new Map();
-
-      txRows.forEach((txRow) => {
-        const rawAmount = parseNumericValue(txRow['Transaction Amount']);
-        const amount = Number.isFinite(rawAmount) ? rawAmount : 0;
-        const rawLoanAmount = parseNumericValue(txRow['Loan Amount']);
-        const loanAmount = Number.isFinite(rawLoanAmount) ? rawLoanAmount : amount;
-        const rawTxType = String(txRow['Transaction Type'] ?? '').trim();
-        const normTxType = normalizeMatchText(rawTxType);
-        const isRepayment = normTxType === 'repayment';
-        const isDisbursement = normTxType === 'disbursement';
-
-        const normAccountId = normalizeMatchText(txRow['Account ID']);
-        if (normAccountId !== '') {
-          const existing = accountTotals.get(normAccountId) || {
-            sum: 0,
-            count: 0,
-            types: new Set(),
-            repaymentCount: 0,
-            repaymentSum: 0,
-            hasDisbursement: false,
-          };
-          existing.count += 1;
-          if (rawTxType !== '') {
-            existing.types.add(rawTxType);
-          }
-          if (isRepayment) {
-            existing.repaymentCount += 1;
-            existing.repaymentSum += amount;
-          }
-          if (isDisbursement) {
-            existing.hasDisbursement = true;
-          } else {
-            existing.sum += amount;
-          }
-          accountTotals.set(normAccountId, existing);
+      groupedList.forEach((item) => {
+        const tr = document.createElement("tr");
+        if (canDrillFurther) {
+          tr.className = "drill-row";
+          tr.title = `Click to view ${DRILL_LEVELS[activeLevelIdx + 1].label}`;
+          tr.addEventListener("click", () => {
+            drillSelections.push(item.label);
+            renderOldParRecoverySummary();
+          });
         }
 
-        if (isDisbursement) {
-          const normClientName = normalizeMatchText(txRow['Client Name']);
-          if (normClientName !== '') {
-            const entry = disbursementClientStats.get(normClientName) || {
-              count: 0,
-              loanAmountSum: 0,
-              types: new Set(),
-            };
-            entry.count += 1;
-            entry.loanAmountSum += loanAmount;
-            entry.types.add(rawTxType || 'Disbursement');
-            disbursementClientStats.set(normClientName, entry);
-          }
+        const tdName = document.createElement("td");
+        tdName.textContent = item.label;
+        if (canDrillFurther) {
+          const hint = document.createElement("span");
+          hint.className = "drill-action";
+          hint.textContent = `→ ${DRILL_LEVELS[activeLevelIdx + 1].label}`;
+          tdName.appendChild(hint);
         }
+        tr.appendChild(tdName);
+
+        const tdRecCount = document.createElement("td");
+        tdRecCount.className = "num-cell";
+        tdRecCount.textContent = formatCountHideZero(item.recoveredCount);
+        tr.appendChild(tdRecCount);
+
+        const tdRecOlb = document.createElement("td");
+        tdRecOlb.className = "num-cell";
+        tdRecOlb.textContent = formatCalculatedNumber(item.recoveredOlb);
+        tr.appendChild(tdRecOlb);
+
+        const tdPartCount = document.createElement("td");
+        tdPartCount.className = "num-cell";
+        tdPartCount.textContent = formatCountHideZero(item.partialCount);
+        tr.appendChild(tdPartCount);
+
+        const tdPartOlb = document.createElement("td");
+        tdPartOlb.className = "num-cell";
+        tdPartOlb.textContent = formatCalculatedNumber(item.partialOlb);
+        tr.appendChild(tdPartOlb);
+
+        const tdTotCountCollected = document.createElement("td");
+        tdTotCountCollected.className = "num-cell";
+        tdTotCountCollected.style.fontWeight = "700";
+        tdTotCountCollected.textContent = formatCountHideZero(item.recoveredCount + item.partialCount);
+        tr.appendChild(tdTotCountCollected);
+
+        const tdTotAmtCollected = document.createElement("td");
+        tdTotAmtCollected.className = "num-cell";
+        tdTotAmtCollected.style.fontWeight = "700";
+        tdTotAmtCollected.textContent = formatCalculatedNumber(item.recoveredOlb + item.partialOlb);
+        tr.appendChild(tdTotAmtCollected);
+
+        recoverySummaryBody.appendChild(tr);
       });
 
-      parDs.tabularRows.forEach((parRow) => {
-        const normParAccount = normalizeMatchText(parRow['Account']);
-        const normParClient = normalizeMatchText(parRow['Client name']);
-        const parOlbTotal = getParOlbTotalNumeric(parRow);
-        const disbMatch = normParClient !== '' && disbursementClientStats.has(normParClient)
-          ? disbursementClientStats.get(normParClient)
-          : null;
+      const trTotal = document.createElement("tr");
+      trTotal.className = "total-row";
 
-        if (disbMatch) {
-          parRow['Amount collected'] = formatCurrencyNumber(parOlbTotal);
-          parRow['Transaction type'] = Array.from(disbMatch.types).join(', ');
-          parRow._repaymentCount = 0;
-          parRow._repaymentAmount = 0;
-          parRow._disbursedCount = disbMatch.count;
-          parRow._disbursedAmount = disbMatch.loanAmountSum;
-          parRow._olbRecovered = parOlbTotal;
-          parRow._amountCollectedSource = `Disbursement match by Client Name -> PAR OLB total (${formatCurrencyNumber(parOlbTotal)})`;
-        } else if (normParAccount !== '' && accountTotals.has(normParAccount)) {
-          const match = accountTotals.get(normParAccount);
-          const totalCollected = match.hasDisbursement ? match.sum + parOlbTotal : match.sum;
-          parRow['Amount collected'] = formatCurrencyNumber(totalCollected);
-          parRow['Transaction type'] = Array.from(match.types).join(', ');
-          parRow._repaymentCount = match.repaymentCount;
-          parRow._repaymentAmount = match.repaymentSum;
-          parRow._disbursedCount = 0;
-          parRow._disbursedAmount = 0;
-          parRow._olbRecovered = 0;
-          parRow._amountCollectedSource = match.hasDisbursement
-            ? `Matched by Account ID with Disbursement -> PAR OLB total (${formatCurrencyNumber(parOlbTotal)})`
-            : `Matched by Account ID (${match.count} tx, ${match.repaymentCount} repayment)`;
-        } else {
-          parRow['Amount collected'] = formatCurrencyNumber(0);
-          parRow['Transaction type'] = '';
-          parRow._repaymentCount = 0;
-          parRow._repaymentAmount = 0;
-          parRow._disbursedCount = 0;
-          parRow._disbursedAmount = 0;
-          parRow._olbRecovered = 0;
-          parRow._amountCollectedSource = 'No matching Account ID or Disbursement Client Name';
+      const tdTotalLabel = document.createElement("td");
+      tdTotalLabel.textContent = "Total";
+      trTotal.appendChild(tdTotalLabel);
+
+      const tdTotalRecCount = document.createElement("td");
+      tdTotalRecCount.className = "num-cell";
+      tdTotalRecCount.textContent = formatCountHideZero(grandRecoveredCount);
+      trTotal.appendChild(tdTotalRecCount);
+
+      const tdTotalRecOlb = document.createElement("td");
+      tdTotalRecOlb.className = "num-cell";
+      tdTotalRecOlb.textContent = formatCalculatedNumber(grandRecoveredOlb);
+      trTotal.appendChild(tdTotalRecOlb);
+
+      const tdTotalPartCount = document.createElement("td");
+      tdTotalPartCount.className = "num-cell";
+      tdTotalPartCount.textContent = formatCountHideZero(grandPartialCount);
+      trTotal.appendChild(tdTotalPartCount);
+
+      const tdTotalPartOlb = document.createElement("td");
+      tdTotalPartOlb.className = "num-cell";
+      tdTotalPartOlb.textContent = formatCalculatedNumber(grandPartialOlb);
+      trTotal.appendChild(tdTotalPartOlb);
+
+      const tdGrandCountCollected = document.createElement("td");
+      tdGrandCountCollected.className = "num-cell";
+      tdGrandCountCollected.textContent = formatCountHideZero(grandRecoveredCount + grandPartialCount);
+      trTotal.appendChild(tdGrandCountCollected);
+
+      const tdGrandAmtCollected = document.createElement("td");
+      tdGrandAmtCollected.className = "num-cell";
+      tdGrandAmtCollected.textContent = formatCalculatedNumber(grandRecoveredOlb + grandPartialOlb);
+      trTotal.appendChild(tdGrandAmtCollected);
+
+      recoverySummaryBody.appendChild(trTotal);
+    }
+
+    function renderIndividualParCategoryFrames() {
+      parCategoryFrames.innerHTML = "";
+      const maxLevelIdx = DRILL_LEVELS.length - 1;
+
+      PAR_CATEGORY_DEFINITIONS.forEach((catDef) => {
+        const catKey = String(catDef.value);
+        if (!Array.isArray(categoryDrillStates[catKey])) {
+          categoryDrillStates[catKey] = [];
         }
-      });
-    }
+        const selections = categoryDrillStates[catKey];
+        const activeLevelIdx = Math.min(selections.length, maxLevelIdx);
+        const currentLevel = DRILL_LEVELS[activeLevelIdx];
+        const canDrillFurther = activeLevelIdx < maxLevelIdx;
 
-    function getRowSummaryMetrics(row) {
-      let partialCount = 0;
-      let partialAmount = 0;
-      if (typeof row._repaymentCount === 'number' && typeof row._repaymentAmount === 'number') {
-        partialCount = row._repaymentCount;
-        partialAmount = row._repaymentAmount;
-      } else if (normalizeMatchText(row['Transaction type']) === 'repayment') {
-        const amt = parseNumericValue(row['Amount collected']);
-        partialCount = 1;
-        partialAmount = Number.isFinite(amt) ? amt : 0;
-      }
-
-      let disbursedCount = 0;
-      let disbursedAmount = 0;
-      let olbRecovered = 0;
-      if (
-        typeof row._disbursedCount === 'number' &&
-        typeof row._disbursedAmount === 'number' &&
-        typeof row._olbRecovered === 'number'
-      ) {
-        disbursedCount = row._disbursedCount;
-        disbursedAmount = row._disbursedAmount;
-        olbRecovered = row._olbRecovered;
-      } else if (normalizeMatchText(row['Transaction type']).includes('disbursement')) {
-        const amt = parseNumericValue(row['Amount collected']);
-        disbursedCount = 1;
-        disbursedAmount = Number.isFinite(amt) ? amt : 0;
-        olbRecovered = Number.isFinite(amt) ? amt : 0;
-      }
-
-      const totalCountCollected = partialCount + disbursedCount;
-      const totalAmountRecovered = partialAmount + olbRecovered;
-
-      return {
-        partialCount,
-        partialAmount,
-        disbursedCount,
-        disbursedAmount,
-        olbRecovered,
-        totalCountCollected,
-        totalAmountRecovered,
-      };
-    }
-
-    function getSummaryGroupColumn(filters) {
-      if (!filters) return 'District';
-      if (filters.creditOfficer) return 'Centre';
-      if (filters.branch) return 'Credit officer';
-      if (filters.area) return 'Branch';
-      if (filters.district) return 'Area';
-      return 'District';
-    }
-
-    function parseCsvMatrix(text) {
-      const rows = [];
-      let currentRow = [];
-      let currentCell = '';
-      let inQuotes = false;
-
-      const normalized = String(text ?? '').replace(/^\uFEFF/, '');
-
-      for (let i = 0; i < normalized.length; i++) {
-        const ch = normalized[i];
-        const nextCh = normalized[i + 1];
-
-        if (inQuotes) {
-          if (ch === '"' && nextCh === '"') {
-            currentCell += '"';
-            i++;
-          } else if (ch === '"') {
-            inQuotes = false;
-          } else {
-            currentCell += ch;
-          }
-        } else if (ch === '"') {
-          inQuotes = true;
-        } else if (ch === ',') {
-          currentRow.push(currentCell);
-          currentCell = '';
-        } else if (ch === '\r' && nextCh === '\n') {
-          currentRow.push(currentCell);
-          rows.push(currentRow);
-          currentRow = [];
-          currentCell = '';
-          i++;
-        } else if (ch === '\n' || ch === '\r') {
-          currentRow.push(currentCell);
-          rows.push(currentRow);
-          currentRow = [];
-          currentCell = '';
-        } else {
-          currentCell += ch;
-        }
-      }
-
-      if (currentCell.length > 0 || currentRow.length > 0) {
-        currentRow.push(currentCell);
-        rows.push(currentRow);
-      }
-
-      return rows;
-    }
-
-    function createEmptyTerritoryFilters() {
-      return {
-        district: '',
-        area: '',
-        branch: '',
-        creditOfficer: '',
-        centre: '',
-      };
-    }
-
-    function createEmptyDatasetState(defaultHeaderRow, fileFormat) {
-      return {
-        fileFormat,
-        fileName: '',
-        fileSize: 0,
-        workbook: null,
-        csvMatrix: null,
-        sheetNames: [],
-        activeSheet: '',
-        headerRowNumber: defaultHeaderRow,
-        tabularHeaders: [],
-        tabularRows: [],
-        filters: createEmptyTerritoryFilters(),
-        searchQuery: '',
-        sortColumn: null,
-        sortDirection: 'asc',
-      };
-    }
-
-    const appState = {
-      activeDatasetKey: 'par',
-      datasets: {
-        par: createEmptyDatasetState(7, 'xlsx'),
-        tx: createEmptyDatasetState(5, 'csv'),
-      },
-      summaryExportCache: new Map(),
-    };
-
-    function isDatasetLoaded(ds) {
-      return Boolean(ds && (ds.workbook || Array.isArray(ds.csvMatrix)));
-    }
-
-    function getActiveDataset() {
-      return appState.datasets[appState.activeDatasetKey];
-    }
-
-    const elements = {
-      emptyWorkspacePrompt: document.getElementById('emptyWorkspacePrompt'),
-      parUploadBtn: document.getElementById('parUploadBtn'),
-      parFileInput: document.getElementById('parFileInput'),
-      parUploadDot: document.getElementById('parUploadDot'),
-      txUploadBtn: document.getElementById('txUploadBtn'),
-      txFileInput: document.getElementById('txFileInput'),
-      txUploadDot: document.getElementById('txUploadDot'),
-      clearAllBtn: document.getElementById('clearAllBtn'),
-      clearActiveBtn: document.getElementById('clearActiveBtn'),
-      tabParBtn: document.getElementById('tabParBtn'),
-      tabTxBtn: document.getElementById('tabTxBtn'),
-      statusBanner: document.getElementById('statusBanner'),
-      statusIcon: document.getElementById('statusIcon'),
-      statusTitle: document.getElementById('statusTitle'),
-      statusMessage: document.getElementById('statusMessage'),
-      dismissBannerBtn: document.getElementById('dismissBannerBtn'),
-      workspaceSection: document.getElementById('workspaceSection'),
-      sheetSelect: document.getElementById('sheetSelect'),
-      headerRowInput: document.getElementById('headerRowInput'),
-      searchInput: document.getElementById('searchInput'),
-      clearSearchBtn: document.getElementById('clearSearchBtn'),
-      parSummarySection: document.getElementById('parSummarySection'),
-      summaryDrilldownBadge: document.getElementById('summaryDrilldownBadge'),
-      overallDrilldownSublabel: document.getElementById('overallDrilldownSublabel'),
-      overallSummaryGroupHeader: document.getElementById('overallSummaryGroupHeader'),
-      individualDrilldownLabel: document.getElementById('individualDrilldownLabel'),
-      overallSummaryCountBadge: document.getElementById('overallSummaryCountBadge'),
-      exportOverallSummaryBtn: document.getElementById('exportOverallSummaryBtn'),
-      overallSummaryBody: document.getElementById('overallSummaryBody'),
-      overallSummaryFoot: document.getElementById('overallSummaryFoot'),
-      resetTerritoryFiltersBtn: document.getElementById('resetTerritoryFiltersBtn'),
-      filterDistrict: document.getElementById('filterDistrict'),
-      filterArea: document.getElementById('filterArea'),
-      filterBranch: document.getElementById('filterBranch'),
-      filterCreditOfficer: document.getElementById('filterCreditOfficer'),
-      filterCentre: document.getElementById('filterCentre'),
-      parCategoryTablesContainer: document.getElementById('parCategoryTablesContainer'),
-      txTableCard: document.getElementById('txTableCard'),
-      exportMainTableTopBtn: document.getElementById('exportMainTableTopBtn'),
-      tableHead: document.getElementById('tableHead'),
-      tableBody: document.getElementById('tableBody'),
-      emptyFilterState: document.getElementById('emptyFilterState'),
-      resetFilterBtn: document.getElementById('resetFilterBtn'),
-      rowCountSummary: document.getElementById('rowCountSummary'),
-      exportCsvBtn: document.getElementById('exportCsvBtn'),
-    };
-
-    function showBanner(type, title, message) {
-      const styles = {
-        info: 'bg-[#EFF6FF] border-[#002D72]/30 text-[#002D72]',
-        success: 'bg-emerald-50 border-emerald-200 text-emerald-950',
-        warning: 'bg-[#FFFBEB] border-[#FDB813] text-[#0A2540]',
-        error: 'bg-rose-50 border-rose-200 text-rose-950',
-      };
-
-      const icons = {
-        info: `<svg class="w-5 h-5 text-[#002D72]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
-        success: `<svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
-        warning: `<svg class="w-5 h-5 text-[#002D72]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`,
-        error: `<svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
-      };
-
-      elements.statusBanner.className = `rounded-2xl p-4 border flex items-start justify-between gap-3 transition-all ${styles[type] || styles.info}`;
-      elements.statusIcon.innerHTML = icons[type] || icons.info;
-      elements.statusTitle.textContent = title;
-      elements.statusMessage.textContent = message;
-      elements.statusBanner.classList.remove('hidden');
-    }
-
-    function hideBanner() {
-      elements.statusBanner.classList.add('hidden');
-    }
-
-    function getFileExtension(filename) {
-      const parts = filename.split('.');
-      return parts.length > 1 ? parts.pop().toUpperCase() : '';
-    }
-
-    function readFileAsArrayBuffer(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error(`Unable to read "${file.name}".`));
-        reader.readAsArrayBuffer(file);
-      });
-    }
-
-    function readFileAsText(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error(`Unable to read "${file.name}".`));
-        reader.readAsText(file);
-      });
-    }
-
-    function getDatasetMatrix(datasetKey) {
-      const ds = appState.datasets[datasetKey];
-      if (datasetKey === 'par') {
-        if (!ds.workbook || !ds.activeSheet) return null;
-        const sheet = ds.workbook.Sheets[ds.activeSheet];
-        if (!sheet) return null;
-        return XLSX.utils.sheet_to_json(sheet, {
-          header: 1,
-          defval: '',
-          blankrows: true,
-          raw: false,
-        });
-      }
-      return Array.isArray(ds.csvMatrix) ? ds.csvMatrix : null;
-    }
-
-    function parseDataset(datasetKey) {
-      const ds = appState.datasets[datasetKey];
-      const matrix = getDatasetMatrix(datasetKey);
-      if (!matrix) return;
-
-      const defaultRow = datasetKey === 'par' ? 7 : 5;
-      const headerRowNum = Math.max(1, parseInt(ds.headerRowNumber, 10) || defaultRow);
-      ds.headerRowNumber = headerRowNum;
-      const headerZeroIndex = headerRowNum - 1;
-
-      const sourceLabel = datasetKey === 'par'
-        ? `worksheet "${ds.activeSheet}"`
-        : `CSV "${ds.fileName}"`;
-
-      if (matrix.length < headerRowNum) {
-        ds.tabularHeaders = [];
-        ds.tabularRows = [];
-        if (datasetKey === 'tx') reconcileParWithTransactions();
-        syncWorkspaceUI();
-        showBanner(
-          'error',
-          `Insufficient Rows for Row ${headerRowNum} Header`,
-          `${sourceLabel} only has ${matrix.length} row(s). At least ${headerRowNum} rows are required.`
+        const categoryBaseRows = parRawRows.filter(
+          (row) => String(row[PAR_CATEGORIES_IDX]) === catKey
         );
-        return;
-      }
 
-      const rawHeaderRow = matrix[headerZeroIndex] || [];
-      const rawDataMatrix = matrix.slice(headerZeroIndex + 1);
-
-      if (datasetKey === 'par') {
-        const canonicalToSourceColIndex = new Map();
-        let olbTotalColIndex = -1;
-
-        rawHeaderRow.forEach((cell, colIdx) => {
-          const normalized = normalizeHeaderKey(cell);
-          if (normalized === 'olb total' && olbTotalColIndex === -1) {
-            olbTotalColIndex = colIdx;
+        const matchingRows = categoryBaseRows.filter((row) => {
+          for (let i = 0; i < selections.length; i++) {
+            const levelColIdx = DRILL_LEVELS[i].colIdx;
+            const rowVal = String(row[levelColIdx] ?? "").trim() || "(Blank)";
+            if (rowVal !== selections[i]) return false;
           }
-          const canonical = ALLOWED_HEADER_MAP.get(normalized);
-          if (canonical && !canonicalToSourceColIndex.has(canonical)) {
-            canonicalToSourceColIndex.set(canonical, colIdx);
-          }
+          return true;
         });
 
-        const matchedHeaders = ALLOWED_HEADERS.filter((h) => canonicalToSourceColIndex.has(h));
-        if (matchedHeaders.length === 0) {
-          ds.tabularHeaders = [];
-          ds.tabularRows = [];
-          syncWorkspaceUI();
-          showBanner(
-            'warning',
-            `No Matching PAR Headers Found on Row ${headerRowNum}`,
-            `None of the ${ALLOWED_HEADERS.length} requested PAR headers were found on Row ${headerRowNum} in ${sourceLabel}.`
-          );
-          return;
-        }
+        const cardEl = document.createElement("div");
+        cardEl.className = "summary-card category-card";
+        cardEl.setAttribute("data-cat", catKey);
 
-        const finalHeaders = [...matchedHeaders, ...COMPUTED_HEADERS];
-        const parsedRows = [];
+        const headerEl = document.createElement("div");
+        headerEl.className = "summary-header";
 
-        rawDataMatrix.forEach((rowCells, idx) => {
-          if (!Array.isArray(rowCells)) return;
+        const titleWrap = document.createElement("div");
+        titleWrap.className = "summary-title-wrap";
 
-          const rowObj = {
-            _rowNum: headerRowNum + 1 + idx,
-          };
-          let hasAnyValue = false;
+        const titleH3 = document.createElement("h3");
+        titleH3.textContent = `${catDef.title} Summary`;
 
-          matchedHeaders.forEach((canonicalHeader) => {
-            const srcColIdx = canonicalToSourceColIndex.get(canonicalHeader);
-            const val = String(rowCells[srcColIdx] ?? '').trim();
-            if (val !== '') hasAnyValue = true;
-            rowObj[canonicalHeader] = val;
+        const badge = document.createElement("span");
+        badge.className = `badge ${catDef.badgeClass}`;
+        badge.textContent = catDef.value === SUPPLE_OVER_28_LABEL ? SUPPLE_OVER_28_LABEL : catDef.title;
+
+        const descSpan = document.createElement("span");
+        descSpan.className = "summary-desc";
+        descSpan.textContent = `— ${catDef.description}`;
+
+        titleWrap.appendChild(titleH3);
+        titleWrap.appendChild(badge);
+        titleWrap.appendChild(descSpan);
+
+        const resetBtnEl = document.createElement("button");
+        resetBtnEl.type = "button";
+        resetBtnEl.className = "btn btn-outline btn-sm";
+        resetBtnEl.textContent = "Reset to District";
+        resetBtnEl.style.display = selections.length > 0 ? "inline-flex" : "none";
+        resetBtnEl.addEventListener("click", () => {
+          categoryDrillStates[catKey] = [];
+          renderIndividualParCategoryFrames();
+        });
+
+        headerEl.appendChild(titleWrap);
+        headerEl.appendChild(resetBtnEl);
+
+        const crumbEl = document.createElement("div");
+        crumbEl.className = "breadcrumb-bar";
+        renderBreadcrumbBar(crumbEl, selections, (nextSel) => {
+          categoryDrillStates[catKey] = nextSel;
+          renderIndividualParCategoryFrames();
+        });
+
+        const wrapperEl = document.createElement("div");
+        wrapperEl.className = "table-wrapper";
+
+        const tableEl = document.createElement("table");
+        const theadEl = document.createElement("thead");
+        const tbodyEl = document.createElement("tbody");
+
+        const trHead = document.createElement("tr");
+        const headerCols = [
+          { label: currentLevel.label, align: "left" },
+          { label: "Total Accounts", align: "center" },
+          { label: "Total OLB Principal", align: "center" },
+          { label: "Recovered Accounts", align: "center" },
+          { label: "Recovered OLB", align: "center" },
+          { label: "Partial Pay Accounts", align: "center" },
+          { label: "Partial Pay OLB", align: "center" },
+          { label: "Total Count Collected", align: "center" },
+          { label: "Total Amount Collected", align: "center" },
+          { label: "Client List", align: "center" }
+        ];
+
+        headerCols.forEach((col) => {
+          const th = document.createElement("th");
+          th.textContent = col.label;
+          if (col.align === "center") th.className = "num-header";
+          trHead.appendChild(th);
+        });
+        theadEl.appendChild(trHead);
+
+        const groupsMap = new Map();
+        let grandTotalAccounts = 0;
+        let grandTotalOlbPrincipal = 0;
+        let grandRecoveredCount = 0;
+        let grandRecoveredOlb = 0;
+        let grandPartialCount = 0;
+        let grandPartialOlb = 0;
+
+        matchingRows.forEach((row) => {
+          const rawGroupVal = String(row[currentLevel.colIdx] ?? "").trim();
+          const groupKey = rawGroupVal || "(Blank)";
+          const remark = row[REMARKS_IDX];
+          const principalNum = toNumber(row[OLB_PRINCIPAL_IDX]);
+          const olbMoveNum = toNumber(row[OLB_MOVEMENT_IDX]);
+
+          const safePrincipal = Number.isNaN(principalNum) ? 0 : principalNum;
+          const safeMove = Number.isNaN(olbMoveNum) ? 0 : olbMoveNum;
+
+          if (!groupsMap.has(groupKey)) {
+            groupsMap.set(groupKey, {
+              label: groupKey,
+              totalAccounts: 0,
+              totalOlbPrincipal: 0,
+              recoveredCount: 0,
+              recoveredOlb: 0,
+              partialCount: 0,
+              partialOlb: 0,
+              rows: []
+            });
+          }
+
+          const entry = groupsMap.get(groupKey);
+          entry.totalAccounts += 1;
+          entry.totalOlbPrincipal += safePrincipal;
+
+          if (remark === "Recovered") {
+            entry.recoveredCount += 1;
+            entry.recoveredOlb += safeMove;
+            grandRecoveredCount += 1;
+            grandRecoveredOlb += safeMove;
+          } else if (remark === "Partial Pay") {
+            entry.partialCount += 1;
+            entry.partialOlb += safeMove;
+            grandPartialCount += 1;
+            grandPartialOlb += safeMove;
+          }
+
+          entry.rows.push(row);
+
+          grandTotalAccounts += 1;
+          grandTotalOlbPrincipal += safePrincipal;
+        });
+
+        const groupedList = Array.from(groupsMap.values()).sort((a, b) =>
+          a.label.localeCompare(b.label, undefined, { sensitivity: "base" })
+        );
+
+        if (groupedList.length === 0) {
+          const trEmpty = document.createElement("tr");
+          const tdEmpty = document.createElement("td");
+          tdEmpty.colSpan = 10;
+          tdEmpty.className = "empty-state";
+          tdEmpty.textContent = `No ${catDef.title} records found for the current selection.`;
+          trEmpty.appendChild(tdEmpty);
+          tbodyEl.appendChild(trEmpty);
+        } else {
+          groupedList.forEach((item) => {
+            const tr = document.createElement("tr");
+            if (canDrillFurther) {
+              tr.className = "drill-row";
+              tr.title = `Click to view ${DRILL_LEVELS[activeLevelIdx + 1].label}`;
+              tr.addEventListener("click", () => {
+                categoryDrillStates[catKey].push(item.label);
+                renderIndividualParCategoryFrames();
+              });
+            }
+
+            const tdName = document.createElement("td");
+            tdName.textContent = item.label;
+            if (canDrillFurther) {
+              const hint = document.createElement("span");
+              hint.className = "drill-action";
+              hint.textContent = `→ ${DRILL_LEVELS[activeLevelIdx + 1].label}`;
+              tdName.appendChild(hint);
+            }
+            tr.appendChild(tdName);
+
+            const tdTotCount = document.createElement("td");
+            tdTotCount.className = "num-cell";
+            tdTotCount.style.fontWeight = "700";
+            tdTotCount.textContent = formatCountHideZero(item.totalAccounts);
+            tr.appendChild(tdTotCount);
+
+            const tdTotPrin = document.createElement("td");
+            tdTotPrin.className = "num-cell";
+            tdTotPrin.style.fontWeight = "700";
+            tdTotPrin.textContent = formatCalculatedNumber(item.totalOlbPrincipal);
+            tr.appendChild(tdTotPrin);
+
+            const tdRecCount = document.createElement("td");
+            tdRecCount.className = "num-cell";
+            tdRecCount.textContent = formatCountHideZero(item.recoveredCount);
+            tr.appendChild(tdRecCount);
+
+            const tdRecOlb = document.createElement("td");
+            tdRecOlb.className = "num-cell";
+            tdRecOlb.textContent = formatCalculatedNumber(item.recoveredOlb);
+            tr.appendChild(tdRecOlb);
+
+            const tdPartCount = document.createElement("td");
+            tdPartCount.className = "num-cell";
+            tdPartCount.textContent = formatCountHideZero(item.partialCount);
+            tr.appendChild(tdPartCount);
+
+            const tdPartOlb = document.createElement("td");
+            tdPartOlb.className = "num-cell";
+            tdPartOlb.textContent = formatCalculatedNumber(item.partialOlb);
+            tr.appendChild(tdPartOlb);
+
+            const tdCountCollected = document.createElement("td");
+            tdCountCollected.className = "num-cell";
+            tdCountCollected.style.fontWeight = "700";
+            tdCountCollected.textContent = formatCountHideZero(item.recoveredCount + item.partialCount);
+            tr.appendChild(tdCountCollected);
+
+            const tdAmtCollected = document.createElement("td");
+            tdAmtCollected.className = "num-cell";
+            tdAmtCollected.style.fontWeight = "700";
+            tdAmtCollected.textContent = formatCalculatedNumber(item.recoveredOlb + item.partialOlb);
+            tr.appendChild(tdAmtCollected);
+
+            const tdExport = document.createElement("td");
+            tdExport.className = "num-cell";
+            const exportRowBtn = document.createElement("button");
+            exportRowBtn.type = "button";
+            exportRowBtn.className = "btn btn-outline btn-sm";
+            exportRowBtn.textContent = "Export";
+            exportRowBtn.disabled = item.rows.length === 0;
+            exportRowBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              exportClientList(`${catDef.title}_${currentLevel.label}_${item.label}`, item.rows);
+            });
+            tdExport.appendChild(exportRowBtn);
+            tr.appendChild(tdExport);
+
+            tbodyEl.appendChild(tr);
           });
 
-          if (olbTotalColIndex !== -1) {
-            rowObj['OLB total'] = String(rowCells[olbTotalColIndex] ?? '').trim();
-          } else {
-            rowObj['OLB total'] = rowObj['OLB principal'] ?? '';
-          }
+          // Total Row
+          const trTotal = document.createElement("tr");
+          trTotal.className = "total-row";
 
-          if (hasAnyValue) {
-            computeDerivedColumns(rowObj);
-            parsedRows.push(rowObj);
-          }
-        });
+          const tdTotalLabel = document.createElement("td");
+          tdTotalLabel.textContent = "Total";
+          trTotal.appendChild(tdTotalLabel);
 
-        ds.tabularHeaders = finalHeaders;
-        ds.tabularRows = parsedRows;
-        ds.filters = createEmptyTerritoryFilters();
-        ds.sortColumn = null;
-        ds.sortDirection = 'asc';
+          const tdGrandTotCount = document.createElement("td");
+          tdGrandTotCount.className = "num-cell";
+          tdGrandTotCount.textContent = formatCountHideZero(grandTotalAccounts);
+          trTotal.appendChild(tdGrandTotCount);
 
-        reconcileParWithTransactions();
-        syncWorkspaceUI();
+          const tdGrandTotPrin = document.createElement("td");
+          tdGrandTotPrin.className = "num-cell";
+          tdGrandTotPrin.textContent = formatCalculatedNumber(grandTotalOlbPrincipal);
+          trTotal.appendChild(tdGrandTotPrin);
+
+          const tdGrandRecCount = document.createElement("td");
+          tdGrandRecCount.className = "num-cell";
+          tdGrandRecCount.textContent = formatCountHideZero(grandRecoveredCount);
+          trTotal.appendChild(tdGrandRecCount);
+
+          const tdGrandRecOlb = document.createElement("td");
+          tdGrandRecOlb.className = "num-cell";
+          tdGrandRecOlb.textContent = formatCalculatedNumber(grandRecoveredOlb);
+          trTotal.appendChild(tdGrandRecOlb);
+
+          const tdGrandPartCount = document.createElement("td");
+          tdGrandPartCount.className = "num-cell";
+          tdGrandPartCount.textContent = formatCountHideZero(grandPartialCount);
+          trTotal.appendChild(tdGrandPartCount);
+
+          const tdGrandPartOlb = document.createElement("td");
+          tdGrandPartOlb.className = "num-cell";
+          tdGrandPartOlb.textContent = formatCalculatedNumber(grandPartialOlb);
+          trTotal.appendChild(tdGrandPartOlb);
+
+          const tdGrandCountCollected = document.createElement("td");
+          tdGrandCountCollected.className = "num-cell";
+          tdGrandCountCollected.textContent = formatCountHideZero(grandRecoveredCount + grandPartialCount);
+          trTotal.appendChild(tdGrandCountCollected);
+
+          const tdGrandAmtCollected = document.createElement("td");
+          tdGrandAmtCollected.className = "num-cell";
+          tdGrandAmtCollected.textContent = formatCalculatedNumber(grandRecoveredOlb + grandPartialOlb);
+          trTotal.appendChild(tdGrandAmtCollected);
+
+          const tdGrandExport = document.createElement("td");
+          tdGrandExport.className = "num-cell";
+          const exportTotalBtn = document.createElement("button");
+          exportTotalBtn.type = "button";
+          exportTotalBtn.className = "btn btn-cerulean btn-sm";
+          exportTotalBtn.textContent = "Export All";
+          exportTotalBtn.disabled = matchingRows.length === 0;
+          exportTotalBtn.addEventListener("click", () => {
+            const scopeTag =
+              selections.length > 0
+                ? `${currentLevel.label}_${selections[selections.length - 1]}_All`
+                : "All_Districts";
+            exportClientList(`${catDef.title}_${scopeTag}`, matchingRows);
+          });
+          tdGrandExport.appendChild(exportTotalBtn);
+          trTotal.appendChild(tdGrandExport);
+
+          tbodyEl.appendChild(trTotal);
+        }
+
+        tableEl.appendChild(theadEl);
+        tableEl.appendChild(tbodyEl);
+        wrapperEl.appendChild(tableEl);
+
+        cardEl.appendChild(headerEl);
+        cardEl.appendChild(crumbEl);
+        cardEl.appendChild(wrapperEl);
+        parCategoryFrames.appendChild(cardEl);
+      });
+    }
+
+    function mapMatrixToRows(dataMatrix, headerRowIndex, mode) {
+      const isPar = mode === "par";
+      const displayCols = isPar ? PAR_DISPLAY_COLUMNS : DQ2_DISPLAY_COLUMNS;
+      const headerRow = dataMatrix[headerRowIndex] || [];
+      const headerMap = new Map();
+
+      headerRow.forEach((cellVal, idx) => {
+        const norm = normalizeHeader(cellVal);
+        if (norm && !headerMap.has(norm)) {
+          headerMap.set(norm, { index: idx, rawLabel: String(cellVal).trim() });
+        }
+      });
+
+      const columnIndices = [];
+      const resolvedHeaders = [];
+      const missingColumns = [];
+      let matchedCount = 0;
+
+      SOURCE_COLUMNS.forEach((targetCol) => {
+        const normTarget = normalizeHeader(targetCol);
+        if (headerMap.has(normTarget)) {
+          const match = headerMap.get(normTarget);
+          columnIndices.push(match.index);
+          resolvedHeaders.push(match.rawLabel);
+          matchedCount++;
+        } else {
+          columnIndices.push(-1);
+          resolvedHeaders.push(targetCol);
+          missingColumns.push(targetCol);
+        }
+      });
+
+      resolvedHeaders.push(PRODUCT_TYPE_COL, COMBI_COL);
+      if (isPar) {
+        resolvedHeaders.push(
+          PAR_CATEGORIES_COL,
+          OLB_FROM_DQ2_COL,
+          UPDATED_STATUS_COL,
+          OLB_MOVEMENT_COL,
+          REMARKS_COL
+        );
       } else {
-        const txSourceColIndex = new Map();
-        rawHeaderRow.forEach((cell, colIdx) => {
-          const normalized = normalizeHeaderKey(cell);
-          const canonical = TX_SOURCE_HEADER_MAP.get(normalized);
-          if (canonical && !txSourceColIndex.has(canonical)) {
-            txSourceColIndex.set(canonical, colIdx);
+        resolvedHeaders.push(
+          DAYS_IN_ARREARS_FROM_PAR_COL,
+          PAR_REMARKS_COL,
+          STATUS_COL
+        );
+      }
+
+      const rows = dataMatrix
+        .slice(headerRowIndex + 1)
+        .map((row) =>
+          columnIndices.map((colIdx) =>
+            colIdx !== -1 && row[colIdx] !== undefined ? row[colIdx] : ""
+          )
+        )
+        .filter((mappedRow) =>
+          mappedRow.some((cell) => String(cell).trim() !== "")
+        )
+        .map((mappedRow) => {
+          const clientName = mappedRow[CLIENT_NAME_IDX];
+          const daysInArrears = mappedRow[DAYS_IN_ARREARS_IDX];
+          const olbPrincipal = mappedRow[OLB_PRINCIPAL_IDX];
+          const olbTotal = mappedRow[OLB_TOTAL_IDX];
+          const productType = computeProductType(mappedRow[PRODUCT_ID_IDX]);
+          const combi = computeCombi(clientName, productType);
+
+          if (isPar) {
+            const parCategory = computeParCategories(olbTotal, daysInArrears, productType);
+            const defaultStatus = "Old PAR Recovery";
+            const olbMovement = computeOlbMovement(defaultStatus, olbPrincipal, "");
+            const remarks = computeParRowRemarks(defaultStatus, olbMovement);
+            return [
+              ...mappedRow,
+              productType,
+              combi,
+              parCategory,
+              "",
+              defaultStatus,
+              olbMovement,
+              remarks
+            ];
+          }
+
+          const parRemarks = computeParRemarks(daysInArrears);
+          const initialStatus = computeDq2Status(parRemarks, "");
+          return [
+            ...mappedRow,
+            productType,
+            combi,
+            "",
+            parRemarks,
+            initialStatus
+          ];
+        });
+
+      return {
+        headers: resolvedHeaders.length === displayCols.length ? resolvedHeaders : [...displayCols],
+        rows,
+        matchedCount,
+        missingColumns
+      };
+    }
+
+    function syncCrossTableLookups() {
+      // Step 1: Update DQ2 rows from PAR data
+      if (dq2RawRows.length > 0) {
+        const parLookupMap = new Map();
+        parRawRows.forEach((parRow) => {
+          const key = normalizeLookupKey(parRow[COMBI_COL_IDX]);
+          if (key && !parLookupMap.has(key)) {
+            parLookupMap.set(key, parRow[DAYS_IN_ARREARS_IDX]);
           }
         });
 
-        const parsedRows = [];
-        rawDataMatrix.forEach((rowCells, idx) => {
-          if (!Array.isArray(rowCells)) return;
+        dq2RawRows.forEach((dq2Row) => {
+          const key = normalizeLookupKey(dq2Row[COMBI_COL_IDX]);
+          let daysFromPar = "";
+          if (key && parLookupMap.has(key)) {
+            const parDaysRaw = parLookupMap.get(key);
+            const parDaysNum = toNumber(parDaysRaw);
+            daysFromPar = !Number.isNaN(parDaysNum) && parDaysNum > 0 ? "PAR" : parDaysRaw;
+          }
 
-          const getSrcVal = (key) => {
-            const colIdx = txSourceColIndex.get(key);
-            return colIdx !== undefined ? String(rowCells[colIdx] ?? '').trim() : '';
-          };
+          dq2Row[DAYS_IN_ARREARS_FROM_PAR_IDX] = daysFromPar;
+          const parRemarks = computeParRemarks(dq2Row[DAYS_IN_ARREARS_IDX]);
+          dq2Row[PAR_REMARKS_IDX] = parRemarks;
+          dq2Row[DQ2_STATUS_IDX] = computeDq2Status(parRemarks, daysFromPar);
+        });
+      }
 
-          const firstName = getSrcVal('First Name');
-          const middleName = getSrcVal('Middle Name');
-          const lastName = getSrcVal('Last Name');
-          const clientName = [firstName, middleName, lastName].filter(Boolean).join(' ').trim();
-
-          const rowObj = {
-            _rowNum: headerRowNum + 1 + idx,
-            'Branch': getSrcVal('Branch'),
-            'Username': getSrcVal('Username'),
-            'Client Name': clientName,
-            'Account ID': getSrcVal('Account ID'),
-            'Loan Product ID': getSrcVal('Loan Product ID'),
-            'Transaction Type': getSrcVal('Transaction Type'),
-            'Transaction Amount': getSrcVal('Transaction Amount'),
-            'Loan Amount': getSrcVal('Loan Amount'),
-          };
-
-          const hasAnyValue = TX_DISPLAY_HEADERS.some((h) => rowObj[h] !== '');
-          if (hasAnyValue) {
-            parsedRows.push(rowObj);
+      // Step 2: Update PAR rows from DQ2 data
+      if (parRawRows.length > 0) {
+        const dq2LookupMap = new Map();
+        dq2RawRows.forEach((dq2Row) => {
+          const key = normalizeLookupKey(dq2Row[COMBI_COL_IDX]);
+          if (key && !dq2LookupMap.has(key)) {
+            dq2LookupMap.set(key, {
+              olbPrincipal: dq2Row[OLB_PRINCIPAL_IDX],
+              status: dq2Row[DQ2_STATUS_IDX]
+            });
           }
         });
 
-        ds.tabularHeaders = [...TX_DISPLAY_HEADERS];
-        ds.tabularRows = parsedRows;
-        ds.sortColumn = null;
-        ds.sortDirection = 'asc';
+        parRawRows.forEach((parRow) => {
+          const key = normalizeLookupKey(parRow[COMBI_COL_IDX]);
+          if (key && dq2LookupMap.has(key)) {
+            const match = dq2LookupMap.get(key);
+            parRow[OLB_FROM_DQ2_IDX] = match.olbPrincipal;
+            parRow[UPDATED_STATUS_IDX] = match.status;
+          } else {
+            parRow[OLB_FROM_DQ2_IDX] = "";
+            parRow[UPDATED_STATUS_IDX] = "Old PAR Recovery";
+          }
 
-        reconcileParWithTransactions();
-        syncWorkspaceUI();
+          parRow[OLB_MOVEMENT_IDX] = computeOlbMovement(
+            parRow[UPDATED_STATUS_IDX],
+            parRow[OLB_PRINCIPAL_IDX],
+            parRow[OLB_FROM_DQ2_IDX]
+          );
+          parRow[REMARKS_IDX] = computeParRowRemarks(
+            parRow[UPDATED_STATUS_IDX],
+            parRow[OLB_MOVEMENT_IDX]
+          );
+        });
+
+        renderOldParRecoverySummary();
+        renderIndividualParCategoryFrames();
       }
     }
 
-    async function handleDatasetFiles(datasetKey, fileList) {
-      if (!fileList || fileList.length === 0) return;
+    function refreshWarnings() {
+      const combined = [...parWarnings, ...dq2Warnings];
+      if (combined.length === 0) {
+        warnBox.textContent = "";
+        warnBox.classList.remove("show");
+      } else {
+        warnBox.textContent = combined.join(" | ");
+        warnBox.classList.add("show");
+      }
+    }
 
-      hideBanner();
-      const file = fileList[0];
-      const ext = getFileExtension(file.name);
-      const inputEl = datasetKey === 'par' ? elements.parFileInput : elements.txFileInput;
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.add("show");
+    }
 
-      if (datasetKey === 'par') {
-        if (ext !== 'XLSX') {
-          inputEl.value = '';
-          showBanner(
-            'error',
-            'Invalid File Format — Only .xlsx Allowed',
-            `"${file.name}" is not a valid .xlsx workbook.`
-          );
-          return;
-        }
+    function clearError() {
+      errorBox.textContent = "";
+      errorBox.classList.remove("show");
+    }
 
-        if (typeof XLSX === 'undefined') {
-          showBanner(
-            'error',
-            'Excel Parser Library Unavailable',
-            'Unable to parse .xlsx file.'
-          );
-          return;
-        }
+    function isValidXlsx(file) {
+      if (!file) return false;
+      const fileName = file.name.toLowerCase();
+      const validExtension = fileName.endsWith(".xlsx");
+      const validMime =
+        file.type === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" ||
+        file.type === "";
+      return validExtension && validMime;
+    }
 
+    function isValidCsv(file) {
+      if (!file) return false;
+      const fileName = file.name.toLowerCase();
+      const validExtension = fileName.endsWith(".csv");
+      const allowedMimes = new Set([
+        "text/csv",
+        "application/csv",
+        "application/vnd.ms-excel",
+        "text/plain",
+        ""
+      ]);
+      return validExtension && allowedMimes.has(file.type);
+    }
+
+    function handleParFile(file) {
+      clearError();
+
+      if (!isValidXlsx(file)) {
+        showError(`Invalid PAR file "${file ? file.name : "unknown"}". Only .xlsx files are allowed.`);
+        parFileInput.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
         try {
-          const buffer = await readFileAsArrayBuffer(file);
-          const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
+          const data = new Uint8Array(e.target.result);
+          workbook = XLSX.read(data, { type: "array" });
 
           if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
-            throw new Error('The uploaded .xlsx file contains no worksheets.');
+            showError("The uploaded .xlsx file contains no readable sheets.");
+            return;
           }
 
-          appState.datasets.par = {
-            fileFormat: 'xlsx',
-            fileName: file.name,
-            fileSize: file.size,
-            workbook,
-            csvMatrix: null,
-            sheetNames: workbook.SheetNames,
-            activeSheet: workbook.SheetNames[0],
-            headerRowNumber: 7,
-            tabularHeaders: [],
-            tabularRows: [],
-            filters: createEmptyTerritoryFilters(),
-            searchQuery: '',
-            sortColumn: null,
-            sortDirection: 'asc',
-          };
+          parStatus.textContent = file.name;
+          parStatus.title = file.name;
+          parStatus.classList.add("loaded");
 
-          appState.activeDatasetKey = 'par';
-          parseDataset('par');
+          loadParSheet(workbook.SheetNames[0]);
+
+          welcomePanel.classList.add("hidden");
+          parWorkspace.classList.add("active");
+          resetBtn.style.display = "inline-flex";
         } catch (err) {
-          showBanner(
-            'error',
-            'Failed to Parse PAR .xlsx Workbook',
-            err.message || `Could not read "${file.name}".`
-          );
+          showError("Failed to parse the .xlsx file. Please make sure it is not corrupted or password-protected.");
+          console.error(err);
         }
-      } else {
-        if (ext !== 'CSV') {
-          inputEl.value = '';
-          showBanner(
-            'error',
-            'Invalid File Format — Only .csv Allowed',
-            `"${file.name}" is not a valid .csv file.`
-          );
-          return;
-        }
+      };
 
+      reader.onerror = function () {
+        showError("An error occurred while reading the PAR .xlsx file.");
+      };
+
+      reader.readAsArrayBuffer(file);
+    }
+
+    function handleDq2CsvFile(file) {
+      clearError();
+
+      if (!isValidCsv(file)) {
+        showError(`Invalid DQ2 file "${file ? file.name : "unknown"}". DQ2 Updates accepts .csv files only.`);
+        dq2FileInput.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
         try {
-          const csvText = await readFileAsText(file);
-          const csvMatrix = parseCsvMatrix(csvText);
+          const csvText = String(e.target.result || "");
+          const csvWb = XLSX.read(csvText, { type: "string" });
+          const firstSheet = csvWb.Sheets[csvWb.SheetNames[0]];
+          const matrix = XLSX.utils.sheet_to_json(firstSheet, {
+            header: 1,
+            defval: "",
+            blankrows: false
+          });
 
-          if (!csvMatrix || csvMatrix.length === 0) {
-            throw new Error('The uploaded .csv file is empty.');
+          if (matrix.length === 0) {
+            dq2RawRows = [];
+            dq2Warnings = [`DQ2 CSV "${file.name}" is empty.`];
+            dq2Status.textContent = file.name;
+            dq2Status.title = file.name;
+            dq2Status.classList.add("loaded");
+            welcomePanel.classList.add("hidden");
+            parWorkspace.classList.add("active");
+            resetBtn.style.display = "inline-flex";
+            refreshWarnings();
+            syncCrossTableLookups();
+            return;
           }
 
-          appState.datasets.tx = {
-            fileFormat: 'csv',
-            fileName: file.name,
-            fileSize: file.size,
-            workbook: null,
-            csvMatrix,
-            sheetNames: [],
-            activeSheet: '',
-            headerRowNumber: 5,
-            tabularHeaders: [],
-            tabularRows: [],
-            filters: createEmptyTerritoryFilters(),
-            searchQuery: '',
-            sortColumn: null,
-            sortDirection: 'asc',
-          };
+          const mapped = mapMatrixToRows(matrix, 0, "dq2");
+          dq2RawRows = mapped.rows;
 
-          if (!isDatasetLoaded(appState.datasets.par)) {
-            appState.activeDatasetKey = 'tx';
-          }
-          parseDataset('tx');
+          dq2Warnings =
+            mapped.missingColumns.length > 0
+              ? [`DQ2 CSV missing PAR columns: ${mapped.missingColumns.join(", ")}`]
+              : [];
+
+          dq2Status.textContent = file.name;
+          dq2Status.title = file.name;
+          dq2Status.classList.add("loaded");
+
+          welcomePanel.classList.add("hidden");
+          parWorkspace.classList.add("active");
+          resetBtn.style.display = "inline-flex";
+          refreshWarnings();
+          syncCrossTableLookups();
         } catch (err) {
-          showBanner(
-            'error',
-            'Failed to Parse Transaction .csv File',
-            err.message || `Could not read "${file.name}".`
-          );
+          showError("Failed to parse the DQ2 .csv file.");
+          console.error(err);
         }
-      }
-    }
-
-    function populateFilterSelect(selectEl, rows, columnName, placeholderLabel, currentVal) {
-      const uniqueVals = Array.from(
-        new Set(
-          rows
-            .map((r) => String(r[columnName] ?? '').trim())
-            .filter((v) => v !== '')
-        )
-      ).sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
-
-      selectEl.innerHTML = '';
-      const allOpt = document.createElement('option');
-      allOpt.value = '';
-      allOpt.textContent = placeholderLabel;
-      selectEl.appendChild(allOpt);
-
-      uniqueVals.forEach((val) => {
-        const opt = document.createElement('option');
-        opt.value = val;
-        opt.textContent = val;
-        selectEl.appendChild(opt);
-      });
-
-      const resolvedVal = uniqueVals.includes(currentVal) ? currentVal : '';
-      selectEl.value = resolvedVal;
-      return resolvedVal;
-    }
-
-    function syncParTerritoryDropdowns(parDs) {
-      const f = parDs.filters;
-      const allRows = parDs.tabularRows;
-
-      f.district = populateFilterSelect(elements.filterDistrict, allRows, 'District', 'All Districts', f.district);
-
-      const districtScopedRows = f.district
-        ? allRows.filter((r) => String(r['District'] ?? '').trim() === f.district)
-        : allRows;
-      f.area = populateFilterSelect(elements.filterArea, districtScopedRows, 'Area', 'All Areas', f.area);
-
-      const areaScopedRows = f.area
-        ? districtScopedRows.filter((r) => String(r['Area'] ?? '').trim() === f.area)
-        : districtScopedRows;
-      f.branch = populateFilterSelect(elements.filterBranch, areaScopedRows, 'Branch', 'All Branches', f.branch);
-
-      const branchScopedRows = f.branch
-        ? areaScopedRows.filter((r) => String(r['Branch'] ?? '').trim() === f.branch)
-        : areaScopedRows;
-      f.creditOfficer = populateFilterSelect(
-        elements.filterCreditOfficer,
-        branchScopedRows,
-        'Credit officer',
-        'All Credit Officers',
-        f.creditOfficer
-      );
-
-      const officerScopedRows = f.creditOfficer
-        ? branchScopedRows.filter((r) => String(r['Credit officer'] ?? '').trim() === f.creditOfficer)
-        : branchScopedRows;
-      f.centre = populateFilterSelect(elements.filterCentre, officerScopedRows, 'Centre', 'All Centres', f.centre);
-    }
-
-    function aggregateGroupRows(rows, groupCol) {
-      const groupMap = new Map();
-      let grandAccount = 0;
-      let grandOlb = 0;
-      let grandTotalCountCollected = 0;
-      let grandTotalAmountRecovered = 0;
-      let grandPartialCount = 0;
-      let grandPartialAmount = 0;
-      let grandDisbursedCount = 0;
-      let grandDisbursedAmount = 0;
-      let grandOlbRecovered = 0;
-
-      rows.forEach((row) => {
-        const rawGroupVal = String(row[groupCol] ?? '').trim();
-        const groupLabel = rawGroupVal || '(Blank)';
-        if (!groupMap.has(groupLabel)) {
-          groupMap.set(groupLabel, {
-            label: groupLabel,
-            totalAccount: 0,
-            totalOlb: 0,
-            totalCountCollected: 0,
-            totalAmountRecovered: 0,
-            partialCount: 0,
-            partialAmount: 0,
-            disbursedCount: 0,
-            disbursedAmount: 0,
-            olbRecovered: 0,
-          });
-        }
-        const entry = groupMap.get(groupLabel);
-        const olbNum = parseNumericValue(row['OLB principal']);
-        const safeOlb = Number.isFinite(olbNum) ? olbNum : 0;
-        const metrics = getRowSummaryMetrics(row);
-
-        entry.totalAccount += 1;
-        entry.totalOlb += safeOlb;
-        entry.totalCountCollected += metrics.totalCountCollected;
-        entry.totalAmountRecovered += metrics.totalAmountRecovered;
-        entry.partialCount += metrics.partialCount;
-        entry.partialAmount += metrics.partialAmount;
-        entry.disbursedCount += metrics.disbursedCount;
-        entry.disbursedAmount += metrics.disbursedAmount;
-        entry.olbRecovered += metrics.olbRecovered;
-
-        grandAccount += 1;
-        grandOlb += safeOlb;
-        grandTotalCountCollected += metrics.totalCountCollected;
-        grandTotalAmountRecovered += metrics.totalAmountRecovered;
-        grandPartialCount += metrics.partialCount;
-        grandPartialAmount += metrics.partialAmount;
-        grandDisbursedCount += metrics.disbursedCount;
-        grandDisbursedAmount += metrics.disbursedAmount;
-        grandOlbRecovered += metrics.olbRecovered;
-      });
-
-      const sortedEntries = Array.from(groupMap.values()).sort((a, b) =>
-        a.label.localeCompare(b.label, undefined, { numeric: true, sensitivity: 'base' })
-      );
-
-      return {
-        sortedEntries,
-        grandAccount,
-        grandOlb,
-        grandTotalCountCollected,
-        grandTotalAmountRecovered,
-        grandPartialCount,
-        grandPartialAmount,
-        grandDisbursedCount,
-        grandDisbursedAmount,
-        grandOlbRecovered,
-      };
-    }
-
-    function downloadCsvRows(headers, rowArrays, fileSlug) {
-      if (!Array.isArray(rowArrays) || rowArrays.length === 0) {
-        showBanner('warning', 'Nothing to Export', 'There are no rows to export.');
-        return;
-      }
-
-      const escapeCsvCell = (val) => {
-        const str = String(val ?? '');
-        if (/[",\r\n]/.test(str)) {
-          return `"${str.replace(/"/g, '""')}"`;
-        }
-        return str;
       };
 
-      const csvLines = [
-        headers.map(escapeCsvCell).join(','),
-        ...rowArrays.map((r) => r.map(escapeCsvCell).join(',')),
-      ];
-
-      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `${fileSlug}_${Date.now()}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-    }
-
-    /**
-     * Extracts client list records from the active PAR dataset (respecting current territory filters
-     * and optional category filter when triggered from a specific category table).
-     */
-    function exportClientListFromPar(categoryKey = '') {
-      const parDs = appState.datasets.par;
-      if (!isDatasetLoaded(parDs) || !Array.isArray(parDs.tabularRows) || parDs.tabularRows.length === 0) {
-        showBanner('warning', 'No PAR Data Available', 'Upload a PAR (.xlsx) file first to export the client list.');
-        return;
-      }
-
-      let filteredRows = parDs.tabularRows;
-      const f = parDs.filters;
-      if (f.district) {
-        filteredRows = filteredRows.filter((r) => String(r['District'] ?? '').trim() === f.district);
-      }
-      if (f.area) {
-        filteredRows = filteredRows.filter((r) => String(r['Area'] ?? '').trim() === f.area);
-      }
-      if (f.branch) {
-        filteredRows = filteredRows.filter((r) => String(r['Branch'] ?? '').trim() === f.branch);
-      }
-      if (f.creditOfficer) {
-        filteredRows = filteredRows.filter((r) => String(r['Credit officer'] ?? '').trim() === f.creditOfficer);
-      }
-      if (f.centre) {
-        filteredRows = filteredRows.filter((r) => String(r['Centre'] ?? '').trim() === f.centre);
-      }
-      if (categoryKey) {
-        filteredRows = filteredRows.filter((r) => String(r['Par categories'] ?? '').trim() === categoryKey);
-      }
-
-      if (filteredRows.length === 0) {
-        showBanner('warning', 'No Matching Clients', 'No client records match the selected filters.');
-        return;
-      }
-
-      const clientHeaders = [
-        'District',
-        'Area',
-        'Branch',
-        'Credit officer',
-        'Centre',
-        'Centre meeting day',
-        'Product name',
-        'Client name',
-        'Account',
-        'Client (at date) mobile number',
-        'Days in arrears',
-        'OLB principal',
-        'Overdue principal + interest',
-        'Loan Cycle',
-        'Prod and Supple',
-        'Par categories',
-        'Amount collected',
-        'Transaction type',
-      ];
-
-      const clientRows = filteredRows.map((row) =>
-        clientHeaders.map((col) => {
-          const val = String(row[col] ?? '').trim();
-          const num = parseNumericValue(val);
-          if (val !== '' && !Number.isNaN(num) && num === 0) {
-            return '';
-          }
-          return val;
-        })
-      );
-
-      const slug = categoryKey
-        ? `par_client_list_${categoryKey.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`
-        : 'par_client_list';
-      downloadCsvRows(clientHeaders, clientRows, slug);
-    }
-
-    function exportSummaryTableByKey(cacheKey, fileSlug) {
-      const payload = appState.summaryExportCache.get(cacheKey);
-      if (!payload) {
-        showBanner('warning', 'Nothing to Export', 'Summary table data is not available.');
-        return;
-      }
-      downloadCsvRows(payload.headers, payload.rows, fileSlug);
-    }
-
-    function cacheSummaryTableExport(cacheKey, groupCol, agg) {
-      const headers = [
-        groupCol,
-        'Total Account',
-        'Total OLB principal',
-        'Total Count collected',
-        'total amoun recovered',
-        'Partial Count',
-        'Partial Total Amount',
-        'Disbursed Count',
-        'Disbursed Total Amount',
-        'Olb recovered',
-      ];
-      const rows = agg.sortedEntries.map((entry) => [
-        entry.label,
-        displayCountOrBlank(entry.totalAccount),
-        displayCurrencyOrBlank(entry.totalOlb),
-        displayCountOrBlank(entry.totalCountCollected),
-        displayCurrencyOrBlank(entry.totalAmountRecovered),
-        displayCountOrBlank(entry.partialCount),
-        displayCurrencyOrBlank(entry.partialAmount),
-        displayCountOrBlank(entry.disbursedCount),
-        displayCurrencyOrBlank(entry.disbursedAmount),
-        displayCurrencyOrBlank(entry.olbRecovered),
-      ]);
-      rows.push([
-        'Total',
-        displayCountOrBlank(agg.grandAccount),
-        displayCurrencyOrBlank(agg.grandOlb),
-        displayCountOrBlank(agg.grandTotalCountCollected),
-        displayCurrencyOrBlank(agg.grandTotalAmountRecovered),
-        displayCountOrBlank(agg.grandPartialCount),
-        displayCurrencyOrBlank(agg.grandPartialAmount),
-        displayCountOrBlank(agg.grandDisbursedCount),
-        displayCurrencyOrBlank(agg.grandDisbursedAmount),
-        displayCurrencyOrBlank(agg.grandOlbRecovered),
-      ]);
-      appState.summaryExportCache.set(cacheKey, { headers, rows });
-    }
-
-    function renderOverallSummaryTable(rows, groupCol) {
-      elements.overallDrilldownSublabel.textContent = groupCol;
-      elements.overallSummaryGroupHeader.textContent = groupCol;
-
-      const agg = aggregateGroupRows(rows, groupCol);
-      cacheSummaryTableExport('overall', groupCol, agg);
-
-      const {
-        sortedEntries,
-        grandAccount,
-        grandOlb,
-        grandTotalCountCollected,
-        grandTotalAmountRecovered,
-        grandPartialCount,
-        grandPartialAmount,
-        grandDisbursedCount,
-        grandDisbursedAmount,
-        grandOlbRecovered,
-      } = agg;
-
-      elements.overallSummaryCountBadge.textContent = `${grandAccount.toLocaleString()} total acct(s)`;
-
-      elements.overallSummaryBody.innerHTML = sortedEntries.length > 0
-        ? sortedEntries.map((entry) => `
-            <tr class="hover:bg-[#FFFBEB]/60 transition-colors">
-              <td class="py-2 px-2.5 font-semibold text-[#0A2540]">${escapeHTML(entry.label)}</td>
-              <td class="py-2 px-2 text-center font-mono text-[#0A2540]">${displayCountOrBlank(entry.totalAccount)}</td>
-              <td class="py-2 px-2 text-center font-mono text-[#0A2540]">${displayCurrencyOrBlank(entry.totalOlb)}</td>
-              <td class="py-2 px-2 text-center font-mono font-bold text-[#002D72] bg-emerald-50/40 border-l border-emerald-200/70">${displayCountOrBlank(entry.totalCountCollected)}</td>
-              <td class="py-2 px-2 text-center font-mono font-bold text-[#002D72] bg-emerald-50/40">${displayCurrencyOrBlank(entry.totalAmountRecovered)}</td>
-              <td class="py-2 px-2 text-center font-mono font-semibold text-[#002D72] bg-[#FFFBEB]/40 border-l border-[#FDB813]/30">${displayCountOrBlank(entry.partialCount)}</td>
-              <td class="py-2 px-2 text-center font-mono font-semibold text-[#002D72] bg-[#FFFBEB]/40">${displayCurrencyOrBlank(entry.partialAmount)}</td>
-              <td class="py-2 px-2 text-center font-mono font-semibold text-[#002D72] bg-[#EFF6FF]/40 border-l border-[#002D72]/15">${displayCountOrBlank(entry.disbursedCount)}</td>
-              <td class="py-2 px-2 text-center font-mono font-semibold text-[#002D72] bg-[#EFF6FF]/40">${displayCurrencyOrBlank(entry.disbursedAmount)}</td>
-              <td class="py-2 px-2 text-center font-mono font-semibold text-[#002D72] bg-[#EFF6FF]/40">${displayCurrencyOrBlank(entry.olbRecovered)}</td>
-            </tr>
-          `).join('')
-        : `
-            <tr>
-              <td colspan="10" class="py-4 px-4 text-center text-xs text-slate-400 italic">No records match the active filters</td>
-            </tr>
-          `;
-
-      elements.overallSummaryFoot.innerHTML = `
-        <tr>
-          <td class="py-2 px-2.5">Total</td>
-          <td class="py-2 px-2 text-center font-mono">${displayCountOrBlank(grandAccount)}</td>
-          <td class="py-2 px-2 text-center font-mono">${displayCurrencyOrBlank(grandOlb)}</td>
-          <td class="py-2 px-2 text-center font-mono bg-emerald-100/80 border-l border-emerald-300/70">${displayCountOrBlank(grandTotalCountCollected)}</td>
-          <td class="py-2 px-2 text-center font-mono bg-emerald-100/80">${displayCurrencyOrBlank(grandTotalAmountRecovered)}</td>
-          <td class="py-2 px-2 text-center font-mono bg-[#FDB813]/25 border-l border-[#FDB813]/40">${displayCountOrBlank(grandPartialCount)}</td>
-          <td class="py-2 px-2 text-center font-mono bg-[#FDB813]/25">${displayCurrencyOrBlank(grandPartialAmount)}</td>
-          <td class="py-2 px-2 text-center font-mono bg-[#DBEAFE]/70 border-l border-[#002D72]/20">${displayCountOrBlank(grandDisbursedCount)}</td>
-          <td class="py-2 px-2 text-center font-mono bg-[#DBEAFE]/70">${displayCurrencyOrBlank(grandDisbursedAmount)}</td>
-          <td class="py-2 px-2 text-center font-mono bg-[#DBEAFE]/70">${displayCurrencyOrBlank(grandOlbRecovered)}</td>
-        </tr>
-      `;
-    }
-
-    function buildCategoryBreakdownCard({ cacheKey, fileSlug, categoryKey, title, badgeText, badgeClass, groupCol, rows }) {
-      const agg = aggregateGroupRows(rows, groupCol);
-      cacheSummaryTableExport(cacheKey, groupCol, agg);
-
-      const {
-        sortedEntries,
-        grandAccount,
-        grandOlb,
-        grandTotalCountCollected,
-        grandTotalAmountRecovered,
-        grandPartialCount,
-        grandPartialAmount,
-        grandDisbursedCount,
-        grandDisbursedAmount,
-        grandOlbRecovered,
-      } = agg;
-
-      const bodyRowsHtml = sortedEntries.length > 0
-        ? sortedEntries.map((entry) => `
-            <tr class="hover:bg-[#FFFBEB]/50 transition-colors">
-              <td class="py-2 px-2 font-medium text-[#0A2540]">${escapeHTML(entry.label)}</td>
-              <td class="py-2 px-2 text-center font-mono text-[#0A2540]">${displayCountOrBlank(entry.totalAccount)}</td>
-              <td class="py-2 px-2 text-center font-mono text-[#0A2540]">${displayCurrencyOrBlank(entry.totalOlb)}</td>
-              <td class="py-2 px-2 text-center font-mono font-bold text-[#002D72] bg-emerald-50/40 border-l border-emerald-200/70">${displayCountOrBlank(entry.totalCountCollected)}</td>
-              <td class="py-2 px-2 text-center font-mono font-bold text-[#002D72] bg-emerald-50/40">${displayCurrencyOrBlank(entry.totalAmountRecovered)}</td>
-              <td class="py-2 px-2 text-center font-mono font-semibold text-[#002D72] bg-[#FFFBEB]/40 border-l border-[#FDB813]/30">${displayCountOrBlank(entry.partialCount)}</td>
-              <td class="py-2 px-2 text-center font-mono font-semibold text-[#002D72] bg-[#FFFBEB]/40">${displayCurrencyOrBlank(entry.partialAmount)}</td>
-              <td class="py-2 px-2 text-center font-mono font-semibold text-[#002D72] bg-[#EFF6FF]/40 border-l border-[#002D72]/15">${displayCountOrBlank(entry.disbursedCount)}</td>
-              <td class="py-2 px-2 text-center font-mono font-semibold text-[#002D72] bg-[#EFF6FF]/40">${displayCurrencyOrBlank(entry.disbursedAmount)}</td>
-              <td class="py-2 px-2 text-center font-mono font-semibold text-[#002D72] bg-[#EFF6FF]/40">${displayCurrencyOrBlank(entry.olbRecovered)}</td>
-            </tr>
-          `).join('')
-        : `
-            <tr>
-              <td colspan="10" class="py-3.5 px-3 text-center text-xs text-slate-400 italic">No records in this category</td>
-            </tr>
-          `;
-
-      const cardWrapper = document.createElement('div');
-      cardWrapper.className = 'rounded-xl border border-slate-200 bg-white overflow-hidden flex flex-col';
-
-      cardWrapper.innerHTML = `
-        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 flex-wrap">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h5 class="text-xs sm:text-sm font-bold text-[#002D72]">${escapeHTML(title)}</h5>
-            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full ${badgeClass}">${escapeHTML(badgeText)}</span>
-            <span class="text-xs font-medium text-slate-500">By ${escapeHTML(groupCol)}</span>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              data-category-key="${escapeHTML(categoryKey)}"
-              class="category-client-list-btn px-3 py-1 text-xs font-bold bg-[#FDB813] hover:bg-[#FCB912] text-[#002D72] rounded-lg shadow-2xs transition-colors cursor-pointer shrink-0"
-            >
-              export client list
-            </button>
-            <button
-              type="button"
-              data-export-cache-key="${escapeHTML(cacheKey)}"
-              data-export-slug="${escapeHTML(fileSlug)}"
-              class="category-export-btn px-3 py-1 text-xs font-bold bg-[#002D72] hover:bg-[#0A2540] text-white rounded-lg shadow-2xs transition-colors cursor-pointer shrink-0"
-            >
-              Export CSV
-            </button>
-          </div>
-        </div>
-        <div class="w-full">
-          <table class="w-full text-left border-collapse table-auto">
-            <thead class="text-[10px] font-bold text-slate-600 uppercase tracking-tight">
-              <tr class="bg-slate-100 border-b border-slate-200">
-                <th rowspan="2" class="py-1.5 px-2 align-bottom bg-white border-b border-slate-200">${escapeHTML(groupCol)}</th>
-                <th rowspan="2" class="py-1.5 px-2 text-center align-bottom bg-white border-b border-slate-200">Total Account</th>
-                <th rowspan="2" class="py-1.5 px-2 text-center align-bottom bg-white border-b border-slate-200">Total OLB principal</th>
-                <th colspan="2" class="py-1 px-2 text-center bg-emerald-50 text-[#002D72] border-b border-l border-emerald-200">Totals</th>
-                <th colspan="2" class="py-1 px-2 text-center bg-[#FFFBEB] text-[#002D72] border-b border-l border-[#FDB813]/60">Partial (Repayment)</th>
-                <th colspan="3" class="py-1 px-2 text-center bg-[#EFF6FF] text-[#002D72] border-b border-l border-[#002D72]/25">Disbursement Only</th>
-              </tr>
-              <tr class="bg-white border-b border-slate-200">
-                <th class="py-1.5 px-2 text-center bg-emerald-50/80 border-l border-emerald-200">Total Count collected</th>
-                <th class="py-1.5 px-2 text-center bg-emerald-50/80">total amoun recovered</th>
-                <th class="py-1.5 px-2 text-center bg-[#FFFBEB] border-l border-[#FDB813]/60">Count</th>
-                <th class="py-1.5 px-2 text-center bg-[#FFFBEB]">Total Amount</th>
-                <th class="py-1.5 px-2 text-center bg-[#EFF6FF] border-l border-[#002D72]/25">Count</th>
-                <th class="py-1.5 px-2 text-center bg-[#EFF6FF]">Total Amount</th>
-                <th class="py-1.5 px-2 text-center bg-[#EFF6FF]">Olb recovered</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
-              ${bodyRowsHtml}
-            </tbody>
-            <tfoot class="bg-[#FFFBEB]/70 border-t-2 border-slate-200 text-xs sm:text-sm font-bold text-[#002D72]">
-              <tr>
-                <td class="py-2 px-2">Total</td>
-                <td class="py-2 px-2 text-center font-mono">${displayCountOrBlank(grandAccount)}</td>
-                <td class="py-2 px-2 text-center font-mono">${displayCurrencyOrBlank(grandOlb)}</td>
-                <td class="py-2 px-2 text-center font-mono bg-emerald-100/80 border-l border-emerald-300/70">${displayCountOrBlank(grandTotalCountCollected)}</td>
-                <td class="py-2 px-2 text-center font-mono bg-emerald-100/80">${displayCurrencyOrBlank(grandTotalAmountRecovered)}</td>
-                <td class="py-2 px-2 text-center font-mono bg-[#FDB813]/20 border-l border-[#FDB813]/40">${displayCountOrBlank(grandPartialCount)}</td>
-                <td class="py-2 px-2 text-center font-mono bg-[#FDB813]/20">${displayCurrencyOrBlank(grandPartialAmount)}</td>
-                <td class="py-2 px-2 text-center font-mono bg-[#DBEAFE]/70 border-l border-[#002D72]/20">${displayCountOrBlank(grandDisbursedCount)}</td>
-                <td class="py-2 px-2 text-center font-mono bg-[#DBEAFE]/70">${displayCurrencyOrBlank(grandDisbursedAmount)}</td>
-                <td class="py-2 px-2 text-center font-mono bg-[#DBEAFE]/70">${displayCurrencyOrBlank(grandOlbRecovered)}</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      `;
-
-      const clientListBtn = cardWrapper.querySelector('.category-client-list-btn');
-      if (clientListBtn) {
-        clientListBtn.addEventListener('click', () => {
-          exportClientListFromPar(clientListBtn.dataset.categoryKey || '');
-        });
-      }
-
-      const exportBtn = cardWrapper.querySelector('.category-export-btn');
-      if (exportBtn) {
-        exportBtn.addEventListener('click', () => {
-          exportSummaryTableByKey(exportBtn.dataset.exportCacheKey, exportBtn.dataset.exportSlug);
-        });
-      }
-
-      return cardWrapper;
-    }
-
-    function renderParSummarySection(rows, filters) {
-      const groupCol = getSummaryGroupColumn(filters);
-      elements.summaryDrilldownBadge.textContent = groupCol;
-      elements.individualDrilldownLabel.textContent = groupCol;
-
-      appState.summaryExportCache.clear();
-      renderOverallSummaryTable(rows, groupCol);
-
-      elements.parCategoryTablesContainer.innerHTML = '';
-      const categoryStyles = {
-        'Below 500': 'bg-[#FFFBEB] text-[#002D72] border border-[#FDB813]',
-        '1-7 Days': 'bg-[#EFF6FF] text-[#002D72] border border-[#002D72]/25',
-        '1-27 Days': 'bg-amber-50 text-amber-900 border border-amber-200',
-        'Par Reloan': 'bg-rose-50 text-rose-800 border border-rose-200',
+      reader.onerror = function () {
+        showError("An error occurred while reading the DQ2 .csv file.");
       };
 
-      PAR_CATEGORY_ROWS.forEach((catSpec) => {
-        const catRows = rows.filter((r) => String(r['Par categories'] ?? '').trim() === catSpec.key);
-        const safeSlug = `par_category_${catSpec.key.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
-        const card = buildCategoryBreakdownCard({
-          cacheKey: `cat:${catSpec.key}`,
-          fileSlug: safeSlug,
-          categoryKey: catSpec.key,
-          title: catSpec.label,
-          badgeText: `${catRows.length.toLocaleString()} acct(s)`,
-          badgeClass: categoryStyles[catSpec.key] || 'bg-slate-100 text-slate-700 border border-slate-200',
-          groupCol,
-          rows: catRows,
-        });
-        elements.parCategoryTablesContainer.appendChild(card);
-      });
+      reader.readAsText(file);
     }
 
-    function syncWorkspaceUI() {
-      const parDs = appState.datasets.par;
-      const txDs = appState.datasets.tx;
-      const parLoaded = isDatasetLoaded(parDs);
-      const txLoaded = isDatasetLoaded(txDs);
+    function loadParSheet(sheetName) {
+      drillSelections = [];
+      resetCategoryDrillStates();
 
-      if (parLoaded) {
-        elements.parUploadDot.className = 'w-2 h-2 rounded-full bg-emerald-600';
-        elements.parUploadBtn.title = `PAR uploaded: ${parDs.fileName}`;
-      } else {
-        elements.parUploadDot.className = 'w-2 h-2 rounded-full bg-slate-300';
-        elements.parUploadBtn.title = 'Upload PAR Report (.xlsx)';
-      }
-
-      if (txLoaded) {
-        elements.txUploadDot.className = 'w-2 h-2 rounded-full bg-emerald-600';
-        elements.txUploadBtn.title = `Tx uploaded: ${txDs.fileName}`;
-      } else {
-        elements.txUploadDot.className = 'w-2 h-2 rounded-full bg-slate-300';
-        elements.txUploadBtn.title = 'Upload Transaction Updates (.csv)';
-      }
-
-      if (!parLoaded && !txLoaded) {
-        elements.emptyWorkspacePrompt.classList.remove('hidden');
-        elements.workspaceSection.classList.add('hidden');
-        elements.parSummarySection.classList.add('hidden');
-        elements.txTableCard.classList.add('hidden');
-        elements.clearAllBtn.classList.add('hidden');
-        elements.tableHead.innerHTML = '';
-        elements.tableBody.innerHTML = '';
-        return;
-      }
-
-      elements.emptyWorkspacePrompt.classList.add('hidden');
-
-      if (!isDatasetLoaded(appState.datasets[appState.activeDatasetKey])) {
-        appState.activeDatasetKey = parLoaded ? 'par' : 'tx';
-      }
-
-      elements.workspaceSection.classList.remove('hidden');
-      elements.clearAllBtn.classList.remove('hidden');
-
-      const activeKey = appState.activeDatasetKey;
-
-      if (activeKey === 'par') {
-        elements.parSummarySection.classList.remove('hidden');
-        elements.txTableCard.classList.add('hidden');
-        syncParTerritoryDropdowns(parDs);
-      } else {
-        elements.parSummarySection.classList.add('hidden');
-        elements.txTableCard.classList.remove('hidden');
-      }
-
-      renderTable();
-    }
-
-    function getProcessedTableData() {
-      const ds = getActiveDataset();
-      const headers = ds.tabularHeaders;
-      let filtered = ds.tabularRows;
-
-      if (appState.activeDatasetKey === 'par') {
-        const f = ds.filters;
-        if (f.district) {
-          filtered = filtered.filter((r) => String(r['District'] ?? '').trim() === f.district);
-        }
-        if (f.area) {
-          filtered = filtered.filter((r) => String(r['Area'] ?? '').trim() === f.area);
-        }
-        if (f.branch) {
-          filtered = filtered.filter((r) => String(r['Branch'] ?? '').trim() === f.branch);
-        }
-        if (f.creditOfficer) {
-          filtered = filtered.filter((r) => String(r['Credit officer'] ?? '').trim() === f.creditOfficer);
-        }
-        if (f.centre) {
-          filtered = filtered.filter((r) => String(r['Centre'] ?? '').trim() === f.centre);
-        }
-      }
-
-      const query = ds.searchQuery.trim().toLowerCase();
-      if (query) {
-        filtered = filtered.filter((row) =>
-          headers.some((header) => String(row[header] ?? '').toLowerCase().includes(query))
-        );
-      }
-
-      const preSortRows = filtered;
-
-      if (ds.sortColumn && headers.includes(ds.sortColumn)) {
-        const col = ds.sortColumn;
-        const dir = ds.sortDirection === 'asc' ? 1 : -1;
-
-        filtered = [...filtered].sort((a, b) => {
-          const valA = String(a[col] ?? '').trim();
-          const valB = String(b[col] ?? '').trim();
-
-          const cleanNumA = parseNumericValue(valA);
-          const cleanNumB = parseNumericValue(valB);
-          if (!Number.isNaN(cleanNumA) && !Number.isNaN(cleanNumB)) {
-            return (cleanNumA - cleanNumB) * dir;
-          }
-
-          return valA.localeCompare(valB, undefined, { numeric: true, sensitivity: 'base' }) * dir;
-        });
-      }
-
-      return {
-        headers,
-        rows: filtered,
-        summaryRows: preSortRows,
-        totalCount: ds.tabularRows.length,
-      };
-    }
-
-    function escapeHTML(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function renderTable() {
-      const ds = getActiveDataset();
-      const isPar = appState.activeDatasetKey === 'par';
-      const { headers, rows, summaryRows, totalCount } = getProcessedTableData();
-
-      if (isPar) {
-        renderParSummarySection(summaryRows, ds.filters);
-        return;
-      }
-
-      const headerRow = document.createElement('tr');
-
-      const indexTh = document.createElement('th');
-      indexTh.className = 'py-3 pl-3 pr-2 text-left text-[11px] font-bold text-slate-400 select-none';
-      indexTh.textContent = 'Row';
-      headerRow.appendChild(indexTh);
-
-      headers.forEach((header) => {
-        const th = document.createElement('th');
-        th.className = 'py-3 px-2.5 text-left text-[11px] font-bold uppercase tracking-tight cursor-pointer transition-colors select-none text-[#0A2540] hover:bg-slate-100/80';
-        th.textContent = header;
-
-        th.addEventListener('click', () => {
-          if (ds.sortColumn === header) {
-            ds.sortDirection = ds.sortDirection === 'asc' ? 'desc' : 'asc';
-          } else {
-            ds.sortColumn = header;
-            ds.sortDirection = 'asc';
-          }
-          renderTable();
-        });
-
-        headerRow.appendChild(th);
+      const worksheet = workbook.Sheets[sheetName];
+      const matrix = XLSX.utils.sheet_to_json(worksheet, {
+        header: 1,
+        defval: "",
+        blankrows: true
       });
 
-      elements.tableHead.innerHTML = '';
-      elements.tableHead.appendChild(headerRow);
-
-      elements.tableBody.innerHTML = '';
-
-      if (rows.length === 0) {
-        elements.emptyFilterState.classList.remove('hidden');
-      } else {
-        elements.emptyFilterState.classList.add('hidden');
-        const fragment = document.createDocumentFragment();
-
-        rows.forEach((row) => {
-          const tr = document.createElement('tr');
-          tr.className = 'hover:bg-[#FFFBEB]/60 transition-colors';
-
-          const numTd = document.createElement('td');
-          numTd.className = 'py-2.5 pl-3 pr-2 text-xs font-mono text-slate-400';
-          numTd.textContent = row._rowNum;
-          tr.appendChild(numTd);
-
-          headers.forEach((header) => {
-            const td = document.createElement('td');
-            const cellVal = String(row[header] ?? '').trim();
-            const numVal = parseNumericValue(cellVal);
-            const isZero = cellVal !== '' && !Number.isNaN(numVal) && numVal === 0;
-            td.className = 'py-2.5 px-2.5 text-xs sm:text-sm break-words text-[#0A2540]';
-            td.innerHTML = (cellVal === '' || isZero) ? '' : escapeHTML(cellVal);
-            tr.appendChild(td);
-          });
-
-          fragment.appendChild(tr);
-        });
-
-        elements.tableBody.appendChild(fragment);
-      }
-
-      elements.rowCountSummary.textContent = `Showing ${rows.length.toLocaleString()} of ${totalCount.toLocaleString()} ${totalCount === 1 ? 'record' : 'records'}`;
-    }
-
-    function exportCurrentViewToCSV() {
-      const ds = getActiveDataset();
-      const { headers, rows } = getProcessedTableData();
-      if (rows.length === 0) {
-        showBanner('warning', 'Nothing to Export', 'There are no visible rows to export.');
+      if (matrix.length <= HEADER_ROW_INDEX) {
+        parHeaders = [...PAR_DISPLAY_COLUMNS];
+        parRawRows = [];
+        parWarnings = [`Sheet "${sheetName}" has fewer than 7 rows, so Row 7 could not be read.`];
+        refreshWarnings();
+        syncCrossTableLookups();
+        renderOldParRecoverySummary();
+        renderIndividualParCategoryFrames();
         return;
       }
 
-      const fallbackPrefix = appState.activeDatasetKey === 'par' ? 'par_export' : 'transaction_updates';
-      const baseName = ds.fileName.replace(/\.(xlsx|csv)$/i, '') || fallbackPrefix;
-      const exportedRows = rows.map((row) =>
-        headers.map((h) => {
-          const v = String(row[h] ?? '').trim();
-          const n = parseNumericValue(v);
-          return (v !== '' && !Number.isNaN(n) && n === 0) ? '' : v;
-        })
-      );
-      downloadCsvRows(headers, exportedRows, `${baseName}_filtered`);
+      const mapped = mapMatrixToRows(matrix, HEADER_ROW_INDEX, "par");
+      parHeaders = mapped.headers;
+      parRawRows = mapped.rows;
+
+      parWarnings =
+        mapped.missingColumns.length > 0
+          ? [`PAR Row 7 ("${sheetName}") missing: ${mapped.missingColumns.join(", ")}`]
+          : [];
+
+      refreshWarnings();
+      syncCrossTableLookups();
     }
 
-    function clearSingleDataset(datasetKey) {
-      if (datasetKey === 'par') {
-        appState.datasets.par = createEmptyDatasetState(7, 'xlsx');
-        elements.parFileInput.value = '';
-      } else {
-        appState.datasets.tx = createEmptyDatasetState(5, 'csv');
-        elements.txFileInput.value = '';
-        reconcileParWithTransactions();
+    // Drill-down reset button
+    resetDrillBtn.addEventListener("click", () => {
+      drillSelections = [];
+      renderOldParRecoverySummary();
+    });
+
+    // PAR File Event Listeners
+    parBrowseBtn.addEventListener("click", () => {
+      parFileInput.click();
+    });
+
+    parFileInput.addEventListener("change", (e) => {
+      if (e.target.files.length > 0) {
+        handleParFile(e.target.files[0]);
       }
-      hideBanner();
-      syncWorkspaceUI();
-    }
-
-    function resetApplication() {
-      appState.datasets.par = createEmptyDatasetState(7, 'xlsx');
-      appState.datasets.tx = createEmptyDatasetState(5, 'csv');
-      appState.activeDatasetKey = 'par';
-      elements.parFileInput.value = '';
-      elements.txFileInput.value = '';
-      hideBanner();
-      syncWorkspaceUI();
-    }
-
-    // ==================== Event Listeners ====================
-
-    elements.parUploadBtn.addEventListener('click', () => {
-      elements.parFileInput.value = '';
-      elements.parFileInput.click();
     });
 
-    elements.parFileInput.addEventListener('change', (e) => {
-      handleDatasetFiles('par', e.target.files);
+    // DQ2 CSV File Event Listeners
+    dq2BrowseBtn.addEventListener("click", () => {
+      dq2FileInput.click();
     });
 
-    elements.txUploadBtn.addEventListener('click', () => {
-      elements.txFileInput.value = '';
-      elements.txFileInput.click();
+    dq2FileInput.addEventListener("change", (e) => {
+      if (e.target.files.length > 0) {
+        handleDq2CsvFile(e.target.files[0]);
+      }
     });
 
-    elements.txFileInput.addEventListener('change', (e) => {
-      handleDatasetFiles('tx', e.target.files);
+    // Drag & Drop support on the Top Banner
+    topBanner.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      topBanner.classList.add("dragover");
     });
 
-    document.querySelectorAll('.export-client-list-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        exportClientListFromPar(btn.dataset.categoryKey || '');
+    topBanner.addEventListener("dragleave", () => {
+      topBanner.classList.remove("dragover");
+    });
+
+    topBanner.addEventListener("drop", (e) => {
+      e.preventDefault();
+      topBanner.classList.remove("dragover");
+      const files = Array.from(e.dataTransfer.files || []);
+      files.forEach((f) => {
+        const lower = f.name.toLowerCase();
+        if (lower.endsWith(".xlsx")) {
+          handleParFile(f);
+        } else if (lower.endsWith(".csv")) {
+          handleDq2CsvFile(f);
+        } else {
+          showError(`Unsupported file "${f.name}". Upload .xlsx for PAR or .csv for DQ2 Updates.`);
+        }
       });
     });
 
-    elements.filterDistrict.addEventListener('change', (e) => {
-      const parDs = appState.datasets.par;
-      parDs.filters.district = e.target.value;
-      parDs.filters.area = '';
-      parDs.filters.branch = '';
-      parDs.filters.creditOfficer = '';
-      parDs.filters.centre = '';
-      syncWorkspaceUI();
-    });
+    // Reset All
+    resetBtn.addEventListener("click", () => {
+      workbook = null;
+      parHeaders = [...PAR_DISPLAY_COLUMNS];
+      parRawRows = [];
+      drillSelections = [];
+      resetCategoryDrillStates();
 
-    elements.filterArea.addEventListener('change', (e) => {
-      const parDs = appState.datasets.par;
-      parDs.filters.area = e.target.value;
-      parDs.filters.branch = '';
-      parDs.filters.creditOfficer = '';
-      parDs.filters.centre = '';
-      syncWorkspaceUI();
-    });
+      dq2RawRows = [];
+      parWarnings = [];
+      dq2Warnings = [];
 
-    elements.filterBranch.addEventListener('change', (e) => {
-      const parDs = appState.datasets.par;
-      parDs.filters.branch = e.target.value;
-      parDs.filters.creditOfficer = '';
-      parDs.filters.centre = '';
-      syncWorkspaceUI();
-    });
+      parFileInput.value = "";
+      dq2FileInput.value = "";
+      parStatus.textContent = "No PAR file";
+      parStatus.title = "No PAR file loaded";
+      parStatus.classList.remove("loaded");
 
-    elements.filterCreditOfficer.addEventListener('change', (e) => {
-      const parDs = appState.datasets.par;
-      parDs.filters.creditOfficer = e.target.value;
-      parDs.filters.centre = '';
-      syncWorkspaceUI();
-    });
+      dq2Status.textContent = "No DQ2 CSV";
+      dq2Status.title = "No DQ2 CSV loaded";
+      dq2Status.classList.remove("loaded");
 
-    elements.filterCentre.addEventListener('change', (e) => {
-      const parDs = appState.datasets.par;
-      parDs.filters.centre = e.target.value;
-      syncWorkspaceUI();
+      clearError();
+      refreshWarnings();
+      renderOldParRecoverySummary();
+      renderIndividualParCategoryFrames();
+      parWorkspace.classList.remove("active");
+      welcomePanel.classList.remove("hidden");
+      resetBtn.style.display = "none";
     });
-
-    elements.resetTerritoryFiltersBtn.addEventListener('click', () => {
-      const parDs = appState.datasets.par;
-      parDs.filters = createEmptyTerritoryFilters();
-      syncWorkspaceUI();
-    });
-
-    elements.tabParBtn.addEventListener('click', () => {
-      if (!isDatasetLoaded(appState.datasets.par)) {
-        elements.parFileInput.click();
-        return;
-      }
-      appState.activeDatasetKey = 'par';
-      hideBanner();
-      syncWorkspaceUI();
-    });
-
-    elements.tabTxBtn.addEventListener('click', () => {
-      if (!isDatasetLoaded(appState.datasets.tx)) {
-        elements.txFileInput.click();
-        return;
-      }
-      appState.activeDatasetKey = 'tx';
-      hideBanner();
-      syncWorkspaceUI();
-    });
-
-    elements.sheetSelect.addEventListener('change', (e) => {
-      const ds = getActiveDataset();
-      ds.activeSheet = e.target.value;
-      parseDataset(appState.activeDatasetKey);
-    });
-
-    elements.headerRowInput.addEventListener('change', (e) => {
-      const ds = getActiveDataset();
-      const defaultRow = appState.activeDatasetKey === 'par' ? 7 : 5;
-      const val = parseInt(e.target.value, 10);
-      ds.headerRowNumber = Number.isFinite(val) && val >= 1 ? val : defaultRow;
-      e.target.value = ds.headerRowNumber;
-      parseDataset(appState.activeDatasetKey);
-    });
-
-    elements.searchInput.addEventListener('input', (e) => {
-      const ds = getActiveDataset();
-      ds.searchQuery = e.target.value;
-      elements.clearSearchBtn.classList.toggle('hidden', ds.searchQuery.length === 0);
-      renderTable();
-    });
-
-    elements.clearSearchBtn.addEventListener('click', () => {
-      const ds = getActiveDataset();
-      ds.searchQuery = '';
-      elements.searchInput.value = '';
-      elements.clearSearchBtn.classList.add('hidden');
-      elements.searchInput.focus();
-      renderTable();
-    });
-
-    elements.resetFilterBtn.addEventListener('click', () => {
-      const ds = getActiveDataset();
-      ds.searchQuery = '';
-      elements.searchInput.value = '';
-      elements.clearSearchBtn.classList.add('hidden');
-      renderTable();
-    });
-
-    elements.exportOverallSummaryBtn.addEventListener('click', () => {
-      exportSummaryTableByKey('overall', 'par_overall_summary');
-    });
-
-    elements.clearActiveBtn.addEventListener('click', () => clearSingleDataset(appState.activeDatasetKey));
-    elements.clearAllBtn.addEventListener('click', resetApplication);
-    elements.exportMainTableTopBtn.addEventListener('click', exportCurrentViewToCSV);
-    elements.exportCsvBtn.addEventListener('click', exportCurrentViewToCSV);
-    elements.dismissBannerBtn.addEventListener('click', hideBanner);
   </script>
 </body>
 </html>
