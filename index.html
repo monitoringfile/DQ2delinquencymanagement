@@ -3,380 +3,1815 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Loan Portfolio Summary &amp; Drill-Down Analyzer</title>
-  <link
-    rel="icon"
-    type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230A2240'/%3E%3Crect x='3' y='3' width='58' height='58' rx='8' fill='none' stroke='%23FFD100' stroke-width='3'/%3E%3Crect x='13' y='15' width='38' height='34' rx='3' fill='none' stroke='%23FFD100' stroke-width='3'/%3E%3Cline x1='13' y1='26' x2='51' y2='26' stroke='%23FFD100' stroke-width='2.5'/%3E%3Cline x1='13' y1='37' x2='51' y2='37' stroke='%23FFD100' stroke-width='2.5'/%3E%3Cline x1='26' y1='15' x2='26' y2='49' stroke='%23FFD100' stroke-width='2.5'/%3E%3Cline x1='38' y1='15' x2='38' y2='49' stroke='%23FFD100' stroke-width='2.5'/%3E%3Cpolyline points='17,44 28,33 35,39 47,22' fill='none' stroke='%23FFD100' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpolygon points='41,21 49,20 48,28' fill='%23FFD100'/%3E%3Ccircle cx='44' cy='18' r='4' fill='%23C81E1E'/%3E%3C/svg%3E"
-  />
+  <title>Delinquency Management for OLD PAR Recoveries</title>
+  <!-- Load Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- SheetJS (xlsx) for reading & exporting Excel spreadsheets -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <!-- Load SheetJS (XLSX) for client-side .xlsx Excel workbook parsing with fallback -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" onerror="window.__xlsxPrimaryFailed=true"></script>
+  <script>
+    if (typeof XLSX === 'undefined') {
+      const fallbackScript = document.createElement('script');
+      fallbackScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+      document.head.appendChild(fallbackScript);
+    }
+  </script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            dqYellow: {
+              DEFAULT: '#FDB813',
+              bright: '#FCB912',
+              soft: '#FFFBEB',
+              tint: '#FEF3C7',
+              border: '#FCD34D',
+              dark: '#92400E',
+            },
+            dqNavy: {
+              DEFAULT: '#002D72',
+              deep: '#0A2540',
+              mid: '#163A70',
+              soft: '#EFF6FF',
+              tint: '#DBEAFE',
+            },
+          },
+        },
+      },
+    };
+  </script>
   <style>
-    /* Silver/cool gray & navy custom scrollbar for wide financial tables */
-    .table-container::-webkit-scrollbar {
-      height: 10px;
-      width: 10px;
+    /* Custom subtle scrollbars for Navy & Golden Yellow aesthetic */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
     }
-    .table-container::-webkit-scrollbar-track {
-      background: #e2e8f0;
-      border-radius: 6px;
+    ::-webkit-scrollbar-track {
+      background: #F8FAFC;
     }
-    .table-container::-webkit-scrollbar-thumb {
-      background: #94a3b8;
-      border-radius: 6px;
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
     }
-    .table-container::-webkit-scrollbar-thumb:hover {
-      background: #0F2C59;
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
     }
   </style>
 </head>
-<body class="bg-slate-200/70 text-[#0A2240] font-sans antialiased min-h-screen flex flex-col selection:bg-[#FFD100]/45 selection:text-[#0A2240]">
+<body class="bg-[#F8FAFC] text-[#0A2540] antialiased min-h-screen flex flex-col selection:bg-[#FDB813]/40 selection:text-[#002D72]">
 
-  <!-- Top Navigation Header: Deep Navy Blue & Bright Golden Yellow -->
-  <header class="bg-[#0A2240] text-white shadow-md border-b-4 border-[#FFD100] sticky top-0 z-30">
-    <div class="max-w-[2100px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="bg-[#FFD100]/15 border border-[#FFD100] p-2 rounded-lg text-[#FFD100]">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
+  <!-- Top Navigation Header -->
+  <header class="bg-[#002D72] text-white border-b-4 border-[#FDB813] sticky top-0 z-30 shadow-md">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- DQ2 Signature Golden Yellow Badge -->
+        <div class="w-10 h-10 rounded-xl bg-[#FDB813] text-[#002D72] font-extrabold text-sm flex items-center justify-center shadow-sm shrink-0 tracking-tight">
+          DQ2
         </div>
-        <div>
-          <h1 class="text-lg font-bold tracking-tight leading-tight text-white">Loan Portfolio Summary &amp; Drill-Down Analyzer</h1>
-          <p class="text-xs text-slate-300">Portfolio auto-strips first 6 rows &bull; Disbursement CSV keeps all rows &bull; Category disbursement &amp; portfolio size</p>
-        </div>
+
+        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">
+          Delinquency Management for OLD PAR Recoveries
+        </h1>
       </div>
 
-      <div class="flex items-center gap-2.5 flex-wrap">
-        <label for="excelFileInput" class="cursor-pointer inline-flex items-center gap-2 bg-[#FFD100] hover:bg-[#F5B800] text-[#0A2240] text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg shadow-sm border border-[#0A2240]/20 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <!-- Top Right Upload Buttons + Clear All Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Hidden File Inputs -->
+        <input
+          id="parFileInput"
+          type="file"
+          accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          class="hidden"
+        />
+        <input
+          id="txFileInput"
+          type="file"
+          accept=".csv,text/csv"
+          class="hidden"
+        />
+
+        <!-- Upload PAR (.xlsx) Button -->
+        <button
+          id="parUploadBtn"
+          type="button"
+          class="px-2.5 py-1.5 text-xs font-bold text-[#002D72] bg-[#FFFBEB] hover:bg-[#FEF3C7] border border-[#FDB813] rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
+          title="Upload PAR Report (.xlsx)"
+        >
+          <svg class="w-3.5 h-3.5 text-[#002D72]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
           </svg>
-          <span>Upload Portfolio</span>
-        </label>
-        <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+          <span>PAR (.xlsx)</span>
+          <span id="parUploadDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+        </button>
 
-        <label for="disbursementFileInput" class="cursor-pointer inline-flex items-center gap-2 bg-[#0F2C59] hover:bg-[#163b75] text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg shadow-sm border border-[#FFD100]/70 transition">
-          <svg class="w-4 h-4 text-[#FFD100]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        <!-- Upload Tx (.csv) Button -->
+        <button
+          id="txUploadBtn"
+          type="button"
+          class="px-2.5 py-1.5 text-xs font-bold text-[#002D72] bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-white/40 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
+          title="Upload Transaction Updates (.csv)"
+        >
+          <svg class="w-3.5 h-3.5 text-[#002D72]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
           </svg>
-          <span id="disbursementBtnLabel">Upload Disbursement (.csv)</span>
-        </label>
-        <input id="disbursementFileInput" type="file" accept=".csv,text/csv" class="hidden" />
+          <span>Tx (.csv)</span>
+          <span id="txUploadDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+        </button>
+
+        <!-- Clear All Button -->
+        <button
+          id="clearAllBtn"
+          type="button"
+          class="hidden px-3 py-1.5 text-xs sm:text-sm font-semibold text-[#002D72] bg-[#FDB813] hover:bg-[#FCB912] rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          Clear All
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- Toast Notification Container -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-[2100px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-    <!-- Empty State / Dropzone -->
-    <section id="dropzoneSection" class="bg-white border-2 border-dashed border-slate-400 hover:border-[#0A2240] rounded-2xl p-10 text-center transition-colors shadow-sm">
-      <div class="max-w-2xl mx-auto space-y-4">
-        <div class="w-14 h-14 bg-[#0A2240] border-2 border-[#FFD100] text-[#FFD100] rounded-2xl flex items-center justify-center mx-auto">
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-          </svg>
-        </div>
+    <!-- Status / Notification Banner -->
+    <div id="statusBanner" class="hidden rounded-2xl p-4 border flex items-start justify-between gap-3 transition-all" role="alert">
+      <div class="flex items-start gap-3">
+        <span id="statusIcon" class="mt-0.5 shrink-0"></span>
         <div>
-          <h2 class="text-lg font-bold text-[#0A2240]">Upload Your Portfolio &amp; Disbursement Files</h2>
-          <p class="text-sm text-slate-600 mt-1">
-            Upload your portfolio spreadsheet (<code class="bg-slate-200/80 border border-slate-300 px-1.5 py-0.5 rounded text-[#0A2240] font-mono text-xs">.xlsx</code>, <code class="bg-slate-200/80 border border-slate-300 px-1.5 py-0.5 rounded text-[#0A2240] font-mono text-xs">.xls</code>, or <code class="bg-slate-200/80 border border-slate-300 px-1.5 py-0.5 rounded text-[#0A2240] font-mono text-xs">.csv</code>) and your Disbursement <code class="bg-slate-200/80 border border-slate-300 px-1.5 py-0.5 rounded text-[#0A2240] font-mono text-xs">.csv</code> file.
-          </p>
+          <h3 id="statusTitle" class="text-sm font-bold"></h3>
+          <p id="statusMessage" class="text-xs sm:text-sm mt-0.5 opacity-90"></p>
         </div>
-        <div class="bg-slate-100 border border-slate-300 rounded-xl p-3.5 text-left text-xs text-slate-700 space-y-1.5">
-          <p class="font-semibold text-[#0A2240]">Automatic Processing &amp; Drill-Down Summary:</p>
-          <ul class="list-disc list-inside space-y-1">
-            <li>Portfolio file removes the <strong>first 6 rows</strong> automatically and promotes Row 7 as headers.</li>
-            <li>Disbursement <strong>.csv</strong> file keeps <strong>all rows</strong> (no top rows removed; Row 1 is used as headers).</li>
-            <li>Evaluates classification formula using <strong>Days in arrears</strong>, <strong>Product name</strong>, and <strong>OLB principal</strong>:
-              <code class="block mt-1 bg-white border border-slate-300 px-2 py-1 rounded text-[11px] font-mono text-[#0A2240] overflow-x-auto">
-                =IF(AND([@[Days in arrears]]&gt;=28,LEFT([@[Product name]],1)="M"),"PAR Reloan",IF(AND([@[Days in arrears]]&gt;=8,[@[Days in arrears]]&lt;=27),"8-27 Days",IF([@[OLB principal]]&lt;=500,"Below 500",IF(AND([@[Days in arrears]]&gt;=1,[@[Days in arrears]]&lt;=7),"1 - 7 Days",0))))
-              </code>
-            </li>
-            <li>Looks up <strong>Client name</strong> from the Disbursement <strong>.csv</strong> in the Portfolio file's <strong>Client name</strong> column, checks that <strong>Disbursement date</strong> (in any date format) matches the system <strong>Month and Year</strong>, and displays <strong>Actual Disbursement</strong> per category.</li>
-          </ul>
-        </div>
+      </div>
+      <button id="dismissBannerBtn" type="button" class="p-1 rounded-lg hover:bg-black/5 transition-colors cursor-pointer" aria-label="Dismiss notification">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Welcome / Empty Prompt Card when no files are loaded yet -->
+    <section id="emptyWorkspacePrompt" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs flex items-center justify-between gap-4">
+      <div class="space-y-1">
+        <h2 class="text-base sm:text-lg font-extrabold text-[#002D72]">Delinquency Management for OLD PAR Recoveries</h2>
+        <p class="text-xs sm:text-sm text-slate-600">
+          Use the top upload buttons to load PAR (.xlsx) and Transaction (.csv) files.
+        </p>
       </div>
     </section>
 
-    <!-- Workspace (Hidden until data is loaded) -->
-    <div id="workspaceSection" class="hidden space-y-5">
+    <!-- Active Workspace Section -->
+    <section id="workspaceSection" class="hidden space-y-6">
 
-      <!-- Multi-Level Hierarchy Filter Controls -->
-      <section class="bg-white border border-slate-300 rounded-xl p-4 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 class="text-sm font-bold text-[#0A2240] flex items-center gap-2">
-            <svg class="w-4 h-4 text-[#0A2240]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-            </svg>
-            <span>Hierarchy Drill-Down Filters</span>
-          </h2>
+      <!-- Hidden/retained controls for JS compatibility -->
+      <div class="hidden">
+        <button id="tabParBtn" type="button"></button>
+        <button id="tabTxBtn" type="button"></button>
+        <button id="clearActiveBtn" type="button"></button>
+        <select id="sheetSelect"></select>
+        <input id="headerRowInput" type="number" value="7" />
+        <input id="searchInput" type="text" />
+        <button id="clearSearchBtn" type="button"></button>
+      </div>
+
+      <!-- PAR Summary Section: Territory Filters on TOP, followed by Overall Summary & Category Tables -->
+      <section id="parSummarySection" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-6">
+        <!-- Top Territory Filters Bar -->
+        <div class="bg-[#FFFBEB]/60 border border-[#FDB813]/70 rounded-2xl p-4 space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-sm font-extrabold text-[#002D72]">Territory Filters</h3>
+              <span class="text-xs text-slate-600">
+                Drill-down: <span id="summaryDrilldownBadge" class="font-bold text-[#002D72] bg-[#FDB813]/40 px-2 py-0.5 rounded-md">District</span>
+              </span>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                class="export-client-list-btn px-3 py-1.5 text-xs font-bold text-white bg-[#002D72] hover:bg-[#0A2540] rounded-xl transition-colors cursor-pointer shrink-0"
+              >
+                export client list
+              </button>
+              <button
+                id="resetTerritoryFiltersBtn"
+                type="button"
+                class="px-3 py-1.5 text-xs font-bold text-[#002D72] bg-[#FDB813] hover:bg-[#FCB912] rounded-xl transition-colors cursor-pointer shrink-0"
+              >
+                Reset Filters
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+            <div>
+              <label for="filterDistrict" class="block text-xs font-bold text-[#002D72] mb-1">District</label>
+              <select id="filterDistrict" class="w-full text-xs sm:text-sm bg-white border border-slate-200 rounded-xl px-3 py-2 text-[#0A2540] focus:border-[#002D72] focus:outline-none cursor-pointer">
+                <option value="">All Districts</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="filterArea" class="block text-xs font-bold text-[#002D72] mb-1">Area</label>
+              <select id="filterArea" class="w-full text-xs sm:text-sm bg-white border border-slate-200 rounded-xl px-3 py-2 text-[#0A2540] focus:border-[#002D72] focus:outline-none cursor-pointer">
+                <option value="">All Areas</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="filterBranch" class="block text-xs font-bold text-[#002D72] mb-1">Branch</label>
+              <select id="filterBranch" class="w-full text-xs sm:text-sm bg-white border border-slate-200 rounded-xl px-3 py-2 text-[#0A2540] focus:border-[#002D72] focus:outline-none cursor-pointer">
+                <option value="">All Branches</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="filterCreditOfficer" class="block text-xs font-bold text-[#002D72] mb-1">Credit Officer</label>
+              <select id="filterCreditOfficer" class="w-full text-xs sm:text-sm bg-white border border-slate-200 rounded-xl px-3 py-2 text-[#0A2540] focus:border-[#002D72] focus:outline-none cursor-pointer">
+                <option value="">All Credit Officers</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="filterCentre" class="block text-xs font-bold text-[#002D72] mb-1">Centre</label>
+              <select id="filterCentre" class="w-full text-xs sm:text-sm bg-white border border-slate-200 rounded-xl px-3 py-2 text-[#0A2540] focus:border-[#002D72] focus:outline-none cursor-pointer">
+                <option value="">All Centres</option>
+              </select>
+            </div>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-          <div>
-            <label for="filterDistrict" class="block text-xs font-semibold text-[#0A2240] mb-1">1. District</label>
-            <select id="filterDistrict" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-slate-100/80 text-[#0A2240] font-medium focus:outline-none focus:ring-2 focus:ring-[#FFD100]">
-              <option value="">All Districts</option>
-            </select>
+        <!-- Overall Summary Table (Flexible full-width, no horizontal scrollbar) -->
+        <div class="rounded-2xl border border-[#002D72]/20 bg-white overflow-hidden">
+          <div class="px-4 py-3 bg-[#002D72] text-white border-b-2 border-[#FDB813] flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <div>
+                <h3 class="text-sm font-bold text-white">Overall Summary</h3>
+                <p class="text-xs text-blue-100/80">
+                  Grouped by <span id="overallDrilldownSublabel" class="font-bold text-[#FDB813]">District</span>
+                </p>
+              </div>
+              <span id="overallSummaryCountBadge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#FDB813] text-[#002D72]">
+                0 total acct(s)
+              </span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                data-export-category=""
+                class="export-client-list-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-white text-[#002D72] hover:bg-blue-50 transition-colors cursor-pointer shrink-0"
+              >
+                export client list
+              </button>
+              <button
+                id="exportOverallSummaryBtn"
+                type="button"
+                class="px-3 py-1.5 text-xs font-bold rounded-lg bg-[#FDB813] hover:bg-[#FCB912] text-[#002D72] transition-colors cursor-pointer shrink-0"
+              >
+                Export CSV
+              </button>
+            </div>
           </div>
-
-          <div>
-            <label for="filterArea" class="block text-xs font-semibold text-[#0A2240] mb-1">2. Area</label>
-            <select id="filterArea" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-slate-100/80 text-[#0A2240] font-medium focus:outline-none focus:ring-2 focus:ring-[#FFD100]">
-              <option value="">All Areas</option>
-            </select>
+          <div class="w-full">
+            <table class="w-full text-left border-collapse table-auto">
+              <thead class="text-[11px] font-bold text-[#002D72] uppercase tracking-tight">
+                <tr class="bg-slate-100 border-b border-slate-200">
+                  <th id="overallSummaryGroupHeader" rowspan="2" class="py-2 px-2.5 align-bottom bg-slate-50 border-b border-slate-200">District</th>
+                  <th rowspan="2" class="py-2 px-2 text-center align-bottom bg-slate-50 border-b border-slate-200">Total Account</th>
+                  <th rowspan="2" class="py-2 px-2 text-center align-bottom bg-slate-50 border-b border-slate-200">Total OLB principal</th>
+                  <th colspan="2" class="py-1 px-2 text-center bg-emerald-50 text-[#002D72] border-b border-l border-emerald-200">Totals</th>
+                  <th colspan="2" class="py-1 px-2 text-center bg-[#FFFBEB] text-[#002D72] border-b border-l border-[#FDB813]/60">Partial (Repayment)</th>
+                  <th colspan="3" class="py-1 px-2 text-center bg-[#EFF6FF] text-[#002D72] border-b border-l border-[#002D72]/25">Disbursement Only</th>
+                </tr>
+                <tr class="bg-slate-50 border-b border-slate-200">
+                  <th class="py-1.5 px-2 text-center bg-emerald-50/80 border-l border-emerald-200">Total Count collected</th>
+                  <th class="py-1.5 px-2 text-center bg-emerald-50/80">total amoun recovered</th>
+                  <th class="py-1.5 px-2 text-center bg-[#FFFBEB] border-l border-[#FDB813]/60">Count</th>
+                  <th class="py-1.5 px-2 text-center bg-[#FFFBEB]">Total Amount</th>
+                  <th class="py-1.5 px-2 text-center bg-[#EFF6FF] border-l border-[#002D72]/25">Count</th>
+                  <th class="py-1.5 px-2 text-center bg-[#EFF6FF]">Total Amount</th>
+                  <th class="py-1.5 px-2 text-center bg-[#EFF6FF]">Olb recovered</th>
+                </tr>
+              </thead>
+              <tbody id="overallSummaryBody" class="divide-y divide-slate-100 text-xs sm:text-sm bg-white">
+                <!-- Populated dynamically -->
+              </tbody>
+              <tfoot id="overallSummaryFoot" class="bg-[#FFFBEB] border-t-2 border-[#FDB813] text-xs sm:text-sm font-extrabold text-[#002D72]">
+                <!-- Populated dynamically -->
+              </tfoot>
+            </table>
           </div>
+        </div>
 
-          <div>
-            <label for="filterBranch" class="block text-xs font-semibold text-[#0A2240] mb-1">3. Branch</label>
-            <select id="filterBranch" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-slate-100/80 text-[#0A2240] font-medium focus:outline-none focus:ring-2 focus:ring-[#FFD100]">
-              <option value="">All Branches</option>
-            </select>
+        <!-- Individual Category Tables arranged next-to-next (vertically stacked one after another) -->
+        <div class="space-y-4 pt-1">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-[#002D72]">
+              Individual Category Breakdown by <span id="individualDrilldownLabel" class="underline decoration-[#FDB813] decoration-2 underline-offset-4">District</span>
+            </h4>
           </div>
-
-          <div>
-            <label for="filterCreditOfficer" class="block text-xs font-semibold text-[#0A2240] mb-1">4. Credit Officer</label>
-            <select id="filterCreditOfficer" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-slate-100/80 text-[#0A2240] font-medium focus:outline-none focus:ring-2 focus:ring-[#FFD100]">
-              <option value="">All Credit Officers</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="filterCentre" class="block text-xs font-semibold text-[#0A2240] mb-1">5. Centre</label>
-            <select id="filterCentre" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-slate-100/80 text-[#0A2240] font-medium focus:outline-none focus:ring-2 focus:ring-[#FFD100]">
-              <option value="">All Centres</option>
-            </select>
+          <div id="parCategoryTablesContainer" class="flex flex-col space-y-5">
+            <!-- Populated dynamically -->
           </div>
         </div>
       </section>
 
-      <!-- Hierarchical Drill-Down Summary Table -->
-      <section class="bg-white border border-slate-300 rounded-xl shadow-sm overflow-hidden flex flex-col">
-        <div class="px-4 py-3.5 border-b border-slate-300 bg-slate-100 flex flex-wrap items-center justify-between gap-3">
-          <div class="space-y-1">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span id="summaryLevelBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#0A2240] text-[#FFD100] border border-[#FFD100]/60">
-                District Summary
-              </span>
-              <span class="text-xs text-slate-700">Click a name to drill down, click any count figure to inspect clients, or hover over Actual Disbursement</span>
-            </div>
-            <nav id="breadcrumbNav" aria-label="Hierarchy Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs text-slate-600"></nav>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <button id="stepUpBtn" type="button" class="hidden inline-flex items-center gap-1 text-xs font-semibold bg-white hover:bg-slate-200/70 text-[#0A2240] border border-slate-300 px-3 py-1.5 rounded-lg shadow-2xs transition cursor-pointer">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-              </svg>
-              <span>Back Up One Level</span>
+      <!-- Transaction Updates Table Card (Displayed when only Transaction updates CSV is loaded) -->
+      <div id="txTableCard" class="hidden bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 flex-wrap">
+          <h3 class="text-xs sm:text-sm font-bold text-[#002D72]">Transaction Updates Table</h3>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-export-category=""
+              class="export-client-list-btn px-3 py-1.5 text-xs font-bold text-white bg-[#002D72] hover:bg-[#0A2540] rounded-lg shadow-2xs transition-colors cursor-pointer"
+            >
+              export client list
+            </button>
+            <button
+              id="exportMainTableTopBtn"
+              type="button"
+              class="px-3 py-1.5 text-xs font-bold bg-[#002D72] hover:bg-[#0A2540] text-white rounded-lg shadow-2xs transition-colors cursor-pointer"
+            >
+              Export CSV
             </button>
           </div>
         </div>
 
-        <div class="table-container overflow-x-auto">
-          <table class="min-w-full divide-y divide-slate-200 text-xs">
-            <thead id="summaryTableHead" class="bg-slate-300/80 text-[#0A2240] font-bold uppercase tracking-wider"></thead>
-            <tbody id="summaryTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
-            <tfoot id="summaryTableFoot" class="bg-[#0A2240] text-white font-bold border-t-2 border-[#FFD100]"></tfoot>
+        <div class="w-full">
+          <table class="w-full text-left border-collapse table-auto">
+            <thead id="tableHead" class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-[#002D72] uppercase tracking-tight">
+              <!-- Dynamic Header Columns Injected Here -->
+            </thead>
+            <tbody id="tableBody" class="divide-y divide-slate-100 text-xs sm:text-sm text-[#0A2540]">
+              <!-- Dynamic Table Rows Injected Here -->
+            </tbody>
           </table>
         </div>
-      </section>
 
-    </div>
+        <div id="emptyFilterState" class="hidden py-12 px-4 text-center">
+          <h4 class="text-sm font-bold text-[#002D72]">No matching records found</h4>
+          <button
+            id="resetFilterBtn"
+            type="button"
+            class="mt-3 px-3.5 py-1.5 text-xs font-bold text-[#002D72] bg-[#FDB813] hover:bg-[#FCB912] rounded-xl transition-colors cursor-pointer"
+          >
+            Reset Filter
+          </button>
+        </div>
+
+        <div class="bg-slate-50 border-t border-slate-200 px-4 py-3 flex items-center justify-between gap-2 text-xs text-slate-600">
+          <div id="rowCountSummary" class="font-medium">Showing 0 of 0 entries</div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              data-export-category=""
+              class="export-client-list-btn px-3 py-1.5 text-xs font-bold text-white bg-[#002D72] hover:bg-[#0A2540] rounded-lg shadow-2xs transition-colors cursor-pointer"
+            >
+              export client list
+            </button>
+            <button
+              id="exportCsvBtn"
+              type="button"
+              class="px-3.5 py-1.5 bg-[#002D72] hover:bg-[#0A2540] text-white font-semibold rounded-lg shadow-2xs transition-colors cursor-pointer"
+            >
+              Export CSV
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
   </main>
 
-  <!-- Hover Floating Tooltip for Category Actual Disbursement -->
-  <div id="hoverTooltip" class="fixed z-50 hidden pointer-events-none bg-[#0A2240] text-white border-2 border-[#FFD100] rounded-xl shadow-2xl p-3 text-xs max-w-xs space-y-1.5"></div>
-
-  <!-- Client List Modal Popup -->
-  <div id="clientModalBackdrop" class="fixed inset-0 z-50 hidden bg-[#0A2240]/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-300 w-full max-w-6xl max-h-[88vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b-2 border-[#FFD100] bg-[#0A2240] text-white flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h3 id="modalTitle" class="text-base font-bold text-white">Client List</h3>
-            <span id="modalCategoryBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FFD100] text-[#0A2240]">All</span>
-          </div>
-          <p id="modalSubtitle" class="text-xs text-slate-300 mt-0.5">0 clients matching selection</p>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <button id="modalExportBtn" type="button" class="inline-flex items-center gap-1.5 bg-[#FFD100] hover:bg-[#F5B800] text-[#0A2240] text-xs font-bold px-3 py-2 rounded-lg transition cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            <span>Export Client List (.xlsx)</span>
-          </button>
-          <button id="closeModalBtn" type="button" class="p-2 text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition cursor-pointer" title="Close modal">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <div class="px-5 py-2.5 border-b border-slate-300 bg-slate-100 flex flex-wrap items-center justify-between gap-3">
-        <div class="relative flex-1 min-w-[220px] max-w-md">
-          <input id="modalSearchInput" type="text" placeholder="Search client name, product, or centre..." class="w-full text-xs border border-slate-300 rounded-lg pl-8 pr-3 py-2 bg-white text-[#0A2240] focus:outline-none focus:ring-2 focus:ring-[#FFD100]" />
-          <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
-          </svg>
-        </div>
-        <div class="text-xs text-slate-700 tabular-nums">
-          Showing <strong id="modalFilteredCount" class="text-[#0A2240]">0</strong> clients &bull; Total OLB Principal: <strong id="modalFilteredOlb" class="text-[#0A2240]">0.00</strong>
-        </div>
-      </div>
-
-      <div class="table-container overflow-auto flex-1">
-        <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
-          <thead id="modalTableHead" class="bg-slate-300/80 text-[#0A2240] font-bold uppercase tracking-wider sticky top-0 z-10"></thead>
-          <tbody id="modalTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
-        </table>
-      </div>
-
-      <div class="px-5 py-3 border-t border-slate-300 bg-slate-100 flex justify-end">
-        <button id="modalDoneBtn" type="button" class="px-4 py-1.5 bg-[#0A2240] hover:bg-[#0F2C59] text-[#FFD100] font-semibold text-xs rounded-lg transition cursor-pointer">
-          Close
-        </button>
-      </div>
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-3.5 mt-auto">
+    <div class="w-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Delinquency Management for OLD PAR Recoveries</span>
+      <span class="font-medium text-[#002D72]">DQ2</span>
     </div>
-  </div>
+  </footer>
 
   <script>
-    // =========================================================================
-    // STATE MANAGEMENT
-    // =========================================================================
-    const todayStr = new Date().toISOString().slice(0, 10);
+    /**
+     * Strictly allowed source headers from Row 7 for PAR Report (in exact display order).
+     */
+    const ALLOWED_HEADERS = [
+      'District',
+      'Area',
+      'Branch',
+      'Credit officer',
+      'Centre',
+      'Centre meeting day',
+      'Product name',
+      'Client name',
+      'Account',
+      'Client (at date) mobile number',
+      'Days in arrears',
+      'OLB principal',
+      'Overdue principal + interest',
+      'Loan Cycle',
+    ];
 
-    const MONTH_MAP = {
-      jan: '01', january: '01',
-      feb: '02', february: '02',
-      mar: '03', march: '03',
-      apr: '04', april: '04',
-      may: '05',
-      jun: '06', june: '06',
-      jul: '07', july: '07',
-      aug: '08', august: '08',
-      sep: '09', sept: '09', september: '09',
-      oct: '10', october: '10',
-      nov: '11', november: '11',
-      dec: '12', december: '12'
-    };
+    /**
+     * Computed columns appended to each PAR Report row.
+     */
+    const COMPUTED_HEADERS = [
+      'Prod and Supple',
+      'Par categories',
+      'Amount collected',
+      'Transaction type',
+    ];
 
-    const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    /**
+     * Displayed headers for Transaction updates (in exact requested order).
+     */
+    const TX_DISPLAY_HEADERS = [
+      'Branch',
+      'Username',
+      'Client Name',
+      'Account ID',
+      'Loan Product ID',
+      'Transaction Type',
+      'Transaction Amount',
+      'Loan Amount',
+    ];
 
-    const state = {
-      fileName: '',
-      sheetName: '',
-      headers: [],
-      rawRows: [],
-      disbursementFileName: '',
-      disbursementHeaders: [],
-      disbursementRows: [],
-      disbursementLookup: new Map(), // normalizedClientName -> [{ amount, date, monthYear, rawDate, raw }]
-      disbursementColMap: {
-        clientName: '',
-        disbursementDate: '',
-        disbursedAmount: ''
-      },
-      systemMonthYear: todayStr.slice(0, 7), // YYYY-MM
-      systemDateSample: todayStr,
-      colMap: {
+    const PAR_CATEGORY_ROWS = [
+      { key: 'Below 500', label: 'Below 500' },
+      { key: '1-7 Days', label: '1-7 Days' },
+      { key: '1-27 Days', label: '1-27 Days' },
+      { key: 'Par Reloan', label: 'Par Reloan' },
+    ];
+
+    function normalizeHeaderKey(label) {
+      return String(label ?? '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
+    function normalizeMatchText(value) {
+      return String(value ?? '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
+    const ALLOWED_HEADER_MAP = new Map(
+      ALLOWED_HEADERS.map((canonical) => [normalizeHeaderKey(canonical), canonical])
+    );
+
+    const TX_SOURCE_KEYS = [
+      'Branch',
+      'Username',
+      'First Name',
+      'Middle Name',
+      'Last Name',
+      'Account ID',
+      'Loan Product ID',
+      'Transaction Type',
+      'Transaction Amount',
+      'Loan Amount',
+    ];
+
+    const TX_SOURCE_HEADER_MAP = new Map(
+      TX_SOURCE_KEYS.map((canonical) => [normalizeHeaderKey(canonical), canonical])
+    );
+
+    function parseNumericValue(rawVal) {
+      const cleaned = String(rawVal ?? '').trim().replace(/[$,₱\s]/g, '').replace(/,/g, '');
+      if (cleaned === '') return NaN;
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : NaN;
+    }
+
+    function formatCurrencyNumber(num) {
+      return Number(num || 0).toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    }
+
+    /**
+     * Hides zero counts and zero currency amounts so summary tables stay clean.
+     */
+    function displayCountOrBlank(countVal) {
+      const n = Number(countVal || 0);
+      return n === 0 ? '' : n.toLocaleString();
+    }
+
+    function displayCurrencyOrBlank(amountVal) {
+      const n = Number(amountVal || 0);
+      return Math.abs(n) < 0.00001 ? '' : formatCurrencyNumber(n);
+    }
+
+    function getParOlbTotalNumeric(rowObj) {
+      if (!rowObj) return 0;
+      const rawOlbTotal = rowObj['OLB total'] !== undefined && String(rowObj['OLB total']).trim() !== ''
+        ? rowObj['OLB total']
+        : rowObj['OLB principal'];
+      const parsed = parseNumericValue(rawOlbTotal);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function computeDerivedColumns(rowObj) {
+      const productName = String(rowObj['Product name'] ?? '').trim();
+      const prodAndSupple = productName ? productName.charAt(0) : '';
+      rowObj['Prod and Supple'] = prodAndSupple;
+
+      const olbTotal = getParOlbTotalNumeric(rowObj);
+      const daysInArrears = parseNumericValue(rowObj['Days in arrears']);
+
+      let parCategory = '0';
+      if (olbTotal <= 500) {
+        parCategory = 'Below 500';
+      } else if (Number.isFinite(daysInArrears)) {
+        if (daysInArrears >= 1 && daysInArrears <= 7) {
+          parCategory = '1-7 Days';
+        } else if (daysInArrears >= 8 && daysInArrears <= 27) {
+          parCategory = '1-27 Days';
+        } else if (daysInArrears >= 28 && prodAndSupple === 'M') {
+          parCategory = 'Par Reloan';
+        }
+      }
+      rowObj['Par categories'] = parCategory;
+    }
+
+    function reconcileParWithTransactions() {
+      const parDs = appState.datasets.par;
+      const txDs = appState.datasets.tx;
+
+      if (!parDs || !Array.isArray(parDs.tabularRows) || parDs.tabularRows.length === 0) {
+        return;
+      }
+
+      const txRows = (txDs && Array.isArray(txDs.tabularRows)) ? txDs.tabularRows : [];
+
+      if (txRows.length === 0) {
+        parDs.tabularRows.forEach((row) => {
+          row['Amount collected'] = formatCurrencyNumber(0);
+          row['Transaction type'] = '';
+          row._repaymentCount = 0;
+          row._repaymentAmount = 0;
+          row._disbursedCount = 0;
+          row._disbursedAmount = 0;
+          row._olbRecovered = 0;
+          row._amountCollectedSource = 'No transaction file loaded';
+        });
+        return;
+      }
+
+      const accountTotals = new Map();
+      const disbursementClientStats = new Map();
+
+      txRows.forEach((txRow) => {
+        const rawAmount = parseNumericValue(txRow['Transaction Amount']);
+        const amount = Number.isFinite(rawAmount) ? rawAmount : 0;
+        const rawLoanAmount = parseNumericValue(txRow['Loan Amount']);
+        const loanAmount = Number.isFinite(rawLoanAmount) ? rawLoanAmount : amount;
+        const rawTxType = String(txRow['Transaction Type'] ?? '').trim();
+        const normTxType = normalizeMatchText(rawTxType);
+        const isRepayment = normTxType === 'repayment';
+        const isDisbursement = normTxType === 'disbursement';
+
+        const normAccountId = normalizeMatchText(txRow['Account ID']);
+        if (normAccountId !== '') {
+          const existing = accountTotals.get(normAccountId) || {
+            sum: 0,
+            count: 0,
+            types: new Set(),
+            repaymentCount: 0,
+            repaymentSum: 0,
+            hasDisbursement: false,
+          };
+          existing.count += 1;
+          if (rawTxType !== '') {
+            existing.types.add(rawTxType);
+          }
+          if (isRepayment) {
+            existing.repaymentCount += 1;
+            existing.repaymentSum += amount;
+          }
+          if (isDisbursement) {
+            existing.hasDisbursement = true;
+          } else {
+            existing.sum += amount;
+          }
+          accountTotals.set(normAccountId, existing);
+        }
+
+        if (isDisbursement) {
+          const normClientName = normalizeMatchText(txRow['Client Name']);
+          if (normClientName !== '') {
+            const entry = disbursementClientStats.get(normClientName) || {
+              count: 0,
+              loanAmountSum: 0,
+              types: new Set(),
+            };
+            entry.count += 1;
+            entry.loanAmountSum += loanAmount;
+            entry.types.add(rawTxType || 'Disbursement');
+            disbursementClientStats.set(normClientName, entry);
+          }
+        }
+      });
+
+      parDs.tabularRows.forEach((parRow) => {
+        const normParAccount = normalizeMatchText(parRow['Account']);
+        const normParClient = normalizeMatchText(parRow['Client name']);
+        const parOlbTotal = getParOlbTotalNumeric(parRow);
+        const disbMatch = normParClient !== '' && disbursementClientStats.has(normParClient)
+          ? disbursementClientStats.get(normParClient)
+          : null;
+
+        if (disbMatch) {
+          parRow['Amount collected'] = formatCurrencyNumber(parOlbTotal);
+          parRow['Transaction type'] = Array.from(disbMatch.types).join(', ');
+          parRow._repaymentCount = 0;
+          parRow._repaymentAmount = 0;
+          parRow._disbursedCount = disbMatch.count;
+          parRow._disbursedAmount = disbMatch.loanAmountSum;
+          parRow._olbRecovered = parOlbTotal;
+          parRow._amountCollectedSource = `Disbursement match by Client Name -> PAR OLB total (${formatCurrencyNumber(parOlbTotal)})`;
+        } else if (normParAccount !== '' && accountTotals.has(normParAccount)) {
+          const match = accountTotals.get(normParAccount);
+          const totalCollected = match.hasDisbursement ? match.sum + parOlbTotal : match.sum;
+          parRow['Amount collected'] = formatCurrencyNumber(totalCollected);
+          parRow['Transaction type'] = Array.from(match.types).join(', ');
+          parRow._repaymentCount = match.repaymentCount;
+          parRow._repaymentAmount = match.repaymentSum;
+          parRow._disbursedCount = 0;
+          parRow._disbursedAmount = 0;
+          parRow._olbRecovered = 0;
+          parRow._amountCollectedSource = match.hasDisbursement
+            ? `Matched by Account ID with Disbursement -> PAR OLB total (${formatCurrencyNumber(parOlbTotal)})`
+            : `Matched by Account ID (${match.count} tx, ${match.repaymentCount} repayment)`;
+        } else {
+          parRow['Amount collected'] = formatCurrencyNumber(0);
+          parRow['Transaction type'] = '';
+          parRow._repaymentCount = 0;
+          parRow._repaymentAmount = 0;
+          parRow._disbursedCount = 0;
+          parRow._disbursedAmount = 0;
+          parRow._olbRecovered = 0;
+          parRow._amountCollectedSource = 'No matching Account ID or Disbursement Client Name';
+        }
+      });
+    }
+
+    function getRowSummaryMetrics(row) {
+      let partialCount = 0;
+      let partialAmount = 0;
+      if (typeof row._repaymentCount === 'number' && typeof row._repaymentAmount === 'number') {
+        partialCount = row._repaymentCount;
+        partialAmount = row._repaymentAmount;
+      } else if (normalizeMatchText(row['Transaction type']) === 'repayment') {
+        const amt = parseNumericValue(row['Amount collected']);
+        partialCount = 1;
+        partialAmount = Number.isFinite(amt) ? amt : 0;
+      }
+
+      let disbursedCount = 0;
+      let disbursedAmount = 0;
+      let olbRecovered = 0;
+      if (
+        typeof row._disbursedCount === 'number' &&
+        typeof row._disbursedAmount === 'number' &&
+        typeof row._olbRecovered === 'number'
+      ) {
+        disbursedCount = row._disbursedCount;
+        disbursedAmount = row._disbursedAmount;
+        olbRecovered = row._olbRecovered;
+      } else if (normalizeMatchText(row['Transaction type']).includes('disbursement')) {
+        const amt = parseNumericValue(row['Amount collected']);
+        disbursedCount = 1;
+        disbursedAmount = Number.isFinite(amt) ? amt : 0;
+        olbRecovered = Number.isFinite(amt) ? amt : 0;
+      }
+
+      const totalCountCollected = partialCount + disbursedCount;
+      const totalAmountRecovered = partialAmount + olbRecovered;
+
+      return {
+        partialCount,
+        partialAmount,
+        disbursedCount,
+        disbursedAmount,
+        olbRecovered,
+        totalCountCollected,
+        totalAmountRecovered,
+      };
+    }
+
+    function getSummaryGroupColumn(filters) {
+      if (!filters) return 'District';
+      if (filters.creditOfficer) return 'Centre';
+      if (filters.branch) return 'Credit officer';
+      if (filters.area) return 'Branch';
+      if (filters.district) return 'Area';
+      return 'District';
+    }
+
+    function parseCsvMatrix(text) {
+      const rows = [];
+      let currentRow = [];
+      let currentCell = '';
+      let inQuotes = false;
+
+      const normalized = String(text ?? '').replace(/^\uFEFF/, '');
+
+      for (let i = 0; i < normalized.length; i++) {
+        const ch = normalized[i];
+        const nextCh = normalized[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && nextCh === '"') {
+            currentCell += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            currentCell += ch;
+          }
+        } else if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ',') {
+          currentRow.push(currentCell);
+          currentCell = '';
+        } else if (ch === '\r' && nextCh === '\n') {
+          currentRow.push(currentCell);
+          rows.push(currentRow);
+          currentRow = [];
+          currentCell = '';
+          i++;
+        } else if (ch === '\n' || ch === '\r') {
+          currentRow.push(currentCell);
+          rows.push(currentRow);
+          currentRow = [];
+          currentCell = '';
+        } else {
+          currentCell += ch;
+        }
+      }
+
+      if (currentCell.length > 0 || currentRow.length > 0) {
+        currentRow.push(currentCell);
+        rows.push(currentRow);
+      }
+
+      return rows;
+    }
+
+    function createEmptyTerritoryFilters() {
+      return {
         district: '',
         area: '',
         branch: '',
         creditOfficer: '',
         centre: '',
-        daysInArrears: '',
-        olbPrincipal: '',
-        olbTotal: '',
-        overduePrincipalInterest: '',
-        depositBalance: '',
-        productName: '',
-        clientName: '',
-        clientId: ''
+      };
+    }
+
+    function createEmptyDatasetState(defaultHeaderRow, fileFormat) {
+      return {
+        fileFormat,
+        fileName: '',
+        fileSize: 0,
+        workbook: null,
+        csvMatrix: null,
+        sheetNames: [],
+        activeSheet: '',
+        headerRowNumber: defaultHeaderRow,
+        tabularHeaders: [],
+        tabularRows: [],
+        filters: createEmptyTerritoryFilters(),
+        searchQuery: '',
+        sortColumn: null,
+        sortDirection: 'asc',
+      };
+    }
+
+    const appState = {
+      activeDatasetKey: 'par',
+      datasets: {
+        par: createEmptyDatasetState(7, 'xlsx'),
+        tx: createEmptyDatasetState(5, 'csv'),
       },
-      summaryGroups: [],
-      modalRecords: [],
-      modalTitleText: '',
-      modalCategoryText: ''
+      summaryExportCache: new Map(),
     };
 
-    const hierarchyLevels = [
-      { key: 'district', label: 'District', plural: 'Districts', selectEl: () => dom.filterDistrict },
-      { key: 'area', label: 'Area', plural: 'Areas', selectEl: () => dom.filterArea },
-      { key: 'branch', label: 'Branch', plural: 'Branches', selectEl: () => dom.filterBranch },
-      { key: 'creditOfficer', label: 'Credit Officer', plural: 'Credit Officers', selectEl: () => dom.filterCreditOfficer },
-      { key: 'centre', label: 'Centre', plural: 'Centres', selectEl: () => dom.filterCentre }
-    ];
+    function isDatasetLoaded(ds) {
+      return Boolean(ds && (ds.workbook || Array.isArray(ds.csvMatrix)));
+    }
 
-    // =========================================================================
-    // DOM REFERENCES
-    // =========================================================================
-    const dom = {
-      fileInput: document.getElementById('excelFileInput'),
-      disbursementFileInput: document.getElementById('disbursementFileInput'),
-      disbursementBtnLabel: document.getElementById('disbursementBtnLabel'),
-      dropzoneSection: document.getElementById('dropzoneSection'),
+    function getActiveDataset() {
+      return appState.datasets[appState.activeDatasetKey];
+    }
+
+    const elements = {
+      emptyWorkspacePrompt: document.getElementById('emptyWorkspacePrompt'),
+      parUploadBtn: document.getElementById('parUploadBtn'),
+      parFileInput: document.getElementById('parFileInput'),
+      parUploadDot: document.getElementById('parUploadDot'),
+      txUploadBtn: document.getElementById('txUploadBtn'),
+      txFileInput: document.getElementById('txFileInput'),
+      txUploadDot: document.getElementById('txUploadDot'),
+      clearAllBtn: document.getElementById('clearAllBtn'),
+      clearActiveBtn: document.getElementById('clearActiveBtn'),
+      tabParBtn: document.getElementById('tabParBtn'),
+      tabTxBtn: document.getElementById('tabTxBtn'),
+      statusBanner: document.getElementById('statusBanner'),
+      statusIcon: document.getElementById('statusIcon'),
+      statusTitle: document.getElementById('statusTitle'),
+      statusMessage: document.getElementById('statusMessage'),
+      dismissBannerBtn: document.getElementById('dismissBannerBtn'),
       workspaceSection: document.getElementById('workspaceSection'),
-      toastContainer: document.getElementById('toastContainer'),
-      hoverTooltip: document.getElementById('hoverTooltip'),
-
+      sheetSelect: document.getElementById('sheetSelect'),
+      headerRowInput: document.getElementById('headerRowInput'),
+      searchInput: document.getElementById('searchInput'),
+      clearSearchBtn: document.getElementById('clearSearchBtn'),
+      parSummarySection: document.getElementById('parSummarySection'),
+      summaryDrilldownBadge: document.getElementById('summaryDrilldownBadge'),
+      overallDrilldownSublabel: document.getElementById('overallDrilldownSublabel'),
+      overallSummaryGroupHeader: document.getElementById('overallSummaryGroupHeader'),
+      individualDrilldownLabel: document.getElementById('individualDrilldownLabel'),
+      overallSummaryCountBadge: document.getElementById('overallSummaryCountBadge'),
+      exportOverallSummaryBtn: document.getElementById('exportOverallSummaryBtn'),
+      overallSummaryBody: document.getElementById('overallSummaryBody'),
+      overallSummaryFoot: document.getElementById('overallSummaryFoot'),
+      resetTerritoryFiltersBtn: document.getElementById('resetTerritoryFiltersBtn'),
       filterDistrict: document.getElementById('filterDistrict'),
       filterArea: document.getElementById('filterArea'),
       filterBranch: document.getElementById('filterBranch'),
       filterCreditOfficer: document.getElementById('filterCreditOfficer'),
       filterCentre: document.getElementById('filterCentre'),
-
-      summaryLevelBadge: document.getElementById('summaryLevelBadge'),
-      breadcrumbNav: document.getElementById('breadcrumbNav'),
-      stepUpBtn: document.getElementById('stepUpBtn'),
-      summaryTableHead: document.getElementById('summaryTableHead'),
-      summaryTableBody: document.getElementById('summaryTableBody'),
-      summaryTableFoot: document.getElementById('summaryTableFoot'),
-
-      clientModalBackdrop: document.getElementById('clientModalBackdrop'),
-      modalTitle: document.getElementById('modalTitle'),
-      modalCategoryBadge: document.getElementById('modalCategoryBadge'),
-      modalSubtitle: document.getElementById('modalSubtitle'),
-      modalSearchInput: document.getElementById('modalSearchInput'),
-      modalFilteredCount: document.getElementById('modalFilteredCount'),
-      modalFilteredOlb: document.getElementById('modalFilteredOlb'),
-      modalTableHead: document.getElementById('modalTableHead'),
-      modalTableBody: document.getElementById('modalTableBody'),
-      modalExportBtn: document.getElementById('modalExportBtn'),
-      closeModalBtn: document.getElementById('closeModalBtn'),
-      modalDoneBtn: document.getElementById('modalDoneBtn')
+      parCategoryTablesContainer: document.getElementById('parCategoryTablesContainer'),
+      txTableCard: document.getElementById('txTableCard'),
+      exportMainTableTopBtn: document.getElementById('exportMainTableTopBtn'),
+      tableHead: document.getElementById('tableHead'),
+      tableBody: document.getElementById('tableBody'),
+      emptyFilterState: document.getElementById('emptyFilterState'),
+      resetFilterBtn: document.getElementById('resetFilterBtn'),
+      rowCountSummary: document.getElementById('rowCountSummary'),
+      exportCsvBtn: document.getElementById('exportCsvBtn'),
     };
 
-    // =========================================================================
-    // UTILITIES: TOASTS, FORMATTING, FLEXIBLE DATES, HEADER DETECTION
-    // =========================================================================
-    function showToast(message, type = 'info') {
-      const colors = {
-        success: 'bg-[#0A2240] text-[#FFD100] border-[#FFD100]',
-        warning: 'bg-[#0A2240] text-[#FFD100] border-[#FFD100]',
-        error: 'bg-[#C81E1E] text-white border-[#FFD100]',
-        info: 'bg-[#0F2C59] text-white border-slate-300'
+    function showBanner(type, title, message) {
+      const styles = {
+        info: 'bg-[#EFF6FF] border-[#002D72]/30 text-[#002D72]',
+        success: 'bg-emerald-50 border-emerald-200 text-emerald-950',
+        warning: 'bg-[#FFFBEB] border-[#FDB813] text-[#0A2540]',
+        error: 'bg-rose-50 border-rose-200 text-rose-950',
       };
-      const toast = document.createElement('div');
-      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs font-semibold transition-opacity duration-300 ${colors[type] || colors.info}`;
-      toast.textContent = message;
-      dom.toastContainer.appendChild(toast);
-      setTimeout(() => {
-        toast.classList.add('opacity-0');
-        setTimeout(() => toast.remove(), 300);
-      }, 3200);
+
+      const icons = {
+        info: `<svg class="w-5 h-5 text-[#002D72]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+        success: `<svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+        warning: `<svg class="w-5 h-5 text-[#002D72]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`,
+        error: `<svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+      };
+
+      elements.statusBanner.className = `rounded-2xl p-4 border flex items-start justify-between gap-3 transition-all ${styles[type] || styles.info}`;
+      elements.statusIcon.innerHTML = icons[type] || icons.info;
+      elements.statusTitle.textContent = title;
+      elements.statusMessage.textContent = message;
+      elements.statusBanner.classList.remove('hidden');
     }
 
-    function escapeHtml(str) {
-      return String(str ?? '')
+    function hideBanner() {
+      elements.statusBanner.classList.add('hidden');
+    }
+
+    function getFileExtension(filename) {
+      const parts = filename.split('.');
+      return parts.length > 1 ? parts.pop().toUpperCase() : '';
+    }
+
+    function readFileAsArrayBuffer(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error(`Unable to read "${file.name}".`));
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    function readFileAsText(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error(`Unable to read "${file.name}".`));
+        reader.readAsText(file);
+      });
+    }
+
+    function getDatasetMatrix(datasetKey) {
+      const ds = appState.datasets[datasetKey];
+      if (datasetKey === 'par') {
+        if (!ds.workbook || !ds.activeSheet) return null;
+        const sheet = ds.workbook.Sheets[ds.activeSheet];
+        if (!sheet) return null;
+        return XLSX.utils.sheet_to_json(sheet, {
+          header: 1,
+          defval: '',
+          blankrows: true,
+          raw: false,
+        });
+      }
+      return Array.isArray(ds.csvMatrix) ? ds.csvMatrix : null;
+    }
+
+    function parseDataset(datasetKey) {
+      const ds = appState.datasets[datasetKey];
+      const matrix = getDatasetMatrix(datasetKey);
+      if (!matrix) return;
+
+      const defaultRow = datasetKey === 'par' ? 7 : 5;
+      const headerRowNum = Math.max(1, parseInt(ds.headerRowNumber, 10) || defaultRow);
+      ds.headerRowNumber = headerRowNum;
+      const headerZeroIndex = headerRowNum - 1;
+
+      const sourceLabel = datasetKey === 'par'
+        ? `worksheet "${ds.activeSheet}"`
+        : `CSV "${ds.fileName}"`;
+
+      if (matrix.length < headerRowNum) {
+        ds.tabularHeaders = [];
+        ds.tabularRows = [];
+        if (datasetKey === 'tx') reconcileParWithTransactions();
+        syncWorkspaceUI();
+        showBanner(
+          'error',
+          `Insufficient Rows for Row ${headerRowNum} Header`,
+          `${sourceLabel} only has ${matrix.length} row(s). At least ${headerRowNum} rows are required.`
+        );
+        return;
+      }
+
+      const rawHeaderRow = matrix[headerZeroIndex] || [];
+      const rawDataMatrix = matrix.slice(headerZeroIndex + 1);
+
+      if (datasetKey === 'par') {
+        const canonicalToSourceColIndex = new Map();
+        let olbTotalColIndex = -1;
+
+        rawHeaderRow.forEach((cell, colIdx) => {
+          const normalized = normalizeHeaderKey(cell);
+          if (normalized === 'olb total' && olbTotalColIndex === -1) {
+            olbTotalColIndex = colIdx;
+          }
+          const canonical = ALLOWED_HEADER_MAP.get(normalized);
+          if (canonical && !canonicalToSourceColIndex.has(canonical)) {
+            canonicalToSourceColIndex.set(canonical, colIdx);
+          }
+        });
+
+        const matchedHeaders = ALLOWED_HEADERS.filter((h) => canonicalToSourceColIndex.has(h));
+        if (matchedHeaders.length === 0) {
+          ds.tabularHeaders = [];
+          ds.tabularRows = [];
+          syncWorkspaceUI();
+          showBanner(
+            'warning',
+            `No Matching PAR Headers Found on Row ${headerRowNum}`,
+            `None of the ${ALLOWED_HEADERS.length} requested PAR headers were found on Row ${headerRowNum} in ${sourceLabel}.`
+          );
+          return;
+        }
+
+        const finalHeaders = [...matchedHeaders, ...COMPUTED_HEADERS];
+        const parsedRows = [];
+
+        rawDataMatrix.forEach((rowCells, idx) => {
+          if (!Array.isArray(rowCells)) return;
+
+          const rowObj = {
+            _rowNum: headerRowNum + 1 + idx,
+          };
+          let hasAnyValue = false;
+
+          matchedHeaders.forEach((canonicalHeader) => {
+            const srcColIdx = canonicalToSourceColIndex.get(canonicalHeader);
+            const val = String(rowCells[srcColIdx] ?? '').trim();
+            if (val !== '') hasAnyValue = true;
+            rowObj[canonicalHeader] = val;
+          });
+
+          if (olbTotalColIndex !== -1) {
+            rowObj['OLB total'] = String(rowCells[olbTotalColIndex] ?? '').trim();
+          } else {
+            rowObj['OLB total'] = rowObj['OLB principal'] ?? '';
+          }
+
+          if (hasAnyValue) {
+            computeDerivedColumns(rowObj);
+            parsedRows.push(rowObj);
+          }
+        });
+
+        ds.tabularHeaders = finalHeaders;
+        ds.tabularRows = parsedRows;
+        ds.filters = createEmptyTerritoryFilters();
+        ds.sortColumn = null;
+        ds.sortDirection = 'asc';
+
+        reconcileParWithTransactions();
+        syncWorkspaceUI();
+      } else {
+        const txSourceColIndex = new Map();
+        rawHeaderRow.forEach((cell, colIdx) => {
+          const normalized = normalizeHeaderKey(cell);
+          const canonical = TX_SOURCE_HEADER_MAP.get(normalized);
+          if (canonical && !txSourceColIndex.has(canonical)) {
+            txSourceColIndex.set(canonical, colIdx);
+          }
+        });
+
+        const parsedRows = [];
+        rawDataMatrix.forEach((rowCells, idx) => {
+          if (!Array.isArray(rowCells)) return;
+
+          const getSrcVal = (key) => {
+            const colIdx = txSourceColIndex.get(key);
+            return colIdx !== undefined ? String(rowCells[colIdx] ?? '').trim() : '';
+          };
+
+          const firstName = getSrcVal('First Name');
+          const middleName = getSrcVal('Middle Name');
+          const lastName = getSrcVal('Last Name');
+          const clientName = [firstName, middleName, lastName].filter(Boolean).join(' ').trim();
+
+          const rowObj = {
+            _rowNum: headerRowNum + 1 + idx,
+            'Branch': getSrcVal('Branch'),
+            'Username': getSrcVal('Username'),
+            'Client Name': clientName,
+            'Account ID': getSrcVal('Account ID'),
+            'Loan Product ID': getSrcVal('Loan Product ID'),
+            'Transaction Type': getSrcVal('Transaction Type'),
+            'Transaction Amount': getSrcVal('Transaction Amount'),
+            'Loan Amount': getSrcVal('Loan Amount'),
+          };
+
+          const hasAnyValue = TX_DISPLAY_HEADERS.some((h) => rowObj[h] !== '');
+          if (hasAnyValue) {
+            parsedRows.push(rowObj);
+          }
+        });
+
+        ds.tabularHeaders = [...TX_DISPLAY_HEADERS];
+        ds.tabularRows = parsedRows;
+        ds.sortColumn = null;
+        ds.sortDirection = 'asc';
+
+        reconcileParWithTransactions();
+        syncWorkspaceUI();
+      }
+    }
+
+    async function handleDatasetFiles(datasetKey, fileList) {
+      if (!fileList || fileList.length === 0) return;
+
+      hideBanner();
+      const file = fileList[0];
+      const ext = getFileExtension(file.name);
+      const inputEl = datasetKey === 'par' ? elements.parFileInput : elements.txFileInput;
+
+      if (datasetKey === 'par') {
+        if (ext !== 'XLSX') {
+          inputEl.value = '';
+          showBanner(
+            'error',
+            'Invalid File Format — Only .xlsx Allowed',
+            `"${file.name}" is not a valid .xlsx workbook.`
+          );
+          return;
+        }
+
+        if (typeof XLSX === 'undefined') {
+          showBanner(
+            'error',
+            'Excel Parser Library Unavailable',
+            'Unable to parse .xlsx file.'
+          );
+          return;
+        }
+
+        try {
+          const buffer = await readFileAsArrayBuffer(file);
+          const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
+
+          if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
+            throw new Error('The uploaded .xlsx file contains no worksheets.');
+          }
+
+          appState.datasets.par = {
+            fileFormat: 'xlsx',
+            fileName: file.name,
+            fileSize: file.size,
+            workbook,
+            csvMatrix: null,
+            sheetNames: workbook.SheetNames,
+            activeSheet: workbook.SheetNames[0],
+            headerRowNumber: 7,
+            tabularHeaders: [],
+            tabularRows: [],
+            filters: createEmptyTerritoryFilters(),
+            searchQuery: '',
+            sortColumn: null,
+            sortDirection: 'asc',
+          };
+
+          appState.activeDatasetKey = 'par';
+          parseDataset('par');
+        } catch (err) {
+          showBanner(
+            'error',
+            'Failed to Parse PAR .xlsx Workbook',
+            err.message || `Could not read "${file.name}".`
+          );
+        }
+      } else {
+        if (ext !== 'CSV') {
+          inputEl.value = '';
+          showBanner(
+            'error',
+            'Invalid File Format — Only .csv Allowed',
+            `"${file.name}" is not a valid .csv file.`
+          );
+          return;
+        }
+
+        try {
+          const csvText = await readFileAsText(file);
+          const csvMatrix = parseCsvMatrix(csvText);
+
+          if (!csvMatrix || csvMatrix.length === 0) {
+            throw new Error('The uploaded .csv file is empty.');
+          }
+
+          appState.datasets.tx = {
+            fileFormat: 'csv',
+            fileName: file.name,
+            fileSize: file.size,
+            workbook: null,
+            csvMatrix,
+            sheetNames: [],
+            activeSheet: '',
+            headerRowNumber: 5,
+            tabularHeaders: [],
+            tabularRows: [],
+            filters: createEmptyTerritoryFilters(),
+            searchQuery: '',
+            sortColumn: null,
+            sortDirection: 'asc',
+          };
+
+          if (!isDatasetLoaded(appState.datasets.par)) {
+            appState.activeDatasetKey = 'tx';
+          }
+          parseDataset('tx');
+        } catch (err) {
+          showBanner(
+            'error',
+            'Failed to Parse Transaction .csv File',
+            err.message || `Could not read "${file.name}".`
+          );
+        }
+      }
+    }
+
+    function populateFilterSelect(selectEl, rows, columnName, placeholderLabel, currentVal) {
+      const uniqueVals = Array.from(
+        new Set(
+          rows
+            .map((r) => String(r[columnName] ?? '').trim())
+            .filter((v) => v !== '')
+        )
+      ).sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+
+      selectEl.innerHTML = '';
+      const allOpt = document.createElement('option');
+      allOpt.value = '';
+      allOpt.textContent = placeholderLabel;
+      selectEl.appendChild(allOpt);
+
+      uniqueVals.forEach((val) => {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = val;
+        selectEl.appendChild(opt);
+      });
+
+      const resolvedVal = uniqueVals.includes(currentVal) ? currentVal : '';
+      selectEl.value = resolvedVal;
+      return resolvedVal;
+    }
+
+    function syncParTerritoryDropdowns(parDs) {
+      const f = parDs.filters;
+      const allRows = parDs.tabularRows;
+
+      f.district = populateFilterSelect(elements.filterDistrict, allRows, 'District', 'All Districts', f.district);
+
+      const districtScopedRows = f.district
+        ? allRows.filter((r) => String(r['District'] ?? '').trim() === f.district)
+        : allRows;
+      f.area = populateFilterSelect(elements.filterArea, districtScopedRows, 'Area', 'All Areas', f.area);
+
+      const areaScopedRows = f.area
+        ? districtScopedRows.filter((r) => String(r['Area'] ?? '').trim() === f.area)
+        : districtScopedRows;
+      f.branch = populateFilterSelect(elements.filterBranch, areaScopedRows, 'Branch', 'All Branches', f.branch);
+
+      const branchScopedRows = f.branch
+        ? areaScopedRows.filter((r) => String(r['Branch'] ?? '').trim() === f.branch)
+        : areaScopedRows;
+      f.creditOfficer = populateFilterSelect(
+        elements.filterCreditOfficer,
+        branchScopedRows,
+        'Credit officer',
+        'All Credit Officers',
+        f.creditOfficer
+      );
+
+      const officerScopedRows = f.creditOfficer
+        ? branchScopedRows.filter((r) => String(r['Credit officer'] ?? '').trim() === f.creditOfficer)
+        : branchScopedRows;
+      f.centre = populateFilterSelect(elements.filterCentre, officerScopedRows, 'Centre', 'All Centres', f.centre);
+    }
+
+    function aggregateGroupRows(rows, groupCol) {
+      const groupMap = new Map();
+      let grandAccount = 0;
+      let grandOlb = 0;
+      let grandTotalCountCollected = 0;
+      let grandTotalAmountRecovered = 0;
+      let grandPartialCount = 0;
+      let grandPartialAmount = 0;
+      let grandDisbursedCount = 0;
+      let grandDisbursedAmount = 0;
+      let grandOlbRecovered = 0;
+
+      rows.forEach((row) => {
+        const rawGroupVal = String(row[groupCol] ?? '').trim();
+        const groupLabel = rawGroupVal || '(Blank)';
+        if (!groupMap.has(groupLabel)) {
+          groupMap.set(groupLabel, {
+            label: groupLabel,
+            totalAccount: 0,
+            totalOlb: 0,
+            totalCountCollected: 0,
+            totalAmountRecovered: 0,
+            partialCount: 0,
+            partialAmount: 0,
+            disbursedCount: 0,
+            disbursedAmount: 0,
+            olbRecovered: 0,
+          });
+        }
+        const entry = groupMap.get(groupLabel);
+        const olbNum = parseNumericValue(row['OLB principal']);
+        const safeOlb = Number.isFinite(olbNum) ? olbNum : 0;
+        const metrics = getRowSummaryMetrics(row);
+
+        entry.totalAccount += 1;
+        entry.totalOlb += safeOlb;
+        entry.totalCountCollected += metrics.totalCountCollected;
+        entry.totalAmountRecovered += metrics.totalAmountRecovered;
+        entry.partialCount += metrics.partialCount;
+        entry.partialAmount += metrics.partialAmount;
+        entry.disbursedCount += metrics.disbursedCount;
+        entry.disbursedAmount += metrics.disbursedAmount;
+        entry.olbRecovered += metrics.olbRecovered;
+
+        grandAccount += 1;
+        grandOlb += safeOlb;
+        grandTotalCountCollected += metrics.totalCountCollected;
+        grandTotalAmountRecovered += metrics.totalAmountRecovered;
+        grandPartialCount += metrics.partialCount;
+        grandPartialAmount += metrics.partialAmount;
+        grandDisbursedCount += metrics.disbursedCount;
+        grandDisbursedAmount += metrics.disbursedAmount;
+        grandOlbRecovered += metrics.olbRecovered;
+      });
+
+      const sortedEntries = Array.from(groupMap.values()).sort((a, b) =>
+        a.label.localeCompare(b.label, undefined, { numeric: true, sensitivity: 'base' })
+      );
+
+      return {
+        sortedEntries,
+        grandAccount,
+        grandOlb,
+        grandTotalCountCollected,
+        grandTotalAmountRecovered,
+        grandPartialCount,
+        grandPartialAmount,
+        grandDisbursedCount,
+        grandDisbursedAmount,
+        grandOlbRecovered,
+      };
+    }
+
+    function downloadCsvRows(headers, rowArrays, fileSlug) {
+      if (!Array.isArray(rowArrays) || rowArrays.length === 0) {
+        showBanner('warning', 'Nothing to Export', 'There are no rows to export.');
+        return;
+      }
+
+      const escapeCsvCell = (val) => {
+        const str = String(val ?? '');
+        if (/[",\r\n]/.test(str)) {
+          return `"${str.replace(/"/g, '""')}"`;
+        }
+        return str;
+      };
+
+      const csvLines = [
+        headers.map(escapeCsvCell).join(','),
+        ...rowArrays.map((r) => r.map(escapeCsvCell).join(',')),
+      ];
+
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${fileSlug}_${Date.now()}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    /**
+     * Extracts client list records from the active PAR dataset (respecting current territory filters
+     * and optional category filter when triggered from a specific category table).
+     */
+    function exportClientListFromPar(categoryKey = '') {
+      const parDs = appState.datasets.par;
+      if (!isDatasetLoaded(parDs) || !Array.isArray(parDs.tabularRows) || parDs.tabularRows.length === 0) {
+        showBanner('warning', 'No PAR Data Available', 'Upload a PAR (.xlsx) file first to export the client list.');
+        return;
+      }
+
+      let filteredRows = parDs.tabularRows;
+      const f = parDs.filters;
+      if (f.district) {
+        filteredRows = filteredRows.filter((r) => String(r['District'] ?? '').trim() === f.district);
+      }
+      if (f.area) {
+        filteredRows = filteredRows.filter((r) => String(r['Area'] ?? '').trim() === f.area);
+      }
+      if (f.branch) {
+        filteredRows = filteredRows.filter((r) => String(r['Branch'] ?? '').trim() === f.branch);
+      }
+      if (f.creditOfficer) {
+        filteredRows = filteredRows.filter((r) => String(r['Credit officer'] ?? '').trim() === f.creditOfficer);
+      }
+      if (f.centre) {
+        filteredRows = filteredRows.filter((r) => String(r['Centre'] ?? '').trim() === f.centre);
+      }
+      if (categoryKey) {
+        filteredRows = filteredRows.filter((r) => String(r['Par categories'] ?? '').trim() === categoryKey);
+      }
+
+      if (filteredRows.length === 0) {
+        showBanner('warning', 'No Matching Clients', 'No client records match the selected filters.');
+        return;
+      }
+
+      const clientHeaders = [
+        'District',
+        'Area',
+        'Branch',
+        'Credit officer',
+        'Centre',
+        'Centre meeting day',
+        'Product name',
+        'Client name',
+        'Account',
+        'Client (at date) mobile number',
+        'Days in arrears',
+        'OLB principal',
+        'Overdue principal + interest',
+        'Loan Cycle',
+        'Prod and Supple',
+        'Par categories',
+        'Amount collected',
+        'Transaction type',
+      ];
+
+      const clientRows = filteredRows.map((row) =>
+        clientHeaders.map((col) => {
+          const val = String(row[col] ?? '').trim();
+          const num = parseNumericValue(val);
+          if (val !== '' && !Number.isNaN(num) && num === 0) {
+            return '';
+          }
+          return val;
+        })
+      );
+
+      const slug = categoryKey
+        ? `par_client_list_${categoryKey.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`
+        : 'par_client_list';
+      downloadCsvRows(clientHeaders, clientRows, slug);
+    }
+
+    function exportSummaryTableByKey(cacheKey, fileSlug) {
+      const payload = appState.summaryExportCache.get(cacheKey);
+      if (!payload) {
+        showBanner('warning', 'Nothing to Export', 'Summary table data is not available.');
+        return;
+      }
+      downloadCsvRows(payload.headers, payload.rows, fileSlug);
+    }
+
+    function cacheSummaryTableExport(cacheKey, groupCol, agg) {
+      const headers = [
+        groupCol,
+        'Total Account',
+        'Total OLB principal',
+        'Total Count collected',
+        'total amoun recovered',
+        'Partial Count',
+        'Partial Total Amount',
+        'Disbursed Count',
+        'Disbursed Total Amount',
+        'Olb recovered',
+      ];
+      const rows = agg.sortedEntries.map((entry) => [
+        entry.label,
+        displayCountOrBlank(entry.totalAccount),
+        displayCurrencyOrBlank(entry.totalOlb),
+        displayCountOrBlank(entry.totalCountCollected),
+        displayCurrencyOrBlank(entry.totalAmountRecovered),
+        displayCountOrBlank(entry.partialCount),
+        displayCurrencyOrBlank(entry.partialAmount),
+        displayCountOrBlank(entry.disbursedCount),
+        displayCurrencyOrBlank(entry.disbursedAmount),
+        displayCurrencyOrBlank(entry.olbRecovered),
+      ]);
+      rows.push([
+        'Total',
+        displayCountOrBlank(agg.grandAccount),
+        displayCurrencyOrBlank(agg.grandOlb),
+        displayCountOrBlank(agg.grandTotalCountCollected),
+        displayCurrencyOrBlank(agg.grandTotalAmountRecovered),
+        displayCountOrBlank(agg.grandPartialCount),
+        displayCurrencyOrBlank(agg.grandPartialAmount),
+        displayCountOrBlank(agg.grandDisbursedCount),
+        displayCurrencyOrBlank(agg.grandDisbursedAmount),
+        displayCurrencyOrBlank(agg.grandOlbRecovered),
+      ]);
+      appState.summaryExportCache.set(cacheKey, { headers, rows });
+    }
+
+    function renderOverallSummaryTable(rows, groupCol) {
+      elements.overallDrilldownSublabel.textContent = groupCol;
+      elements.overallSummaryGroupHeader.textContent = groupCol;
+
+      const agg = aggregateGroupRows(rows, groupCol);
+      cacheSummaryTableExport('overall', groupCol, agg);
+
+      const {
+        sortedEntries,
+        grandAccount,
+        grandOlb,
+        grandTotalCountCollected,
+        grandTotalAmountRecovered,
+        grandPartialCount,
+        grandPartialAmount,
+        grandDisbursedCount,
+        grandDisbursedAmount,
+        grandOlbRecovered,
+      } = agg;
+
+      elements.overallSummaryCountBadge.textContent = `${grandAccount.toLocaleString()} total acct(s)`;
+
+      elements.overallSummaryBody.innerHTML = sortedEntries.length > 0
+        ? sortedEntries.map((entry) => `
+            <tr class="hover:bg-[#FFFBEB]/60 transition-colors">
+              <td class="py-2 px-2.5 font-semibold text-[#0A2540]">${escapeHTML(entry.label)}</td>
+              <td class="py-2 px-2 text-center font-mono text-[#0A2540]">${displayCountOrBlank(entry.totalAccount)}</td>
+              <td class="py-2 px-2 text-center font-mono text-[#0A2540]">${displayCurrencyOrBlank(entry.totalOlb)}</td>
+              <td class="py-2 px-2 text-center font-mono font-bold text-[#002D72] bg-emerald-50/40 border-l border-emerald-200/70">${displayCountOrBlank(entry.totalCountCollected)}</td>
+              <td class="py-2 px-2 text-center font-mono font-bold text-[#002D72] bg-emerald-50/40">${displayCurrencyOrBlank(entry.totalAmountRecovered)}</td>
+              <td class="py-2 px-2 text-center font-mono font-semibold text-[#002D72] bg-[#FFFBEB]/40 border-l border-[#FDB813]/30">${displayCountOrBlank(entry.partialCount)}</td>
+              <td class="py-2 px-2 text-center font-mono font-semibold text-[#002D72] bg-[#FFFBEB]/40">${displayCurrencyOrBlank(entry.partialAmount)}</td>
+              <td class="py-2 px-2 text-center font-mono font-semibold text-[#002D72] bg-[#EFF6FF]/40 border-l border-[#002D72]/15">${displayCountOrBlank(entry.disbursedCount)}</td>
+              <td class="py-2 px-2 text-center font-mono font-semibold text-[#002D72] bg-[#EFF6FF]/40">${displayCurrencyOrBlank(entry.disbursedAmount)}</td>
+              <td class="py-2 px-2 text-center font-mono font-semibold text-[#002D72] bg-[#EFF6FF]/40">${displayCurrencyOrBlank(entry.olbRecovered)}</td>
+            </tr>
+          `).join('')
+        : `
+            <tr>
+              <td colspan="10" class="py-4 px-4 text-center text-xs text-slate-400 italic">No records match the active filters</td>
+            </tr>
+          `;
+
+      elements.overallSummaryFoot.innerHTML = `
+        <tr>
+          <td class="py-2 px-2.5">Total</td>
+          <td class="py-2 px-2 text-center font-mono">${displayCountOrBlank(grandAccount)}</td>
+          <td class="py-2 px-2 text-center font-mono">${displayCurrencyOrBlank(grandOlb)}</td>
+          <td class="py-2 px-2 text-center font-mono bg-emerald-100/80 border-l border-emerald-300/70">${displayCountOrBlank(grandTotalCountCollected)}</td>
+          <td class="py-2 px-2 text-center font-mono bg-emerald-100/80">${displayCurrencyOrBlank(grandTotalAmountRecovered)}</td>
+          <td class="py-2 px-2 text-center font-mono bg-[#FDB813]/25 border-l border-[#FDB813]/40">${displayCountOrBlank(grandPartialCount)}</td>
+          <td class="py-2 px-2 text-center font-mono bg-[#FDB813]/25">${displayCurrencyOrBlank(grandPartialAmount)}</td>
+          <td class="py-2 px-2 text-center font-mono bg-[#DBEAFE]/70 border-l border-[#002D72]/20">${displayCountOrBlank(grandDisbursedCount)}</td>
+          <td class="py-2 px-2 text-center font-mono bg-[#DBEAFE]/70">${displayCurrencyOrBlank(grandDisbursedAmount)}</td>
+          <td class="py-2 px-2 text-center font-mono bg-[#DBEAFE]/70">${displayCurrencyOrBlank(grandOlbRecovered)}</td>
+        </tr>
+      `;
+    }
+
+    function buildCategoryBreakdownCard({ cacheKey, fileSlug, categoryKey, title, badgeText, badgeClass, groupCol, rows }) {
+      const agg = aggregateGroupRows(rows, groupCol);
+      cacheSummaryTableExport(cacheKey, groupCol, agg);
+
+      const {
+        sortedEntries,
+        grandAccount,
+        grandOlb,
+        grandTotalCountCollected,
+        grandTotalAmountRecovered,
+        grandPartialCount,
+        grandPartialAmount,
+        grandDisbursedCount,
+        grandDisbursedAmount,
+        grandOlbRecovered,
+      } = agg;
+
+      const bodyRowsHtml = sortedEntries.length > 0
+        ? sortedEntries.map((entry) => `
+            <tr class="hover:bg-[#FFFBEB]/50 transition-colors">
+              <td class="py-2 px-2 font-medium text-[#0A2540]">${escapeHTML(entry.label)}</td>
+              <td class="py-2 px-2 text-center font-mono text-[#0A2540]">${displayCountOrBlank(entry.totalAccount)}</td>
+              <td class="py-2 px-2 text-center font-mono text-[#0A2540]">${displayCurrencyOrBlank(entry.totalOlb)}</td>
+              <td class="py-2 px-2 text-center font-mono font-bold text-[#002D72] bg-emerald-50/40 border-l border-emerald-200/70">${displayCountOrBlank(entry.totalCountCollected)}</td>
+              <td class="py-2 px-2 text-center font-mono font-bold text-[#002D72] bg-emerald-50/40">${displayCurrencyOrBlank(entry.totalAmountRecovered)}</td>
+              <td class="py-2 px-2 text-center font-mono font-semibold text-[#002D72] bg-[#FFFBEB]/40 border-l border-[#FDB813]/30">${displayCountOrBlank(entry.partialCount)}</td>
+              <td class="py-2 px-2 text-center font-mono font-semibold text-[#002D72] bg-[#FFFBEB]/40">${displayCurrencyOrBlank(entry.partialAmount)}</td>
+              <td class="py-2 px-2 text-center font-mono font-semibold text-[#002D72] bg-[#EFF6FF]/40 border-l border-[#002D72]/15">${displayCountOrBlank(entry.disbursedCount)}</td>
+              <td class="py-2 px-2 text-center font-mono font-semibold text-[#002D72] bg-[#EFF6FF]/40">${displayCurrencyOrBlank(entry.disbursedAmount)}</td>
+              <td class="py-2 px-2 text-center font-mono font-semibold text-[#002D72] bg-[#EFF6FF]/40">${displayCurrencyOrBlank(entry.olbRecovered)}</td>
+            </tr>
+          `).join('')
+        : `
+            <tr>
+              <td colspan="10" class="py-3.5 px-3 text-center text-xs text-slate-400 italic">No records in this category</td>
+            </tr>
+          `;
+
+      const cardWrapper = document.createElement('div');
+      cardWrapper.className = 'rounded-xl border border-slate-200 bg-white overflow-hidden flex flex-col';
+
+      cardWrapper.innerHTML = `
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h5 class="text-xs sm:text-sm font-bold text-[#002D72]">${escapeHTML(title)}</h5>
+            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full ${badgeClass}">${escapeHTML(badgeText)}</span>
+            <span class="text-xs font-medium text-slate-500">By ${escapeHTML(groupCol)}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-category-key="${escapeHTML(categoryKey)}"
+              class="category-client-list-btn px-3 py-1 text-xs font-bold bg-[#FDB813] hover:bg-[#FCB912] text-[#002D72] rounded-lg shadow-2xs transition-colors cursor-pointer shrink-0"
+            >
+              export client list
+            </button>
+            <button
+              type="button"
+              data-export-cache-key="${escapeHTML(cacheKey)}"
+              data-export-slug="${escapeHTML(fileSlug)}"
+              class="category-export-btn px-3 py-1 text-xs font-bold bg-[#002D72] hover:bg-[#0A2540] text-white rounded-lg shadow-2xs transition-colors cursor-pointer shrink-0"
+            >
+              Export CSV
+            </button>
+          </div>
+        </div>
+        <div class="w-full">
+          <table class="w-full text-left border-collapse table-auto">
+            <thead class="text-[10px] font-bold text-slate-600 uppercase tracking-tight">
+              <tr class="bg-slate-100 border-b border-slate-200">
+                <th rowspan="2" class="py-1.5 px-2 align-bottom bg-white border-b border-slate-200">${escapeHTML(groupCol)}</th>
+                <th rowspan="2" class="py-1.5 px-2 text-center align-bottom bg-white border-b border-slate-200">Total Account</th>
+                <th rowspan="2" class="py-1.5 px-2 text-center align-bottom bg-white border-b border-slate-200">Total OLB principal</th>
+                <th colspan="2" class="py-1 px-2 text-center bg-emerald-50 text-[#002D72] border-b border-l border-emerald-200">Totals</th>
+                <th colspan="2" class="py-1 px-2 text-center bg-[#FFFBEB] text-[#002D72] border-b border-l border-[#FDB813]/60">Partial (Repayment)</th>
+                <th colspan="3" class="py-1 px-2 text-center bg-[#EFF6FF] text-[#002D72] border-b border-l border-[#002D72]/25">Disbursement Only</th>
+              </tr>
+              <tr class="bg-white border-b border-slate-200">
+                <th class="py-1.5 px-2 text-center bg-emerald-50/80 border-l border-emerald-200">Total Count collected</th>
+                <th class="py-1.5 px-2 text-center bg-emerald-50/80">total amoun recovered</th>
+                <th class="py-1.5 px-2 text-center bg-[#FFFBEB] border-l border-[#FDB813]/60">Count</th>
+                <th class="py-1.5 px-2 text-center bg-[#FFFBEB]">Total Amount</th>
+                <th class="py-1.5 px-2 text-center bg-[#EFF6FF] border-l border-[#002D72]/25">Count</th>
+                <th class="py-1.5 px-2 text-center bg-[#EFF6FF]">Total Amount</th>
+                <th class="py-1.5 px-2 text-center bg-[#EFF6FF]">Olb recovered</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+              ${bodyRowsHtml}
+            </tbody>
+            <tfoot class="bg-[#FFFBEB]/70 border-t-2 border-slate-200 text-xs sm:text-sm font-bold text-[#002D72]">
+              <tr>
+                <td class="py-2 px-2">Total</td>
+                <td class="py-2 px-2 text-center font-mono">${displayCountOrBlank(grandAccount)}</td>
+                <td class="py-2 px-2 text-center font-mono">${displayCurrencyOrBlank(grandOlb)}</td>
+                <td class="py-2 px-2 text-center font-mono bg-emerald-100/80 border-l border-emerald-300/70">${displayCountOrBlank(grandTotalCountCollected)}</td>
+                <td class="py-2 px-2 text-center font-mono bg-emerald-100/80">${displayCurrencyOrBlank(grandTotalAmountRecovered)}</td>
+                <td class="py-2 px-2 text-center font-mono bg-[#FDB813]/20 border-l border-[#FDB813]/40">${displayCountOrBlank(grandPartialCount)}</td>
+                <td class="py-2 px-2 text-center font-mono bg-[#FDB813]/20">${displayCurrencyOrBlank(grandPartialAmount)}</td>
+                <td class="py-2 px-2 text-center font-mono bg-[#DBEAFE]/70 border-l border-[#002D72]/20">${displayCountOrBlank(grandDisbursedCount)}</td>
+                <td class="py-2 px-2 text-center font-mono bg-[#DBEAFE]/70">${displayCurrencyOrBlank(grandDisbursedAmount)}</td>
+                <td class="py-2 px-2 text-center font-mono bg-[#DBEAFE]/70">${displayCurrencyOrBlank(grandOlbRecovered)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      `;
+
+      const clientListBtn = cardWrapper.querySelector('.category-client-list-btn');
+      if (clientListBtn) {
+        clientListBtn.addEventListener('click', () => {
+          exportClientListFromPar(clientListBtn.dataset.categoryKey || '');
+        });
+      }
+
+      const exportBtn = cardWrapper.querySelector('.category-export-btn');
+      if (exportBtn) {
+        exportBtn.addEventListener('click', () => {
+          exportSummaryTableByKey(exportBtn.dataset.exportCacheKey, exportBtn.dataset.exportSlug);
+        });
+      }
+
+      return cardWrapper;
+    }
+
+    function renderParSummarySection(rows, filters) {
+      const groupCol = getSummaryGroupColumn(filters);
+      elements.summaryDrilldownBadge.textContent = groupCol;
+      elements.individualDrilldownLabel.textContent = groupCol;
+
+      appState.summaryExportCache.clear();
+      renderOverallSummaryTable(rows, groupCol);
+
+      elements.parCategoryTablesContainer.innerHTML = '';
+      const categoryStyles = {
+        'Below 500': 'bg-[#FFFBEB] text-[#002D72] border border-[#FDB813]',
+        '1-7 Days': 'bg-[#EFF6FF] text-[#002D72] border border-[#002D72]/25',
+        '1-27 Days': 'bg-amber-50 text-amber-900 border border-amber-200',
+        'Par Reloan': 'bg-rose-50 text-rose-800 border border-rose-200',
+      };
+
+      PAR_CATEGORY_ROWS.forEach((catSpec) => {
+        const catRows = rows.filter((r) => String(r['Par categories'] ?? '').trim() === catSpec.key);
+        const safeSlug = `par_category_${catSpec.key.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
+        const card = buildCategoryBreakdownCard({
+          cacheKey: `cat:${catSpec.key}`,
+          fileSlug: safeSlug,
+          categoryKey: catSpec.key,
+          title: catSpec.label,
+          badgeText: `${catRows.length.toLocaleString()} acct(s)`,
+          badgeClass: categoryStyles[catSpec.key] || 'bg-slate-100 text-slate-700 border border-slate-200',
+          groupCol,
+          rows: catRows,
+        });
+        elements.parCategoryTablesContainer.appendChild(card);
+      });
+    }
+
+    function syncWorkspaceUI() {
+      const parDs = appState.datasets.par;
+      const txDs = appState.datasets.tx;
+      const parLoaded = isDatasetLoaded(parDs);
+      const txLoaded = isDatasetLoaded(txDs);
+
+      if (parLoaded) {
+        elements.parUploadDot.className = 'w-2 h-2 rounded-full bg-emerald-600';
+        elements.parUploadBtn.title = `PAR uploaded: ${parDs.fileName}`;
+      } else {
+        elements.parUploadDot.className = 'w-2 h-2 rounded-full bg-slate-300';
+        elements.parUploadBtn.title = 'Upload PAR Report (.xlsx)';
+      }
+
+      if (txLoaded) {
+        elements.txUploadDot.className = 'w-2 h-2 rounded-full bg-emerald-600';
+        elements.txUploadBtn.title = `Tx uploaded: ${txDs.fileName}`;
+      } else {
+        elements.txUploadDot.className = 'w-2 h-2 rounded-full bg-slate-300';
+        elements.txUploadBtn.title = 'Upload Transaction Updates (.csv)';
+      }
+
+      if (!parLoaded && !txLoaded) {
+        elements.emptyWorkspacePrompt.classList.remove('hidden');
+        elements.workspaceSection.classList.add('hidden');
+        elements.parSummarySection.classList.add('hidden');
+        elements.txTableCard.classList.add('hidden');
+        elements.clearAllBtn.classList.add('hidden');
+        elements.tableHead.innerHTML = '';
+        elements.tableBody.innerHTML = '';
+        return;
+      }
+
+      elements.emptyWorkspacePrompt.classList.add('hidden');
+
+      if (!isDatasetLoaded(appState.datasets[appState.activeDatasetKey])) {
+        appState.activeDatasetKey = parLoaded ? 'par' : 'tx';
+      }
+
+      elements.workspaceSection.classList.remove('hidden');
+      elements.clearAllBtn.classList.remove('hidden');
+
+      const activeKey = appState.activeDatasetKey;
+
+      if (activeKey === 'par') {
+        elements.parSummarySection.classList.remove('hidden');
+        elements.txTableCard.classList.add('hidden');
+        syncParTerritoryDropdowns(parDs);
+      } else {
+        elements.parSummarySection.classList.add('hidden');
+        elements.txTableCard.classList.remove('hidden');
+      }
+
+      renderTable();
+    }
+
+    function getProcessedTableData() {
+      const ds = getActiveDataset();
+      const headers = ds.tabularHeaders;
+      let filtered = ds.tabularRows;
+
+      if (appState.activeDatasetKey === 'par') {
+        const f = ds.filters;
+        if (f.district) {
+          filtered = filtered.filter((r) => String(r['District'] ?? '').trim() === f.district);
+        }
+        if (f.area) {
+          filtered = filtered.filter((r) => String(r['Area'] ?? '').trim() === f.area);
+        }
+        if (f.branch) {
+          filtered = filtered.filter((r) => String(r['Branch'] ?? '').trim() === f.branch);
+        }
+        if (f.creditOfficer) {
+          filtered = filtered.filter((r) => String(r['Credit officer'] ?? '').trim() === f.creditOfficer);
+        }
+        if (f.centre) {
+          filtered = filtered.filter((r) => String(r['Centre'] ?? '').trim() === f.centre);
+        }
+      }
+
+      const query = ds.searchQuery.trim().toLowerCase();
+      if (query) {
+        filtered = filtered.filter((row) =>
+          headers.some((header) => String(row[header] ?? '').toLowerCase().includes(query))
+        );
+      }
+
+      const preSortRows = filtered;
+
+      if (ds.sortColumn && headers.includes(ds.sortColumn)) {
+        const col = ds.sortColumn;
+        const dir = ds.sortDirection === 'asc' ? 1 : -1;
+
+        filtered = [...filtered].sort((a, b) => {
+          const valA = String(a[col] ?? '').trim();
+          const valB = String(b[col] ?? '').trim();
+
+          const cleanNumA = parseNumericValue(valA);
+          const cleanNumB = parseNumericValue(valB);
+          if (!Number.isNaN(cleanNumA) && !Number.isNaN(cleanNumB)) {
+            return (cleanNumA - cleanNumB) * dir;
+          }
+
+          return valA.localeCompare(valB, undefined, { numeric: true, sensitivity: 'base' }) * dir;
+        });
+      }
+
+      return {
+        headers,
+        rows: filtered,
+        summaryRows: preSortRows,
+        totalCount: ds.tabularRows.length,
+      };
+    }
+
+    function escapeHTML(str) {
+      return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -384,1193 +1819,263 @@
         .replace(/'/g, '&#39;');
     }
 
-    function parseCleanNumber(val) {
-      if (val === null || val === undefined || val === '') return NaN;
-      if (typeof val === 'number') return val;
-      const cleaned = String(val).replace(/,/g, '').replace(/[^\d.-]/g, '').trim();
-      if (cleaned === '' || cleaned === '-' || cleaned === '.') return NaN;
-      return parseFloat(cleaned);
-    }
+    function renderTable() {
+      const ds = getActiveDataset();
+      const isPar = appState.activeDatasetKey === 'par';
+      const { headers, rows, summaryRows, totalCount } = getProcessedTableData();
 
-    function formatCurrency(num) {
-      const safe = isNaN(num) ? 0 : num;
-      return safe.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function formatRatio(ratio) {
-      if (!isFinite(ratio) || isNaN(ratio)) return '0.0000';
-      return ratio.toLocaleString(undefined, { minimumFractionDigits: 4, maximumFractionDigits: 4 });
-    }
-
-    function normalizeHeader(str) {
-      return String(str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-    }
-
-    function normalizeClientKey(name) {
-      return String(name ?? '')
-        .toLowerCase()
-        .replace(/[^a-z0-9\s]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
-
-    function formatYearMonthLabel(ym) {
-      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || 'N/A';
-      const [y, m] = ym.split('-');
-      const monthIdx = parseInt(m, 10) - 1;
-      const monthLabel = MONTH_NAMES[monthIdx] || m;
-      return `${monthLabel} ${y} (${ym})`;
-    }
-
-    // Accepts virtually any date format: Excel serial, Date object, YYYY-MM-DD,
-    // MM/DD/YYYY, DD/MM/YYYY, DD-Mon-YYYY, Mon DD YYYY, YYYY/MM, Mon YYYY, etc.
-    function parseDateToIso(val) {
-      if (val === null || val === undefined || val === '') return '';
-
-      if (typeof val === 'number' && val > 20000 && val < 80000) {
-        const utcDays = Math.floor(val - 25569);
-        const dt = new Date(utcDays * 86400 * 1000);
-        if (!isNaN(dt.getTime())) return dt.toISOString().slice(0, 10);
-      }
-
-      if (val instanceof Date && !isNaN(val.getTime())) {
-        return val.toISOString().slice(0, 10);
-      }
-
-      const str = String(val).trim();
-      if (!str) return '';
-
-      const dmyNamed = str.match(/\b(\d{1,2})[\s./-]+([A-Za-z]+)[\s,./-]+(\d{2,4})\b/);
-      if (dmyNamed) {
-        const m = MONTH_MAP[dmyNamed[2].toLowerCase()];
-        if (m) {
-          const year = dmyNamed[3].length === 2 ? `20${dmyNamed[3]}` : dmyNamed[3];
-          return `${year}-${m}-${dmyNamed[1].padStart(2, '0')}`;
-        }
-      }
-
-      const mdyNamed = str.match(/\b([A-Za-z]+)[\s./-]+(\d{1,2}),?[\s./-]+(\d{2,4})\b/);
-      if (mdyNamed) {
-        const m = MONTH_MAP[mdyNamed[1].toLowerCase()];
-        if (m) {
-          const year = mdyNamed[3].length === 2 ? `20${mdyNamed[3]}` : mdyNamed[3];
-          return `${year}-${m}-${mdyNamed[2].padStart(2, '0')}`;
-        }
-      }
-
-      const myNamed = str.match(/\b([A-Za-z]+)[\s,./-]+(\d{4})\b/);
-      if (myNamed) {
-        const m = MONTH_MAP[myNamed[1].toLowerCase()];
-        if (m) {
-          return `${myNamed[2]}-${m}-01`;
-        }
-      }
-
-      const ymNumeric = str.match(/^\s*(\d{4})[-/](\d{1,2})\s*$/);
-      if (ymNumeric) {
-        return `${ymNumeric[1]}-${ymNumeric[2].padStart(2, '0')}-01`;
-      }
-
-      const isoMatch = str.match(/\b(\d{4})[-/](\d{1,2})[-/](\d{1,2})\b/);
-      if (isoMatch) {
-        return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
-      }
-
-      const compactMatch = str.match(/^\s*(\d{4})(0[1-9]|1[0-2])([0-2]\d|3[01])\s*$/);
-      if (compactMatch) {
-        return `${compactMatch[1]}-${compactMatch[2]}-${compactMatch[3]}`;
-      }
-
-      const slashMatch = str.match(/\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})\b/);
-      if (slashMatch) {
-        const p1 = parseInt(slashMatch[1], 10);
-        const p2 = parseInt(slashMatch[2], 10);
-        const year = slashMatch[3].length === 2 ? `20${slashMatch[3]}` : slashMatch[3];
-        let month, day;
-        if (p1 > 12) {
-          day = p1;
-          month = p2;
-        } else if (p2 > 12) {
-          month = p1;
-          day = p2;
-        } else {
-          month = p1;
-          day = p2;
-        }
-        if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
-          return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        }
-      }
-
-      const parsedNative = new Date(str);
-      if (!isNaN(parsedNative.getTime())) {
-        return parsedNative.toISOString().slice(0, 10);
-      }
-
-      return '';
-    }
-
-    function detectSystemMonthYearFromTopRows(topSixRows) {
-      const foundDates = [];
-      (topSixRows || []).forEach(rowArr => {
-        if (!Array.isArray(rowArr)) return;
-        rowArr.forEach(cell => {
-          const iso = parseDateToIso(cell);
-          if (iso) foundDates.push(iso);
-        });
-      });
-      if (foundDates.length > 0) {
-        foundDates.sort();
-        const latest = foundDates[foundDates.length - 1];
-        return {
-          iso: latest,
-          monthYear: latest.slice(0, 7)
-        };
-      }
-      return null;
-    }
-
-    function findBestHeader(headers, candidates) {
-      const normalizedHeaders = headers.map(h => ({ original: h, norm: normalizeHeader(h) }));
-      for (const candidate of candidates) {
-        const target = normalizeHeader(candidate);
-        const exact = normalizedHeaders.find(h => h.norm === target);
-        if (exact) return exact.original;
-      }
-      for (const candidate of candidates) {
-        const target = normalizeHeader(candidate);
-        const partial = normalizedHeaders.find(h => h.norm.includes(target));
-        if (partial) return partial.original;
-      }
-      return '';
-    }
-
-    // =========================================================================
-    // FORMULA EVALUATION:
-    // =IF(AND([@[Days in arrears]]>=28,LEFT([@[Product name]],1)="M"),"PAR Reloan",
-    //    IF(AND([@[Days in arrears]]>=8,[@[Days in arrears]]<=27),"8-27 Days",
-    //       IF([@[OLB principal]]<=500,"Below 500",
-    //          IF(AND([@[Days in arrears]]>=1,[@[Days in arrears]]<=7),"1 - 7 Days",0))))
-    // =========================================================================
-    function evaluateFormulaCategory(row) {
-      const daysVal = parseCleanNumber(row[state.colMap.daysInArrears]);
-      const principalVal = parseCleanNumber(row[state.colMap.olbPrincipal]);
-      const productName = state.colMap.productName ? String(row[state.colMap.productName] ?? '').trim() : '';
-      const startsWithM = productName.charAt(0).toUpperCase() === 'M';
-
-      if (!isNaN(daysVal) && daysVal >= 28 && startsWithM) {
-        return 'PAR Reloan';
-      }
-      if (!isNaN(daysVal) && daysVal >= 8 && daysVal <= 27) {
-        return '8-27 Days';
-      }
-      if (!isNaN(principalVal) && principalVal <= 500) {
-        return 'Below 500';
-      }
-      if (!isNaN(daysVal) && daysVal >= 1 && daysVal <= 7) {
-        return '1 - 7 Days';
-      }
-      return '0';
-    }
-
-    // =========================================================================
-    // SPREADSHEET & CSV PARSERS
-    // =========================================================================
-    function buildRecordsFromMatrix(matrix, startRowIndex = 0) {
-      if (!matrix || matrix.length <= startRowIndex) {
-        return { error: 'No rows found in the file.' };
-      }
-
-      const rawHeaderRow = matrix[startRowIndex];
-      const seenHeaders = new Map();
-      const cleanHeaders = rawHeaderRow.map((cell, idx) => {
-        let base = String(cell || '').trim();
-        if (!base) base = `Column_${idx + 1}`;
-        if (seenHeaders.has(base)) {
-          const count = seenHeaders.get(base) + 1;
-          seenHeaders.set(base, count);
-          return `${base}_${count}`;
-        }
-        seenHeaders.set(base, 1);
-        return base;
-      });
-
-      const records = [];
-      for (let i = startRowIndex + 1; i < matrix.length; i++) {
-        const rowArr = matrix[i];
-        const isEmptyRow = rowArr.every(cell => String(cell ?? '').trim() === '');
-        if (isEmptyRow) continue;
-
-        const obj = {};
-        cleanHeaders.forEach((h, colIdx) => {
-          obj[h] = rowArr[colIdx] !== undefined ? rowArr[colIdx] : '';
-        });
-        records.push(obj);
-      }
-
-      if (records.length === 0) {
-        return { error: 'No data rows found below the header row.' };
-      }
-
-      return { headers: cleanHeaders, records };
-    }
-
-    function parsePortfolioMatrix(arrayBuffer) {
-      const data = new Uint8Array(arrayBuffer);
-      const workbook = XLSX.read(data, { type: 'array' });
-      const firstSheetName = workbook.SheetNames[0];
-      const worksheet = workbook.Sheets[firstSheetName];
-      const matrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
-
-      if (matrix.length <= 6) {
-        return { error: 'The uploaded portfolio file has 6 or fewer rows. No data remains after removing the first 6 rows.', sheetName: firstSheetName };
-      }
-
-      const topSixRows = matrix.slice(0, 6);
-      const built = buildRecordsFromMatrix(matrix.slice(6), 0);
-      if (built.error) {
-        return { error: built.error, sheetName: firstSheetName };
-      }
-
-      return { headers: built.headers, records: built.records, topSixRows, sheetName: firstSheetName };
-    }
-
-    function parseDisbursementCsv(csvText) {
-      const workbook = XLSX.read(csvText, { type: 'string' });
-      const firstSheetName = workbook.SheetNames[0];
-      const worksheet = workbook.Sheets[firstSheetName];
-      const matrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
-
-      return buildRecordsFromMatrix(matrix, 0);
-    }
-
-    function buildDisbursementLookupMap() {
-      const map = new Map();
-      const clientCol = state.disbursementColMap.clientName;
-      const dateCol = state.disbursementColMap.disbursementDate;
-      const amtCol = state.disbursementColMap.disbursedAmount;
-
-      if (!clientCol) {
-        state.disbursementLookup = map;
+      if (isPar) {
+        renderParSummarySection(summaryRows, ds.filters);
         return;
       }
 
-      state.disbursementRows.forEach(dRow => {
-        const key = normalizeClientKey(dRow[clientCol]);
-        if (!key) return;
-        const isoDate = dateCol ? parseDateToIso(dRow[dateCol]) : '';
-        const monthYear = isoDate ? isoDate.slice(0, 7) : '';
-        const rawAmt = amtCol ? parseCleanNumber(dRow[amtCol]) : NaN;
-        const amount = isNaN(rawAmt) ? 0 : rawAmt;
+      const headerRow = document.createElement('tr');
 
-        if (!map.has(key)) {
-          map.set(key, []);
-        }
-        map.get(key).push({
-          amount,
-          date: isoDate,
-          monthYear,
-          rawDate: dateCol ? String(dRow[dateCol] ?? '') : '',
-          raw: dRow
-        });
-      });
+      const indexTh = document.createElement('th');
+      indexTh.className = 'py-3 pl-3 pr-2 text-left text-[11px] font-bold text-slate-400 select-none';
+      indexTh.textContent = 'Row';
+      headerRow.appendChild(indexTh);
 
-      state.disbursementLookup = map;
-    }
+      headers.forEach((header) => {
+        const th = document.createElement('th');
+        th.className = 'py-3 px-2.5 text-left text-[11px] font-bold uppercase tracking-tight cursor-pointer transition-colors select-none text-[#0A2540] hover:bg-slate-100/80';
+        th.textContent = header;
 
-    // =========================================================================
-    // PORTFOLIO FILE HANDLING (1ST UPLOAD FILE)
-    // =========================================================================
-    function handleExcelFile(file) {
-      if (!file) return;
-      state.fileName = file.name;
-
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          const parsed = parsePortfolioMatrix(e.target.result);
-          if (parsed.error) {
-            showToast(parsed.error, 'error');
-            return;
-          }
-
-          state.sheetName = parsed.sheetName;
-          const detectedSys = detectSystemMonthYearFromTopRows(parsed.topSixRows);
-          if (detectedSys) {
-            state.systemDateSample = detectedSys.iso;
-            state.systemMonthYear = detectedSys.monthYear;
+        th.addEventListener('click', () => {
+          if (ds.sortColumn === header) {
+            ds.sortDirection = ds.sortDirection === 'asc' ? 'desc' : 'asc';
           } else {
-            state.systemDateSample = todayStr;
-            state.systemMonthYear = todayStr.slice(0, 7);
+            ds.sortColumn = header;
+            ds.sortDirection = 'asc';
           }
-
-          initializeDataset(parsed.headers, parsed.records);
-          showToast(`Loaded ${parsed.records.length.toLocaleString()} portfolio records (Month/Year: ${formatYearMonthLabel(state.systemMonthYear)}).`, 'success');
-        } catch (err) {
-          console.error(err);
-          showToast('Error reading portfolio file. Please ensure it is a valid .xlsx, .xls, or .csv file.', 'error');
-        }
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
-    // =========================================================================
-    // DISBURSEMENT CSV FILE HANDLING (CSV ONLY, NO ROWS REMOVED)
-    // =========================================================================
-    function handleDisbursementFile(file) {
-      if (!file) return;
-
-      const isCsv = file.name.toLowerCase().endsWith('.csv') || file.type === 'text/csv';
-      if (!isCsv) {
-        dom.disbursementFileInput.value = '';
-        showToast('Please upload a CSV (.csv) file for Disbursement.', 'error');
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          const parsed = parseDisbursementCsv(e.target.result);
-          if (parsed.error) {
-            showToast(parsed.error, 'error');
-            return;
-          }
-
-          state.disbursementFileName = file.name;
-          state.disbursementHeaders = parsed.headers;
-          state.disbursementRows = parsed.records;
-
-          state.disbursementColMap.clientName = findBestHeader(parsed.headers, ['Client name', 'Client Name', 'Customer Name', 'Member Name', 'Borrower Name', 'Name', 'Client']);
-          state.disbursementColMap.disbursementDate = findBestHeader(parsed.headers, ['Disbursement date', 'Disbursement Date', 'Date Disbursed', 'Disbursed Date', 'Date', 'System Date', 'Posting Date']);
-          state.disbursementColMap.disbursedAmount = findBestHeader(parsed.headers, ['Loan amount disbursed', 'Loan Amount Disbursed', 'Actual disbursement', 'Actual Disbursement', 'Disbursed amount', 'Disbursed Amount', 'Disbursement amount', 'Disbursement Amount', 'Amount', 'Principal Disbursed']);
-
-          buildDisbursementLookupMap();
-
-          dom.disbursementBtnLabel.textContent = `Disb CSV: ${file.name.slice(0, 16)}${file.name.length > 16 ? '…' : ''}`;
-
-          if (state.rawRows.length === 0) {
-            initializeDataset(
-              ['Client name', 'District', 'Area', 'Branch', 'Credit officer', 'Centre', 'Product name', 'OLB principal', 'Days in arrears'],
-              []
-            );
-          }
-
-          recalculateAllCategories();
-          renderSummaryDashboard();
-          showToast(`Loaded ${parsed.records.length.toLocaleString()} disbursement rows from ${file.name} (matching Month/Year: ${formatYearMonthLabel(state.systemMonthYear)}).`, 'success');
-        } catch (err) {
-          console.error(err);
-          showToast('Error reading Disbursement CSV file.', 'error');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function initializeDataset(headers, records) {
-      state.headers = headers;
-      state.rawRows = records;
-
-      state.colMap.district = findBestHeader(headers, ['District', 'District Name']);
-      state.colMap.area = findBestHeader(headers, ['Area', 'Area Name']);
-      state.colMap.branch = findBestHeader(headers, ['Branch', 'Branch Name']);
-      state.colMap.creditOfficer = findBestHeader(headers, ['Credit officer', 'Credit Officer', 'Officer', 'Loan Officer', 'CO']);
-      state.colMap.centre = findBestHeader(headers, ['Centre', 'Center', 'Centre Name', 'Center Name']);
-      state.colMap.daysInArrears = findBestHeader(headers, ['Days in arrears', 'Days In Arrears', 'Arrears Days', 'Days Past Due']);
-      state.colMap.olbPrincipal = findBestHeader(headers, ['OLB principal', 'OLB Principal', 'Principal OLB', 'Principal Balance']);
-      state.colMap.olbTotal = findBestHeader(headers, ['OLB total', 'OLB Total', 'Total OLB']);
-      state.colMap.overduePrincipalInterest = findBestHeader(headers, ['Overdue principal + interest', 'Overdue Principal + Interest', 'Overdue Principal and Interest', 'Overdue Total']);
-      state.colMap.depositBalance = findBestHeader(headers, ['Deposit Balance', 'Deposit balance', 'Savings Balance', 'Deposit']);
-      state.colMap.productName = findBestHeader(headers, ['Product name', 'Product Name', 'Product', 'Loan Product']);
-      state.colMap.clientName = findBestHeader(headers, ['Client name', 'Client Name', 'Customer Name', 'Member Name', 'Borrower Name', 'Name', 'Client']);
-      state.colMap.clientId = findBestHeader(headers, ['Client ID', 'Account ID', 'Loan ID', 'Customer ID', 'Member ID', 'Account No']);
-
-      recalculateAllCategories();
-      resetFilterControls();
-
-      dom.dropzoneSection.classList.add('hidden');
-      dom.workspaceSection.classList.remove('hidden');
-
-      updateCascadingDropdowns();
-      renderSummaryDashboard();
-    }
-
-    function recalculateAllCategories() {
-      state.rawRows.forEach(row => {
-        row.__formulaCategory = evaluateFormulaCategory(row);
-        const numPrincipal = parseCleanNumber(row[state.colMap.olbPrincipal]);
-        row.__numericOlb = isNaN(numPrincipal) ? 0 : numPrincipal;
-      });
-    }
-
-    // =========================================================================
-    // DISBURSEMENT LOOKUP: CLIENT NAME MATCH + MONTH & YEAR MATCH
-    // =========================================================================
-    function getMatchingDisbursementsForRow(portfolioRow) {
-      if (!state.disbursementLookup || state.disbursementLookup.size === 0) return [];
-      const clientCol = state.colMap.clientName;
-      if (!clientCol) return [];
-
-      const targetKey = normalizeClientKey(portfolioRow[clientCol]);
-      if (!targetKey) return [];
-
-      const entries = state.disbursementLookup.get(targetKey);
-      if (!entries || entries.length === 0) return [];
-
-      const sysYm = state.systemMonthYear || '';
-      const hasDateColumn = Boolean(state.disbursementColMap.disbursementDate);
-
-      return entries.filter(item => {
-        if (!hasDateColumn || !sysYm) return true;
-        if (!item.monthYear) return false;
-        return item.monthYear === sysYm;
-      });
-    }
-
-    // =========================================================================
-    // CASCADING DROPDOWN FILTERS & DRILL-DOWN LEVEL DETERMINATION
-    // =========================================================================
-    function updateCascadingDropdowns() {
-      hierarchyLevels.forEach((level, idx) => {
-        const selectEl = level.selectEl();
-        const colName = state.colMap[level.key];
-
-        if (!colName) {
-          selectEl.innerHTML = `<option value="">(No "${level.label}" col)</option>`;
-          selectEl.disabled = true;
-          return;
-        }
-
-        selectEl.disabled = false;
-        const previousValue = selectEl.value;
-
-        const parentFiltered = state.rawRows.filter(row => {
-          for (let p = 0; p < idx; p++) {
-            const parentLevel = hierarchyLevels[p];
-            const parentCol = state.colMap[parentLevel.key];
-            const parentVal = parentLevel.selectEl().value;
-            if (parentCol && parentVal !== '') {
-              if (String(row[parentCol] ?? '').trim() !== parentVal) return false;
-            }
-          }
-          return true;
+          renderTable();
         });
 
-        const uniqueVals = Array.from(
-          new Set(
-            parentFiltered
-              .map(r => String(r[colName] ?? '').trim())
-              .filter(v => v !== '')
-          )
-        ).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-
-        selectEl.innerHTML =
-          `<option value="">All ${level.plural} (${uniqueVals.length})</option>` +
-          uniqueVals.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
-
-        if (uniqueVals.includes(previousValue)) {
-          selectEl.value = previousValue;
-        } else {
-          selectEl.value = '';
-        }
+        headerRow.appendChild(th);
       });
-    }
 
-    function resetFilterControls() {
-      hierarchyLevels.forEach(lvl => {
-        lvl.selectEl().value = '';
-      });
-    }
+      elements.tableHead.innerHTML = '';
+      elements.tableHead.appendChild(headerRow);
 
-    function getActiveHierarchyFilteredRows() {
-      return state.rawRows.filter(row => {
-        for (const level of hierarchyLevels) {
-          const colName = state.colMap[level.key];
-          const selectedVal = level.selectEl().value;
-          if (colName && selectedVal !== '') {
-            if (String(row[colName] ?? '').trim() !== selectedVal) {
-              return false;
-            }
-          }
-        }
-        return true;
-      });
-    }
+      elements.tableBody.innerHTML = '';
 
-    function getTargetGroupingLevel() {
-      if (!dom.filterDistrict.value) return hierarchyLevels[0];
-      if (!dom.filterArea.value) return hierarchyLevels[1];
-      if (!dom.filterBranch.value) return hierarchyLevels[2];
-      if (!dom.filterCreditOfficer.value) return hierarchyLevels[3];
-      return hierarchyLevels[4];
-    }
+      if (rows.length === 0) {
+        elements.emptyFilterState.classList.remove('hidden');
+      } else {
+        elements.emptyFilterState.classList.add('hidden');
+        const fragment = document.createDocumentFragment();
 
-    // =========================================================================
-    // SUMMARY TABLE AGGREGATION & RENDERING (PER-CATEGORY DISBURSEMENT & SIZE)
-    // =========================================================================
-    function renderSummaryDashboard() {
-      const scopedRows = getActiveHierarchyFilteredRows();
-      const targetLevel = getTargetGroupingLevel();
-      const groupColName = state.colMap[targetLevel.key];
+        rows.forEach((row) => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-[#FFFBEB]/60 transition-colors';
 
-      let totalOlb = 0;
-      let count8to27 = 0, olb8to27 = 0, disbAmt8to27 = 0, disbCnt8to27 = 0;
-      let countPar = 0, olbPar = 0, disbAmtPar = 0, disbCntPar = 0;
-      let countBelow500 = 0, olbBelow500 = 0, disbAmtBelow500 = 0, disbCntBelow500 = 0;
-      let count1to7 = 0, olb1to7 = 0, disbAmt1to7 = 0, disbCnt1to7 = 0;
-      let countZero = 0, olbZero = 0, disbAmtZero = 0, disbCntZero = 0;
+          const numTd = document.createElement('td');
+          numTd.className = 'py-2.5 pl-3 pr-2 text-xs font-mono text-slate-400';
+          numTd.textContent = row._rowNum;
+          tr.appendChild(numTd);
 
-      const groupMap = new Map();
-
-      scopedRows.forEach(row => {
-        const rawKey = groupColName ? String(row[groupColName] ?? '').trim() : 'All Records';
-        const groupName = rawKey || '(Unspecified)';
-
-        if (!groupMap.has(groupName)) {
-          groupMap.set(groupName, {
-            name: groupName,
-            allRows: [],
-            rows8to27: [],
-            rowsPar: [],
-            rowsBelow500: [],
-            rows1to7: [],
-            rowsZero: [],
-            totalOlb: 0,
-            olb8to27: 0, disbAmt8to27: 0, disbCnt8to27: 0, clients8to27: [],
-            olbPar: 0, disbAmtPar: 0, disbCntPar: 0, clientsPar: [],
-            olbBelow500: 0, disbAmtBelow500: 0, disbCntBelow500: 0, clientsBelow500: [],
-            olb1to7: 0, disbAmt1to7: 0, disbCnt1to7: 0, clients1to7: [],
-            olbZero: 0, disbAmtZero: 0, disbCntZero: 0, clientsZero: []
+          headers.forEach((header) => {
+            const td = document.createElement('td');
+            const cellVal = String(row[header] ?? '').trim();
+            const numVal = parseNumericValue(cellVal);
+            const isZero = cellVal !== '' && !Number.isNaN(numVal) && numVal === 0;
+            td.className = 'py-2.5 px-2.5 text-xs sm:text-sm break-words text-[#0A2540]';
+            td.innerHTML = (cellVal === '' || isZero) ? '' : escapeHTML(cellVal);
+            tr.appendChild(td);
           });
-        }
 
-        const bucket = groupMap.get(groupName);
-        bucket.allRows.push(row);
-        bucket.totalOlb += row.__numericOlb;
-        totalOlb += row.__numericOlb;
-
-        const matches = getMatchingDisbursementsForRow(row);
-        row.__disbursementMatches = matches;
-        const rowDisbCount = matches.length;
-        const rowDisbAmt = matches.reduce((s, m) => s + m.amount, 0);
-        row.__disbursedCount = rowDisbCount;
-        row.__disbursedAmount = rowDisbAmt;
-
-        const cName = state.colMap.clientName ? String(row[state.colMap.clientName] ?? '').trim() : '';
-
-        if (row.__formulaCategory === '8-27 Days') {
-          bucket.rows8to27.push(row);
-          bucket.olb8to27 += row.__numericOlb;
-          bucket.disbAmt8to27 += rowDisbAmt;
-          bucket.disbCnt8to27 += rowDisbCount;
-          if (rowDisbCount > 0 && cName && !bucket.clients8to27.includes(cName)) bucket.clients8to27.push(cName);
-          count8to27++; olb8to27 += row.__numericOlb; disbAmt8to27 += rowDisbAmt; disbCnt8to27 += rowDisbCount;
-        } else if (row.__formulaCategory === 'PAR Reloan') {
-          bucket.rowsPar.push(row);
-          bucket.olbPar += row.__numericOlb;
-          bucket.disbAmtPar += rowDisbAmt;
-          bucket.disbCntPar += rowDisbCount;
-          if (rowDisbCount > 0 && cName && !bucket.clientsPar.includes(cName)) bucket.clientsPar.push(cName);
-          countPar++; olbPar += row.__numericOlb; disbAmtPar += rowDisbAmt; disbCntPar += rowDisbCount;
-        } else if (row.__formulaCategory === 'Below 500') {
-          bucket.rowsBelow500.push(row);
-          bucket.olbBelow500 += row.__numericOlb;
-          bucket.disbAmtBelow500 += rowDisbAmt;
-          bucket.disbCntBelow500 += rowDisbCount;
-          if (rowDisbCount > 0 && cName && !bucket.clientsBelow500.includes(cName)) bucket.clientsBelow500.push(cName);
-          countBelow500++; olbBelow500 += row.__numericOlb; disbAmtBelow500 += rowDisbAmt; disbCntBelow500 += rowDisbCount;
-        } else if (row.__formulaCategory === '1 - 7 Days') {
-          bucket.rows1to7.push(row);
-          bucket.olb1to7 += row.__numericOlb;
-          bucket.disbAmt1to7 += rowDisbAmt;
-          bucket.disbCnt1to7 += rowDisbCount;
-          if (rowDisbCount > 0 && cName && !bucket.clients1to7.includes(cName)) bucket.clients1to7.push(cName);
-          count1to7++; olb1to7 += row.__numericOlb; disbAmt1to7 += rowDisbAmt; disbCnt1to7 += rowDisbCount;
-        } else {
-          bucket.rowsZero.push(row);
-          bucket.olbZero += row.__numericOlb;
-          bucket.disbAmtZero += rowDisbAmt;
-          bucket.disbCntZero += rowDisbCount;
-          if (rowDisbCount > 0 && cName && !bucket.clientsZero.includes(cName)) bucket.clientsZero.push(cName);
-          countZero++; olbZero += row.__numericOlb; disbAmtZero += rowDisbAmt; disbCntZero += rowDisbCount;
-        }
-      });
-
-      renderBreadcrumbTrail();
-
-      const groups = Array.from(groupMap.values()).sort((a, b) =>
-        a.name.localeCompare(b.name, undefined, { numeric: true })
-      );
-      groups.forEach(g => {
-        g.size8to27 = g.olb8to27 > 0 ? g.disbCnt8to27 / g.olb8to27 : 0;
-        g.sizePar = g.olbPar > 0 ? g.disbCntPar / g.olbPar : 0;
-        g.sizeBelow500 = g.olbBelow500 > 0 ? g.disbCntBelow500 / g.olbBelow500 : 0;
-        g.size1to7 = g.olb1to7 > 0 ? g.disbCnt1to7 / g.olb1to7 : 0;
-      });
-      state.summaryGroups = groups;
-
-      const grandSize8to27 = olb8to27 > 0 ? disbCnt8to27 / olb8to27 : 0;
-      const grandSizePar = olbPar > 0 ? disbCntPar / olbPar : 0;
-      const grandSizeBelow500 = olbBelow500 > 0 ? disbCntBelow500 / olbBelow500 : 0;
-      const grandSize1to7 = olb1to7 > 0 ? disbCnt1to7 / olb1to7 : 0;
-
-      const canDrillDeeper = targetLevel.key !== 'centre' && Boolean(groupColName);
-      dom.summaryLevelBadge.textContent = `${targetLevel.label} Summary (${groups.length})`;
-
-      dom.summaryTableHead.innerHTML = `
-        <tr>
-          <th class="px-4 py-3 text-left border-b border-slate-400">${escapeHtml(targetLevel.label)}</th>
-          <th class="px-3 py-3 text-right border-b border-slate-400">Total Accounts</th>
-          <th class="px-3 py-3 text-right border-b border-slate-400">OLB Principal</th>
-
-          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#FFD100]/35 text-[#0A2240]">8-27 Days (Count)</th>
-          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#FFD100]/35 text-[#0A2240]">8-27 Days OLB Principal</th>
-          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#FFD100]/35 text-[#0A2240]">8-27 Days Actual Disbursement</th>
-          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#FFD100]/25 text-[#0A2240]">8-27 Days Loan Portfolio Size</th>
-
-          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#C81E1E]/15 text-[#991B1B]">PAR Reloan (Count)</th>
-          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#C81E1E]/15 text-[#991B1B]">PAR Reloan OLB Principal</th>
-          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#C81E1E]/15 text-[#991B1B]">PAR Reloan Actual Disbursement</th>
-          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#C81E1E]/10 text-[#991B1B]">PAR Reloan Loan Portfolio Size</th>
-
-          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#0F2C59]/15 text-[#0A2240]">Below 500 (Count)</th>
-          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#0F2C59]/15 text-[#0A2240]">Below 500 OLB Principal</th>
-          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#0F2C59]/15 text-[#0A2240]">Below 500 Actual Disbursement</th>
-          <th class="px-3 py-3 text-right border-b border-slate-400 bg-[#0F2C59]/10 text-[#0A2240]">Below 500 Loan Portfolio Size</th>
-
-          <th class="px-3 py-3 text-right border-b border-slate-400 text-[#0A2240]">1 - 7 Days (Count)</th>
-          <th class="px-3 py-3 text-right border-b border-slate-400 text-[#0A2240]">1 - 7 Days OLB Principal</th>
-          <th class="px-3 py-3 text-right border-b border-slate-400 text-[#0A2240]">1 - 7 Days Actual Disbursement</th>
-          <th class="px-3 py-3 text-right border-b border-slate-400 bg-slate-200/70 text-[#0A2240]">1 - 7 Days Loan Portfolio Size</th>
-        </tr>
-      `;
-
-      if (groups.length === 0) {
-        dom.summaryTableBody.innerHTML = `
-          <tr>
-            <td colspan="19" class="px-4 py-10 text-center text-slate-500">
-              No summary figures match the selected filters.
-            </td>
-          </tr>`;
-        dom.summaryTableFoot.innerHTML = '';
-        return;
-      }
-
-      dom.summaryTableBody.innerHTML = groups.map((g, idx) => {
-        const nameCell = canDrillDeeper
-          ? `<button type="button" data-drill-value="${escapeHtml(g.name)}" class="drill-entity-btn inline-flex items-center gap-1.5 font-bold text-[#0A2240] hover:text-[#C81E1E] text-left group cursor-pointer">
-               <span>${escapeHtml(g.name)}</span>
-               <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-[#C81E1E] group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-               </svg>
-             </button>`
-          : `<span class="font-bold text-[#0A2240]">${escapeHtml(g.name)}</span>`;
-
-        return `
-          <tr class="hover:bg-slate-200/50 transition-colors">
-            <td class="px-4 py-3 whitespace-nowrap">${nameCell}</td>
-            <td class="px-3 py-3 text-right tabular-nums">
-              ${renderClickableFigure(idx, 'ALL', g.allRows.length, 'bg-slate-200 hover:bg-slate-300 text-[#0A2240] border border-slate-400')}
-            </td>
-            <td class="px-3 py-3 text-right tabular-nums font-semibold text-[#0A2240]">${formatCurrency(g.totalOlb)}</td>
-
-            <td class="px-3 py-3 text-right tabular-nums bg-[#FFD100]/15">
-              ${renderClickableFigure(idx, '8-27 Days', g.rows8to27.length, 'bg-[#FFD100] hover:bg-[#F5B800] text-[#0A2240] border border-[#0A2240]/20')}
-            </td>
-            <td class="px-3 py-3 text-right tabular-nums bg-[#FFD100]/15 text-[#0A2240] font-semibold">${formatCurrency(g.olb8to27)}</td>
-            <td class="px-3 py-3 text-right tabular-nums bg-[#FFD100]/15 text-[#0A2240] font-bold cursor-help underline decoration-dotted disb-hover-cell" data-group-idx="${idx}" data-cat-key="8to27">
-              ${formatCurrency(g.disbAmt8to27)}
-            </td>
-            <td class="px-3 py-3 text-right tabular-nums bg-[#FFD100]/10 text-[#0A2240] font-semibold">${formatRatio(g.size8to27)}</td>
-
-            <td class="px-3 py-3 text-right tabular-nums bg-[#C81E1E]/10">
-              ${renderClickableFigure(idx, 'PAR Reloan', g.rowsPar.length, 'bg-[#C81E1E]/20 hover:bg-[#C81E1E]/30 text-[#991B1B] border border-[#C81E1E]/50')}
-            </td>
-            <td class="px-3 py-3 text-right tabular-nums bg-[#C81E1E]/10 text-[#991B1B] font-semibold">${formatCurrency(g.olbPar)}</td>
-            <td class="px-3 py-3 text-right tabular-nums bg-[#C81E1E]/10 text-[#991B1B] font-bold cursor-help underline decoration-dotted disb-hover-cell" data-group-idx="${idx}" data-cat-key="par">
-              ${formatCurrency(g.disbAmtPar)}
-            </td>
-            <td class="px-3 py-3 text-right tabular-nums bg-[#C81E1E]/5 text-[#991B1B] font-semibold">${formatRatio(g.sizePar)}</td>
-
-            <td class="px-3 py-3 text-right tabular-nums bg-[#0F2C59]/10">
-              ${renderClickableFigure(idx, 'Below 500', g.rowsBelow500.length, 'bg-[#0F2C59]/20 hover:bg-[#0F2C59]/30 text-[#0A2240] border border-[#0F2C59]/40')}
-            </td>
-            <td class="px-3 py-3 text-right tabular-nums bg-[#0F2C59]/10 text-[#0A2240] font-semibold">${formatCurrency(g.olbBelow500)}</td>
-            <td class="px-3 py-3 text-right tabular-nums bg-[#0F2C59]/10 text-[#0A2240] font-bold cursor-help underline decoration-dotted disb-hover-cell" data-group-idx="${idx}" data-cat-key="below500">
-              ${formatCurrency(g.disbAmtBelow500)}
-            </td>
-            <td class="px-3 py-3 text-right tabular-nums bg-[#0F2C59]/5 text-[#0A2240] font-semibold">${formatRatio(g.sizeBelow500)}</td>
-
-            <td class="px-3 py-3 text-right tabular-nums">
-              ${renderClickableFigure(idx, '1 - 7 Days', g.rows1to7.length, 'bg-slate-200 hover:bg-slate-300 text-[#0A2240] border border-slate-300')}
-            </td>
-            <td class="px-3 py-3 text-right tabular-nums text-[#0A2240] font-semibold">${formatCurrency(g.olb1to7)}</td>
-            <td class="px-3 py-3 text-right tabular-nums text-[#0A2240] font-bold cursor-help underline decoration-dotted disb-hover-cell" data-group-idx="${idx}" data-cat-key="1to7">
-              ${formatCurrency(g.disbAmt1to7)}
-            </td>
-            <td class="px-3 py-3 text-right tabular-nums bg-slate-100/70 text-[#0A2240] font-semibold">${formatRatio(g.size1to7)}</td>
-          </tr>
-        `;
-      }).join('');
-
-      dom.summaryTableFoot.innerHTML = `
-        <tr>
-          <td class="px-4 py-3 uppercase tracking-wider text-xs text-[#FFD100]">Grand Total (${groups.length} ${groups.length === 1 ? targetLevel.label : targetLevel.plural})</td>
-          <td class="px-3 py-3 text-right tabular-nums">
-            <button type="button" data-scope-cat="ALL" class="scope-figure-btn underline decoration-slate-400 hover:text-[#FFD100] cursor-pointer">${scopedRows.length.toLocaleString()}</button>
-          </td>
-          <td class="px-3 py-3 text-right tabular-nums">${formatCurrency(totalOlb)}</td>
-
-          <td class="px-3 py-3 text-right tabular-nums">
-            <button type="button" data-scope-cat="8-27 Days" class="scope-figure-btn underline decoration-[#FFD100] text-[#FFD100] hover:text-white cursor-pointer">${count8to27.toLocaleString()}</button>
-          </td>
-          <td class="px-3 py-3 text-right tabular-nums text-[#FFD100]">${formatCurrency(olb8to27)}</td>
-          <td class="px-3 py-3 text-right tabular-nums text-[#FFD100] cursor-help underline decoration-dotted disb-hover-cell" data-group-idx="GRAND" data-cat-key="8to27">
-            ${formatCurrency(disbAmt8to27)}
-          </td>
-          <td class="px-3 py-3 text-right tabular-nums text-[#FFD100]">${formatRatio(grandSize8to27)}</td>
-
-          <td class="px-3 py-3 text-right tabular-nums">
-            <button type="button" data-scope-cat="PAR Reloan" class="scope-figure-btn underline decoration-[#FCA5A5] text-[#FCA5A5] hover:text-white cursor-pointer">${countPar.toLocaleString()}</button>
-          </td>
-          <td class="px-3 py-3 text-right tabular-nums text-[#FCA5A5]">${formatCurrency(olbPar)}</td>
-          <td class="px-3 py-3 text-right tabular-nums text-[#FCA5A5] cursor-help underline decoration-dotted disb-hover-cell" data-group-idx="GRAND" data-cat-key="par">
-            ${formatCurrency(disbAmtPar)}
-          </td>
-          <td class="px-3 py-3 text-right tabular-nums text-[#FCA5A5]">${formatRatio(grandSizePar)}</td>
-
-          <td class="px-3 py-3 text-right tabular-nums">
-            <button type="button" data-scope-cat="Below 500" class="scope-figure-btn underline decoration-slate-300 text-slate-200 hover:text-[#FFD100] cursor-pointer">${countBelow500.toLocaleString()}</button>
-          </td>
-          <td class="px-3 py-3 text-right tabular-nums text-slate-200">${formatCurrency(olbBelow500)}</td>
-          <td class="px-3 py-3 text-right tabular-nums text-slate-200 cursor-help underline decoration-dotted disb-hover-cell" data-group-idx="GRAND" data-cat-key="below500">
-            ${formatCurrency(disbAmtBelow500)}
-          </td>
-          <td class="px-3 py-3 text-right tabular-nums text-slate-200">${formatRatio(grandSizeBelow500)}</td>
-
-          <td class="px-3 py-3 text-right tabular-nums">
-            <button type="button" data-scope-cat="1 - 7 Days" class="scope-figure-btn underline decoration-slate-400 hover:text-[#FFD100] cursor-pointer">${count1to7.toLocaleString()}</button>
-          </td>
-          <td class="px-3 py-3 text-right tabular-nums text-white">${formatCurrency(olb1to7)}</td>
-          <td class="px-3 py-3 text-right tabular-nums text-white cursor-help underline decoration-dotted disb-hover-cell" data-group-idx="GRAND" data-cat-key="1to7">
-            ${formatCurrency(disbAmt1to7)}
-          </td>
-          <td class="px-3 py-3 text-right tabular-nums text-[#FFD100]">${formatRatio(grandSize1to7)}</td>
-        </tr>
-      `;
-    }
-
-    function renderClickableFigure(groupIndex, categoryKey, count, badgeClasses) {
-      if (count === 0) {
-        return `<span class="text-slate-400 font-normal">0</span>`;
-      }
-      return `<button type="button" data-group-idx="${groupIndex}" data-cat="${categoryKey}" title="Click to view ${count} client(s)" class="figure-btn inline-flex items-center justify-end min-w-[2.25rem] px-2.5 py-1 rounded-md font-bold ${badgeClasses} transition cursor-pointer">${count.toLocaleString()}</button>`;
-    }
-
-    function renderBreadcrumbTrail() {
-      const crumbs = [
-        { label: 'All Districts', levelIdx: -1 }
-      ];
-
-      hierarchyLevels.forEach((lvl, idx) => {
-        const val = lvl.selectEl().value;
-        if (val) {
-          crumbs.push({ label: `${lvl.label}: ${val}`, levelIdx: idx });
-        }
-      });
-
-      dom.breadcrumbNav.innerHTML = crumbs.map((c, i) => {
-        const isLast = i === crumbs.length - 1;
-        const separator = i > 0 ? `<span class="text-slate-400">/</span>` : '';
-        if (isLast) {
-          return `${separator}<span class="font-bold text-[#0A2240]">${escapeHtml(c.label)}</span>`;
-        }
-        return `${separator}<button type="button" data-crumb-level="${c.levelIdx}" class="crumb-btn text-[#0A2240] hover:text-[#C81E1E] hover:underline font-semibold cursor-pointer">${escapeHtml(c.label)}</button>`;
-      }).join('');
-
-      if (dom.filterDistrict.value) {
-        dom.stepUpBtn.classList.remove('hidden');
-      } else {
-        dom.stepUpBtn.classList.add('hidden');
-      }
-    }
-
-    // =========================================================================
-    // HOVER TOOLTIP ON CATEGORY ACTUAL DISBURSEMENT
-    // =========================================================================
-    function positionTooltip(e) {
-      const offset = 14;
-      const rect = dom.hoverTooltip.getBoundingClientRect();
-      let left = e.clientX + offset;
-      let top = e.clientY + offset;
-      if (left + rect.width > window.innerWidth - 12) {
-        left = Math.max(12, e.clientX - rect.width - offset);
-      }
-      if (top + rect.height > window.innerHeight - 12) {
-        top = Math.max(12, e.clientY - rect.height - offset);
-      }
-      dom.hoverTooltip.style.left = `${left}px`;
-      dom.hoverTooltip.style.top = `${top}px`;
-    }
-
-    function showDisbursementHover(targetEl, e) {
-      const idxAttr = targetEl.dataset.groupIdx;
-      const catKey = targetEl.dataset.catKey;
-      const catMetaMap = {
-        '8to27': { label: '8-27 Days', olbProp: 'olb8to27', amtProp: 'disbAmt8to27', cntProp: 'disbCnt8to27', sizeProp: 'size8to27', clientsProp: 'clients8to27' },
-        'par': { label: 'PAR Reloan', olbProp: 'olbPar', amtProp: 'disbAmtPar', cntProp: 'disbCntPar', sizeProp: 'sizePar', clientsProp: 'clientsPar' },
-        'below500': { label: 'Below 500', olbProp: 'olbBelow500', amtProp: 'disbAmtBelow500', cntProp: 'disbCntBelow500', sizeProp: 'sizeBelow500', clientsProp: 'clientsBelow500' },
-        '1to7': { label: '1 - 7 Days', olbProp: 'olb1to7', amtProp: 'disbAmt1to7', cntProp: 'disbCnt1to7', sizeProp: 'size1to7', clientsProp: 'clients1to7' }
-      };
-      const meta = catMetaMap[catKey];
-      if (!meta) return;
-
-      let html = '';
-
-      if (idxAttr === 'GRAND') {
-        const gOlb = state.summaryGroups.reduce((s, g) => s + g[meta.olbProp], 0);
-        const gAmt = state.summaryGroups.reduce((s, g) => s + g[meta.amtProp], 0);
-        const gCnt = state.summaryGroups.reduce((s, g) => s + g[meta.cntProp], 0);
-        const gSize = gOlb > 0 ? gCnt / gOlb : 0;
-
-        html = `
-          <div class="font-bold text-[#FFD100] border-b border-white/15 pb-1">Grand Total — ${escapeHtml(meta.label)}</div>
-          <div class="flex justify-between gap-4"><span>Actual Disbursement:</span><strong class="tabular-nums text-emerald-300">${formatCurrency(gAmt)}</strong></div>
-          <div class="flex justify-between gap-4"><span>Actual Disbursed Count:</span><strong class="tabular-nums">${gCnt.toLocaleString()}</strong></div>
-          <div class="flex justify-between gap-4"><span>Category OLB Principal:</span><strong class="tabular-nums">${formatCurrency(gOlb)}</strong></div>
-          <div class="flex justify-between gap-4"><span>Loan Portfolio Size:</span><strong class="tabular-nums text-[#FFD100]">${formatRatio(gSize)}</strong></div>
-          <div class="text-[11px] text-slate-300 pt-0.5">System Month/Year: ${escapeHtml(formatYearMonthLabel(state.systemMonthYear))}</div>
-        `;
-      } else {
-        const g = state.summaryGroups[parseInt(idxAttr, 10)];
-        if (!g) return;
-        const cList = g[meta.clientsProp] || [];
-        const clientsPreview = cList.length > 0
-          ? cList.slice(0, 5).join(', ') + (cList.length > 5 ? ` (+${cList.length - 5} more)` : '')
-          : 'None in system month/year';
-
-        html = `
-          <div class="font-bold text-[#FFD100] border-b border-white/15 pb-1">${escapeHtml(g.name)} — ${escapeHtml(meta.label)}</div>
-          <div class="flex justify-between gap-4"><span>Actual Disbursement:</span><strong class="tabular-nums text-emerald-300">${formatCurrency(g[meta.amtProp])}</strong></div>
-          <div class="flex justify-between gap-4"><span>Actual Disbursed Count:</span><strong class="tabular-nums">${g[meta.cntProp].toLocaleString()}</strong></div>
-          <div class="flex justify-between gap-4"><span>Category OLB Principal:</span><strong class="tabular-nums">${formatCurrency(g[meta.olbProp])}</strong></div>
-          <div class="flex justify-between gap-4"><span>Loan Portfolio Size:</span><strong class="tabular-nums text-[#FFD100]">${formatRatio(g[meta.sizeProp])}</strong></div>
-          <div class="text-[11px] text-slate-300 pt-0.5">Matched Clients: ${escapeHtml(clientsPreview)}</div>
-        `;
-      }
-
-      dom.hoverTooltip.innerHTML = html;
-      dom.hoverTooltip.classList.remove('hidden');
-      positionTooltip(e);
-    }
-
-    function hideDisbursementHover() {
-      dom.hoverTooltip.classList.add('hidden');
-    }
-
-    // =========================================================================
-    // DRILL-DOWN NAVIGATION ACTIONS
-    // =========================================================================
-    function drillDownIntoEntity(entityValue) {
-      const targetLevel = getTargetGroupingLevel();
-      const selectEl = targetLevel.selectEl();
-      selectEl.value = entityValue;
-
-      const currentIdx = hierarchyLevels.findIndex(l => l.key === targetLevel.key);
-      for (let i = currentIdx + 1; i < hierarchyLevels.length; i++) {
-        hierarchyLevels[i].selectEl().value = '';
-      }
-
-      updateCascadingDropdowns();
-      renderSummaryDashboard();
-    }
-
-    function stepUpOneLevel() {
-      for (let i = hierarchyLevels.length - 1; i >= 0; i--) {
-        if (hierarchyLevels[i].selectEl().value !== '') {
-          hierarchyLevels[i].selectEl().value = '';
-          break;
-        }
-      }
-      updateCascadingDropdowns();
-      renderSummaryDashboard();
-    }
-
-    // =========================================================================
-    // CLICKABLE FIGURE -> CLIENT LIST MODAL POPUP
-    // =========================================================================
-    function openClientModal(records, titleText, categoryLabel) {
-      state.modalRecords = records || [];
-      state.modalTitleText = titleText;
-      state.modalCategoryText = categoryLabel;
-
-      dom.modalTitle.textContent = titleText;
-      dom.modalCategoryBadge.textContent = categoryLabel === 'ALL' ? 'All Categories' : categoryLabel;
-      dom.modalCategoryBadge.className = getCategoryBadgeClasses(categoryLabel);
-      dom.modalSearchInput.value = '';
-
-      renderModalClientTable();
-      dom.clientModalBackdrop.classList.remove('hidden');
-    }
-
-    function closeClientModal() {
-      dom.clientModalBackdrop.classList.add('hidden');
-    }
-
-    function getCategoryBadgeClasses(cat) {
-      if (cat === '8-27 Days') return 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FFD100] text-[#0A2240] border border-[#0A2240]/20';
-      if (cat === 'PAR Reloan') return 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#C81E1E] text-white border border-[#991B1B]';
-      if (cat === 'Below 500') return 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#0A2240] text-[#FFD100] border border-[#FFD100]/40';
-      if (cat === '1 - 7 Days') return 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-900 border border-sky-300';
-      return 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-[#0A2240] border border-slate-400';
-    }
-
-    function getFilteredModalRecords() {
-      const q = dom.modalSearchInput.value.trim().toLowerCase();
-      if (!q) return state.modalRecords;
-      return state.modalRecords.filter(r =>
-        state.headers.some(h => String(r[h] ?? '').toLowerCase().includes(q))
-      );
-    }
-
-    function renderModalClientTable() {
-      const visible = getFilteredModalRecords();
-      const totalOlb = visible.reduce((sum, r) => sum + r.__numericOlb, 0);
-
-      dom.modalSubtitle.textContent = `${state.modalRecords.length.toLocaleString()} total client(s) in this selection`;
-      dom.modalFilteredCount.textContent = visible.length.toLocaleString();
-      dom.modalFilteredOlb.textContent = formatCurrency(totalOlb);
-
-      const preferredCols = [
-        state.colMap.clientId,
-        state.colMap.clientName,
-        state.colMap.productName,
-        state.colMap.district,
-        state.colMap.area,
-        state.colMap.branch,
-        state.colMap.creditOfficer,
-        state.colMap.centre,
-        state.colMap.olbPrincipal,
-        state.colMap.daysInArrears
-      ].filter((col, idx, arr) => col && arr.indexOf(col) === idx);
-
-      const displayCols = preferredCols.length > 0 ? preferredCols : state.headers.slice(0, 8);
-
-      dom.modalTableHead.innerHTML = `
-        <tr>
-          <th class="px-3 py-2.5 border-b border-slate-300">#</th>
-          ${displayCols.map(c => `<th class="px-3 py-2.5 border-b border-slate-300 whitespace-nowrap">${escapeHtml(c)}</th>`).join('')}
-          <th class="px-3 py-2.5 border-b border-slate-300 whitespace-nowrap text-right">Disbursed Amt</th>
-          <th class="px-3 py-2.5 border-b border-slate-300 whitespace-nowrap">Formula Status</th>
-        </tr>
-      `;
-
-      if (visible.length === 0) {
-        dom.modalTableBody.innerHTML = `
-          <tr>
-            <td colspan="${displayCols.length + 3}" class="px-4 py-8 text-center text-slate-500">
-              No clients match your search query.
-            </td>
-          </tr>`;
-        return;
-      }
-
-      dom.modalTableBody.innerHTML = visible.map((row, idx) => {
-        const cells = displayCols.map(c => {
-          const isClientName = c === state.colMap.clientName;
-          const isNumeric = c === state.colMap.olbPrincipal || c === state.colMap.daysInArrears;
-          const cellClass = isClientName
-            ? 'font-semibold text-[#0A2240]'
-            : isNumeric
-              ? 'tabular-nums font-medium text-[#0A2240]'
-              : 'text-slate-600';
-          return `<td class="px-3 py-2 whitespace-nowrap ${cellClass}">${escapeHtml(row[c])}</td>`;
-        }).join('');
-
-        return `
-          <tr class="hover:bg-slate-100 transition-colors">
-            <td class="px-3 py-2 text-slate-400 font-mono">${idx + 1}</td>
-            ${cells}
-            <td class="px-3 py-2 whitespace-nowrap text-right tabular-nums font-semibold text-emerald-900">${formatCurrency(row.__disbursedAmount || 0)}</td>
-            <td class="px-3 py-2 whitespace-nowrap">
-              <span class="${getCategoryBadgeClasses(row.__formulaCategory)}">${escapeHtml(row.__formulaCategory)}</span>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    // =========================================================================
-    // EXCEL EXPORTS (.xlsx)
-    // =========================================================================
-    function exportRecordsToExcel(rowsToExport, baseFileName) {
-      if (!rowsToExport || rowsToExport.length === 0) {
-        showToast('No records available to export for this selection.', 'warning');
-        return;
-      }
-
-      const exportColumns = [
-        { header: 'District', mappedCol: state.colMap.district },
-        { header: 'Area', mappedCol: state.colMap.area },
-        { header: 'Branch', mappedCol: state.colMap.branch },
-        { header: 'Credit officer', mappedCol: state.colMap.creditOfficer },
-        { header: 'Client name', mappedCol: state.colMap.clientName },
-        { header: 'OLB principal', mappedCol: state.colMap.olbPrincipal },
-        { header: 'OLB total', mappedCol: state.colMap.olbTotal },
-        { header: 'Overdue principal + interest', mappedCol: state.colMap.overduePrincipalInterest },
-        { header: 'Deposit Balance', mappedCol: state.colMap.depositBalance },
-        { header: 'Centre', mappedCol: state.colMap.centre },
-        { header: 'Product name', mappedCol: state.colMap.productName }
-      ];
-
-      const exportData = rowsToExport.map(row => {
-        const cleanObj = {};
-        exportColumns.forEach(({ header, mappedCol }) => {
-          cleanObj[header] = mappedCol ? (row[mappedCol] ?? '') : '';
+          fragment.appendChild(tr);
         });
-        return cleanObj;
-      });
 
-      const worksheet = XLSX.utils.json_to_sheet(exportData);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, 'Exported_Clients');
+        elements.tableBody.appendChild(fragment);
+      }
 
-      const activeFilters = hierarchyLevels
-        .map(l => l.selectEl().value)
-        .filter(Boolean);
-
-      const suffix = activeFilters.length > 0
-        ? '_' + activeFilters.join('_').replace(/[^a-zA-Z0-9_-]/g, '')
-        : '';
-
-      const dateStamp = new Date().toISOString().slice(0, 10);
-      const finalName = `${baseFileName}${suffix}_${dateStamp}.xlsx`;
-      XLSX.writeFile(workbook, finalName);
-      showToast(`Exported ${rowsToExport.length.toLocaleString()} records to ${finalName}`, 'success');
+      elements.rowCountSummary.textContent = `Showing ${rows.length.toLocaleString()} of ${totalCount.toLocaleString()} ${totalCount === 1 ? 'record' : 'records'}`;
     }
 
-    // =========================================================================
-    // EVENT LISTENERS
-    // =========================================================================
-    dom.fileInput.addEventListener('change', (e) => {
-      if (e.target.files && e.target.files[0]) {
-        handleExcelFile(e.target.files[0]);
-      }
-    });
-
-    dom.disbursementFileInput.addEventListener('change', (e) => {
-      if (e.target.files && e.target.files[0]) {
-        handleDisbursementFile(e.target.files[0]);
-      }
-    });
-
-    ['dragenter', 'dragover'].forEach(evtName => {
-      dom.dropzoneSection.addEventListener(evtName, (e) => {
-        e.preventDefault();
-        dom.dropzoneSection.classList.add('border-[#0A2240]', 'bg-[#FFD100]/10');
-      });
-    });
-
-    ['dragleave', 'drop'].forEach(evtName => {
-      dom.dropzoneSection.addEventListener(evtName, (e) => {
-        e.preventDefault();
-        dom.dropzoneSection.classList.remove('border-[#0A2240]', 'bg-[#FFD100]/10');
-      });
-    });
-
-    dom.dropzoneSection.addEventListener('drop', (e) => {
-      const files = e.dataTransfer?.files;
-      if (files && files[0]) {
-        handleExcelFile(files[0]);
-      }
-    });
-
-    hierarchyLevels.forEach((level, idx) => {
-      level.selectEl().addEventListener('change', () => {
-        for (let i = idx + 1; i < hierarchyLevels.length; i++) {
-          hierarchyLevels[i].selectEl().value = '';
-        }
-        updateCascadingDropdowns();
-        renderSummaryDashboard();
-      });
-    });
-
-    dom.stepUpBtn.addEventListener('click', stepUpOneLevel);
-
-    dom.breadcrumbNav.addEventListener('click', (e) => {
-      const btn = e.target.closest('.crumb-btn');
-      if (!btn) return;
-      const levelIdx = parseInt(btn.dataset.crumbLevel, 10);
-      for (let i = levelIdx + 1; i < hierarchyLevels.length; i++) {
-        hierarchyLevels[i].selectEl().value = '';
-      }
-      updateCascadingDropdowns();
-      renderSummaryDashboard();
-    });
-
-    dom.summaryTableBody.addEventListener('click', (e) => {
-      const drillBtn = e.target.closest('.drill-entity-btn');
-      if (drillBtn) {
-        drillDownIntoEntity(drillBtn.dataset.drillValue);
+    function exportCurrentViewToCSV() {
+      const ds = getActiveDataset();
+      const { headers, rows } = getProcessedTableData();
+      if (rows.length === 0) {
+        showBanner('warning', 'Nothing to Export', 'There are no visible rows to export.');
         return;
       }
 
-      const figBtn = e.target.closest('.figure-btn');
-      if (figBtn) {
-        const groupIdx = parseInt(figBtn.dataset.groupIdx, 10);
-        const cat = figBtn.dataset.cat;
-        const group = state.summaryGroups[groupIdx];
-        if (!group) return;
-
-        let targetRows = group.allRows;
-        if (cat === '8-27 Days') targetRows = group.rows8to27;
-        else if (cat === 'PAR Reloan') targetRows = group.rowsPar;
-        else if (cat === 'Below 500') targetRows = group.rowsBelow500;
-        else if (cat === '1 - 7 Days') targetRows = group.rows1to7;
-        else if (cat === '0') targetRows = group.rowsZero;
-
-        const targetLevel = getTargetGroupingLevel();
-        openClientModal(targetRows, `${targetLevel.label}: ${group.name}`, cat);
-      }
-    });
-
-    function handleHoverMove(e) {
-      const cell = e.target.closest('.disb-hover-cell');
-      if (cell) {
-        showDisbursementHover(cell, e);
-      } else {
-        hideDisbursementHover();
-      }
+      const fallbackPrefix = appState.activeDatasetKey === 'par' ? 'par_export' : 'transaction_updates';
+      const baseName = ds.fileName.replace(/\.(xlsx|csv)$/i, '') || fallbackPrefix;
+      const exportedRows = rows.map((row) =>
+        headers.map((h) => {
+          const v = String(row[h] ?? '').trim();
+          const n = parseNumericValue(v);
+          return (v !== '' && !Number.isNaN(n) && n === 0) ? '' : v;
+        })
+      );
+      downloadCsvRows(headers, exportedRows, `${baseName}_filtered`);
     }
-    dom.summaryTableBody.addEventListener('mousemove', handleHoverMove);
-    dom.summaryTableBody.addEventListener('mouseleave', hideDisbursementHover);
-    dom.summaryTableFoot.addEventListener('mousemove', handleHoverMove);
-    dom.summaryTableFoot.addEventListener('mouseleave', hideDisbursementHover);
 
-    dom.summaryTableFoot.addEventListener('click', (e) => {
-      const scopeBtn = e.target.closest('.scope-figure-btn');
-      if (!scopeBtn) return;
-      const cat = scopeBtn.dataset.scopeCat;
-      const scoped = getActiveHierarchyFilteredRows();
-      const filtered = cat === 'ALL' ? scoped : scoped.filter(r => r.__formulaCategory === cat);
-      openClientModal(filtered, 'Current Filtered Scope (Grand Total)', cat);
-    });
-
-    dom.modalSearchInput.addEventListener('input', renderModalClientTable);
-    dom.closeModalBtn.addEventListener('click', closeClientModal);
-    dom.modalDoneBtn.addEventListener('click', closeClientModal);
-    dom.clientModalBackdrop.addEventListener('click', (e) => {
-      if (e.target === dom.clientModalBackdrop) closeClientModal();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !dom.clientModalBackdrop.classList.contains('hidden')) {
-        closeClientModal();
+    function clearSingleDataset(datasetKey) {
+      if (datasetKey === 'par') {
+        appState.datasets.par = createEmptyDatasetState(7, 'xlsx');
+        elements.parFileInput.value = '';
+      } else {
+        appState.datasets.tx = createEmptyDatasetState(5, 'csv');
+        elements.txFileInput.value = '';
+        reconcileParWithTransactions();
       }
+      hideBanner();
+      syncWorkspaceUI();
+    }
+
+    function resetApplication() {
+      appState.datasets.par = createEmptyDatasetState(7, 'xlsx');
+      appState.datasets.tx = createEmptyDatasetState(5, 'csv');
+      appState.activeDatasetKey = 'par';
+      elements.parFileInput.value = '';
+      elements.txFileInput.value = '';
+      hideBanner();
+      syncWorkspaceUI();
+    }
+
+    // ==================== Event Listeners ====================
+
+    elements.parUploadBtn.addEventListener('click', () => {
+      elements.parFileInput.value = '';
+      elements.parFileInput.click();
     });
-    dom.modalExportBtn.addEventListener('click', () => {
-      const visible = getFilteredModalRecords();
-      const safeLabel = state.modalCategoryText.replace(/[^a-zA-Z0-9_-]/g, '_');
-      exportRecordsToExcel(visible, `Client_List_${safeLabel}`);
+
+    elements.parFileInput.addEventListener('change', (e) => {
+      handleDatasetFiles('par', e.target.files);
     });
+
+    elements.txUploadBtn.addEventListener('click', () => {
+      elements.txFileInput.value = '';
+      elements.txFileInput.click();
+    });
+
+    elements.txFileInput.addEventListener('change', (e) => {
+      handleDatasetFiles('tx', e.target.files);
+    });
+
+    document.querySelectorAll('.export-client-list-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        exportClientListFromPar(btn.dataset.categoryKey || '');
+      });
+    });
+
+    elements.filterDistrict.addEventListener('change', (e) => {
+      const parDs = appState.datasets.par;
+      parDs.filters.district = e.target.value;
+      parDs.filters.area = '';
+      parDs.filters.branch = '';
+      parDs.filters.creditOfficer = '';
+      parDs.filters.centre = '';
+      syncWorkspaceUI();
+    });
+
+    elements.filterArea.addEventListener('change', (e) => {
+      const parDs = appState.datasets.par;
+      parDs.filters.area = e.target.value;
+      parDs.filters.branch = '';
+      parDs.filters.creditOfficer = '';
+      parDs.filters.centre = '';
+      syncWorkspaceUI();
+    });
+
+    elements.filterBranch.addEventListener('change', (e) => {
+      const parDs = appState.datasets.par;
+      parDs.filters.branch = e.target.value;
+      parDs.filters.creditOfficer = '';
+      parDs.filters.centre = '';
+      syncWorkspaceUI();
+    });
+
+    elements.filterCreditOfficer.addEventListener('change', (e) => {
+      const parDs = appState.datasets.par;
+      parDs.filters.creditOfficer = e.target.value;
+      parDs.filters.centre = '';
+      syncWorkspaceUI();
+    });
+
+    elements.filterCentre.addEventListener('change', (e) => {
+      const parDs = appState.datasets.par;
+      parDs.filters.centre = e.target.value;
+      syncWorkspaceUI();
+    });
+
+    elements.resetTerritoryFiltersBtn.addEventListener('click', () => {
+      const parDs = appState.datasets.par;
+      parDs.filters = createEmptyTerritoryFilters();
+      syncWorkspaceUI();
+    });
+
+    elements.tabParBtn.addEventListener('click', () => {
+      if (!isDatasetLoaded(appState.datasets.par)) {
+        elements.parFileInput.click();
+        return;
+      }
+      appState.activeDatasetKey = 'par';
+      hideBanner();
+      syncWorkspaceUI();
+    });
+
+    elements.tabTxBtn.addEventListener('click', () => {
+      if (!isDatasetLoaded(appState.datasets.tx)) {
+        elements.txFileInput.click();
+        return;
+      }
+      appState.activeDatasetKey = 'tx';
+      hideBanner();
+      syncWorkspaceUI();
+    });
+
+    elements.sheetSelect.addEventListener('change', (e) => {
+      const ds = getActiveDataset();
+      ds.activeSheet = e.target.value;
+      parseDataset(appState.activeDatasetKey);
+    });
+
+    elements.headerRowInput.addEventListener('change', (e) => {
+      const ds = getActiveDataset();
+      const defaultRow = appState.activeDatasetKey === 'par' ? 7 : 5;
+      const val = parseInt(e.target.value, 10);
+      ds.headerRowNumber = Number.isFinite(val) && val >= 1 ? val : defaultRow;
+      e.target.value = ds.headerRowNumber;
+      parseDataset(appState.activeDatasetKey);
+    });
+
+    elements.searchInput.addEventListener('input', (e) => {
+      const ds = getActiveDataset();
+      ds.searchQuery = e.target.value;
+      elements.clearSearchBtn.classList.toggle('hidden', ds.searchQuery.length === 0);
+      renderTable();
+    });
+
+    elements.clearSearchBtn.addEventListener('click', () => {
+      const ds = getActiveDataset();
+      ds.searchQuery = '';
+      elements.searchInput.value = '';
+      elements.clearSearchBtn.classList.add('hidden');
+      elements.searchInput.focus();
+      renderTable();
+    });
+
+    elements.resetFilterBtn.addEventListener('click', () => {
+      const ds = getActiveDataset();
+      ds.searchQuery = '';
+      elements.searchInput.value = '';
+      elements.clearSearchBtn.classList.add('hidden');
+      renderTable();
+    });
+
+    elements.exportOverallSummaryBtn.addEventListener('click', () => {
+      exportSummaryTableByKey('overall', 'par_overall_summary');
+    });
+
+    elements.clearActiveBtn.addEventListener('click', () => clearSingleDataset(appState.activeDatasetKey));
+    elements.clearAllBtn.addEventListener('click', resetApplication);
+    elements.exportMainTableTopBtn.addEventListener('click', exportCurrentViewToCSV);
+    elements.exportCsvBtn.addEventListener('click', exportCurrentViewToCSV);
+    elements.dismissBannerBtn.addEventListener('click', hideBanner);
   </script>
 </body>
 </html>
