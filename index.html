@@ -263,6 +263,57 @@
       color: var(--brand-cerulean);
     }
 
+    /* PAR Category Toggle Buttons */
+    .category-btn-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .cat-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--neutral-light);
+      color: var(--brand-charcoal);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(35, 31, 32, 0.05);
+      transition: all 0.16s ease;
+    }
+
+    .cat-toggle-btn:hover {
+      border-color: var(--brand-cerulean);
+      background: var(--brand-sky-soft);
+      transform: translateY(-1px);
+    }
+
+    .cat-toggle-btn.active {
+      background: var(--brand-charcoal);
+      color: var(--neutral-light);
+      border-color: var(--brand-charcoal);
+      box-shadow: 0 6px 16px rgba(35, 31, 32, 0.18);
+    }
+
+    .cat-toggle-btn .cat-count-pill {
+      background: var(--brand-yellow);
+      color: var(--brand-charcoal);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .cat-toggle-btn.active .cat-count-pill {
+      background: var(--brand-cerulean);
+      color: var(--neutral-light);
+    }
+
     /* Main Container */
     .container {
       max-width: 1520px;
@@ -389,6 +440,7 @@
       box-shadow: var(--shadow);
       margin-bottom: 24px;
       overflow: hidden;
+      width: 100%;
     }
 
     .summary-card.recovery-highlight {
@@ -444,6 +496,12 @@
       color: var(--neutral-muted);
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .breadcrumb-bar {
       display: flex;
       flex-wrap: wrap;
@@ -493,9 +551,10 @@
 
     .drill-action {
       color: var(--brand-cerulean);
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      margin-left: 8px;
+      margin-left: 6px;
+      display: inline-block;
     }
 
     .total-row td {
@@ -503,6 +562,53 @@
       color: var(--brand-charcoal);
       font-weight: 800;
       border-top: 2px solid var(--brand-cerulean);
+    }
+
+    /* Distinct Column Shading for Recovered vs Partial Pay across All Summary Tables */
+    thead th.col-rec-acct {
+      background: #0B5FA5;
+      color: #FFFFFF;
+      border-bottom-color: #7CC4FA;
+    }
+    thead th.col-rec-olb {
+      background: #1479C9;
+      color: #FFFFFF;
+      border-bottom-color: #A6D8FF;
+    }
+    tbody td.col-rec-acct {
+      background-color: #E8F4FD;
+    }
+    tbody td.col-rec-olb {
+      background-color: #F3F9FE;
+    }
+    .total-row td.col-rec-acct {
+      background-color: #D2EBFC;
+    }
+    .total-row td.col-rec-olb {
+      background-color: #E2F2FD;
+    }
+
+    thead th.col-part-acct {
+      background: #C88400;
+      color: #FFFFFF;
+      border-bottom-color: #FFE082;
+    }
+    thead th.col-part-olb {
+      background: #E09B00;
+      color: #231F20;
+      border-bottom-color: #FFF0B3;
+    }
+    tbody td.col-part-acct {
+      background-color: #FFF6DC;
+    }
+    tbody td.col-part-olb {
+      background-color: #FFFBEB;
+    }
+    .total-row td.col-part-acct {
+      background-color: #FFEBAD;
+    }
+    .total-row td.col-part-olb {
+      background-color: #FFF4CC;
     }
 
     .par-categories-section {
@@ -516,30 +622,42 @@
       gap: 20px;
     }
 
-    /* Table Wrapper */
+    .category-placeholder {
+      background: var(--neutral-light);
+      border: 1px dashed var(--brand-sky);
+      border-radius: var(--radius);
+      padding: 24px 18px;
+      text-align: center;
+      color: var(--neutral-muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    /* Flexible Table Wrapper without Horizontal or Vertical Scrollbars */
     .table-wrapper {
       background: var(--neutral-light);
-      overflow-x: auto;
-      max-height: 360px;
+      width: 100%;
+      overflow: visible;
     }
 
     table {
       width: 100%;
+      table-layout: auto;
       border-collapse: collapse;
-      font-size: 0.86rem;
+      font-size: clamp(0.72rem, 0.85vw, 0.85rem);
       text-align: left;
     }
 
     thead th {
-      position: sticky;
-      top: 0;
       background: var(--brand-charcoal);
       color: var(--neutral-light);
       font-weight: 700;
-      padding: 11px 14px;
+      padding: 10px 8px;
       border-bottom: 3px solid var(--brand-yellow);
-      white-space: nowrap;
-      z-index: 2;
+      white-space: normal;
+      word-break: break-word;
+      line-height: 1.25;
+      vertical-align: middle;
     }
 
     thead th.num-header {
@@ -547,13 +665,24 @@
     }
 
     tbody td {
-      padding: 10px 14px;
+      padding: 9px 8px;
       border-bottom: 1px solid #EDF2F7;
       color: var(--brand-dark);
-      white-space: nowrap;
-      max-width: 280px;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      word-break: break-word;
+      line-height: 1.3;
+      vertical-align: middle;
+    }
+
+    tbody td:first-child,
+    thead th:first-child {
+      padding-left: 14px;
+      min-width: 120px;
+    }
+
+    tbody td:last-child,
+    thead th:last-child {
+      padding-right: 14px;
     }
 
     tbody tr:hover {
@@ -575,15 +704,15 @@
     }
 
     .badge-recovered {
-      background: var(--brand-sky-soft);
-      color: var(--brand-cerulean);
-      border: 1px solid var(--brand-sky);
+      background: #E8F4FD;
+      color: #0B5FA5;
+      border: 1px solid #7CC4FA;
     }
 
     .badge-partial {
-      background: var(--brand-yellow-soft);
-      color: var(--brand-charcoal);
-      border: 1px solid var(--brand-yellow);
+      background: #FFF6DC;
+      color: #9A6400;
+      border: 1px solid #F3C44D;
     }
 
     .badge-danger {
@@ -690,12 +819,13 @@
         </div>
       </div>
 
-      <!-- Individual Frames & Tables for Each PAR Category -->
+      <!-- PAR Category Buttons & On-Demand Frames -->
       <div class="par-categories-section">
         <div class="section-heading">
           <h2>PAR Categories Breakdown</h2>
-          <span class="section-meta">Drill-down summary per PAR bucket with client list Excel export</span>
+          <span class="section-meta">Click a PAR category button below to display its breakdown table</span>
         </div>
+        <div id="parCategoryButtons" class="category-btn-bar"></div>
         <div id="parCategoryFrames" class="category-frames-container"></div>
       </div>
     </div>
@@ -844,6 +974,7 @@
     const drillBreadcrumb = document.getElementById("drillBreadcrumb");
     const recoverySummaryHead = document.getElementById("recoverySummaryHead");
     const recoverySummaryBody = document.getElementById("recoverySummaryBody");
+    const parCategoryButtons = document.getElementById("parCategoryButtons");
     const parCategoryFrames = document.getElementById("parCategoryFrames");
 
     // State
@@ -852,6 +983,7 @@
     let parRawRows = [];
     let drillSelections = [];
     let categoryDrillStates = {};
+    let activeCategoryKey = null;
 
     let dq2RawRows = [];
     let parWarnings = [];
@@ -1049,29 +1181,31 @@
       const trHead = document.createElement("tr");
 
       const headerDefs = [
-        { label: currentLevel.label, align: "left" },
-        { label: "Recovered Accounts", align: "center" },
-        { label: "Recovered OLB", align: "center" },
-        { label: "Partial Pay Accounts", align: "center" },
-        { label: "Partial Pay OLB", align: "center" },
-        { label: "Total Count Collected", align: "center" },
-        { label: "Total Amount Collected", align: "center" }
+        { label: currentLevel.label, align: "left", shadeClass: "" },
+        { label: "Total Accounts", align: "center", shadeClass: "" },
+        { label: "Total OLB Principal", align: "center", shadeClass: "" },
+        { label: "Recovered Accounts", align: "center", shadeClass: "col-rec-acct" },
+        { label: "Recovered OLB", align: "center", shadeClass: "col-rec-olb" },
+        { label: "Partial Pay Accounts", align: "center", shadeClass: "col-part-acct" },
+        { label: "Partial Pay OLB", align: "center", shadeClass: "col-part-olb" },
+        { label: "Total Count Collected", align: "center", shadeClass: "" },
+        { label: "Total Amount Collected", align: "center", shadeClass: "" }
       ];
 
       headerDefs.forEach((col) => {
         const th = document.createElement("th");
         th.textContent = col.label;
-        if (col.align === "center") {
-          th.className = "num-header";
-        }
+        const classes = [];
+        if (col.align === "center") classes.push("num-header");
+        if (col.shadeClass) classes.push(col.shadeClass);
+        if (classes.length > 0) th.className = classes.join(" ");
         trHead.appendChild(th);
       });
 
       recoverySummaryHead.appendChild(trHead);
 
-      const matchingRows = parRawRows.filter((row) => {
-        const remark = row[REMARKS_IDX];
-        if (remark !== "Recovered" && remark !== "Partial Pay") return false;
+      // Filter PAR data rows matching current drill-down selections
+      const scopedParRows = parRawRows.filter((row) => {
         for (let i = 0; i < drillSelections.length; i++) {
           const levelColIdx = DRILL_LEVELS[i].colIdx;
           const rowVal = String(row[levelColIdx] ?? "").trim() || "(Blank)";
@@ -1081,21 +1215,27 @@
       });
 
       const groupsMap = new Map();
+      let grandTotalAccounts = 0;
+      let grandTotalOlbPrincipal = 0;
       let grandRecoveredCount = 0;
       let grandRecoveredOlb = 0;
       let grandPartialCount = 0;
       let grandPartialOlb = 0;
 
-      matchingRows.forEach((row) => {
+      scopedParRows.forEach((row) => {
         const rawGroupVal = String(row[currentLevel.colIdx] ?? "").trim();
         const groupKey = rawGroupVal || "(Blank)";
         const remark = row[REMARKS_IDX];
+        const principalNum = toNumber(row[OLB_PRINCIPAL_IDX]);
+        const safePrincipal = Number.isNaN(principalNum) ? 0 : principalNum;
         const olbMoveNum = toNumber(row[OLB_MOVEMENT_IDX]);
         const safeOlb = Number.isNaN(olbMoveNum) ? 0 : olbMoveNum;
 
         if (!groupsMap.has(groupKey)) {
           groupsMap.set(groupKey, {
             label: groupKey,
+            totalAccounts: 0,
+            totalOlbPrincipal: 0,
             recoveredCount: 0,
             recoveredOlb: 0,
             partialCount: 0,
@@ -1103,6 +1243,11 @@
           });
         }
         const entry = groupsMap.get(groupKey);
+
+        entry.totalAccounts += 1;
+        entry.totalOlbPrincipal += safePrincipal;
+        grandTotalAccounts += 1;
+        grandTotalOlbPrincipal += safePrincipal;
 
         if (remark === "Recovered") {
           entry.recoveredCount += 1;
@@ -1126,9 +1271,9 @@
       if (groupedList.length === 0) {
         const trEmpty = document.createElement("tr");
         const tdEmpty = document.createElement("td");
-        tdEmpty.colSpan = 7;
+        tdEmpty.colSpan = 9;
         tdEmpty.className = "empty-state";
-        tdEmpty.textContent = "No Recovered or Partial Pay records found for the current selection.";
+        tdEmpty.textContent = "No PAR records found for the current selection.";
         trEmpty.appendChild(tdEmpty);
         recoverySummaryBody.appendChild(trEmpty);
         return;
@@ -1155,23 +1300,35 @@
         }
         tr.appendChild(tdName);
 
+        const tdTotAcct = document.createElement("td");
+        tdTotAcct.className = "num-cell";
+        tdTotAcct.style.fontWeight = "700";
+        tdTotAcct.textContent = formatCountHideZero(item.totalAccounts);
+        tr.appendChild(tdTotAcct);
+
+        const tdTotPrin = document.createElement("td");
+        tdTotPrin.className = "num-cell";
+        tdTotPrin.style.fontWeight = "700";
+        tdTotPrin.textContent = formatCalculatedNumber(item.totalOlbPrincipal);
+        tr.appendChild(tdTotPrin);
+
         const tdRecCount = document.createElement("td");
-        tdRecCount.className = "num-cell";
+        tdRecCount.className = "num-cell col-rec-acct";
         tdRecCount.textContent = formatCountHideZero(item.recoveredCount);
         tr.appendChild(tdRecCount);
 
         const tdRecOlb = document.createElement("td");
-        tdRecOlb.className = "num-cell";
+        tdRecOlb.className = "num-cell col-rec-olb";
         tdRecOlb.textContent = formatCalculatedNumber(item.recoveredOlb);
         tr.appendChild(tdRecOlb);
 
         const tdPartCount = document.createElement("td");
-        tdPartCount.className = "num-cell";
+        tdPartCount.className = "num-cell col-part-acct";
         tdPartCount.textContent = formatCountHideZero(item.partialCount);
         tr.appendChild(tdPartCount);
 
         const tdPartOlb = document.createElement("td");
-        tdPartOlb.className = "num-cell";
+        tdPartOlb.className = "num-cell col-part-olb";
         tdPartOlb.textContent = formatCalculatedNumber(item.partialOlb);
         tr.appendChild(tdPartOlb);
 
@@ -1197,23 +1354,33 @@
       tdTotalLabel.textContent = "Total";
       trTotal.appendChild(tdTotalLabel);
 
+      const tdGrandTotAcct = document.createElement("td");
+      tdGrandTotAcct.className = "num-cell";
+      tdGrandTotAcct.textContent = formatCountHideZero(grandTotalAccounts);
+      trTotal.appendChild(tdGrandTotAcct);
+
+      const tdGrandTotPrin = document.createElement("td");
+      tdGrandTotPrin.className = "num-cell";
+      tdGrandTotPrin.textContent = formatCalculatedNumber(grandTotalOlbPrincipal);
+      trTotal.appendChild(tdGrandTotPrin);
+
       const tdTotalRecCount = document.createElement("td");
-      tdTotalRecCount.className = "num-cell";
+      tdTotalRecCount.className = "num-cell col-rec-acct";
       tdTotalRecCount.textContent = formatCountHideZero(grandRecoveredCount);
       trTotal.appendChild(tdTotalRecCount);
 
       const tdTotalRecOlb = document.createElement("td");
-      tdTotalRecOlb.className = "num-cell";
+      tdTotalRecOlb.className = "num-cell col-rec-olb";
       tdTotalRecOlb.textContent = formatCalculatedNumber(grandRecoveredOlb);
       trTotal.appendChild(tdTotalRecOlb);
 
       const tdTotalPartCount = document.createElement("td");
-      tdTotalPartCount.className = "num-cell";
+      tdTotalPartCount.className = "num-cell col-part-acct";
       tdTotalPartCount.textContent = formatCountHideZero(grandPartialCount);
       trTotal.appendChild(tdTotalPartCount);
 
       const tdTotalPartOlb = document.createElement("td");
-      tdTotalPartOlb.className = "num-cell";
+      tdTotalPartOlb.className = "num-cell col-part-olb";
       tdTotalPartOlb.textContent = formatCalculatedNumber(grandPartialOlb);
       trTotal.appendChild(tdTotalPartOlb);
 
@@ -1231,331 +1398,392 @@
     }
 
     function renderIndividualParCategoryFrames() {
+      parCategoryButtons.innerHTML = "";
       parCategoryFrames.innerHTML = "";
       const maxLevelIdx = DRILL_LEVELS.length - 1;
 
+      // Render a button for each PAR category
       PAR_CATEGORY_DEFINITIONS.forEach((catDef) => {
         const catKey = String(catDef.value);
-        if (!Array.isArray(categoryDrillStates[catKey])) {
-          categoryDrillStates[catKey] = [];
-        }
-        const selections = categoryDrillStates[catKey];
-        const activeLevelIdx = Math.min(selections.length, maxLevelIdx);
-        const currentLevel = DRILL_LEVELS[activeLevelIdx];
-        const canDrillFurther = activeLevelIdx < maxLevelIdx;
-
-        const categoryBaseRows = parRawRows.filter(
+        const categoryCount = parRawRows.filter(
           (row) => String(row[PAR_CATEGORIES_IDX]) === catKey
-        );
+        ).length;
 
-        const matchingRows = categoryBaseRows.filter((row) => {
-          for (let i = 0; i < selections.length; i++) {
-            const levelColIdx = DRILL_LEVELS[i].colIdx;
-            const rowVal = String(row[levelColIdx] ?? "").trim() || "(Blank)";
-            if (rowVal !== selections[i]) return false;
-          }
-          return true;
-        });
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `cat-toggle-btn${activeCategoryKey === catKey ? " active" : ""}`;
+        btn.setAttribute("aria-pressed", activeCategoryKey === catKey ? "true" : "false");
 
-        const cardEl = document.createElement("div");
-        cardEl.className = "summary-card category-card";
-        cardEl.setAttribute("data-cat", catKey);
+        const labelSpan = document.createElement("span");
+        labelSpan.textContent = catDef.title;
 
-        const headerEl = document.createElement("div");
-        headerEl.className = "summary-header";
+        const countSpan = document.createElement("span");
+        countSpan.className = "cat-count-pill";
+        countSpan.textContent = categoryCount.toLocaleString();
 
-        const titleWrap = document.createElement("div");
-        titleWrap.className = "summary-title-wrap";
+        btn.appendChild(labelSpan);
+        btn.appendChild(countSpan);
 
-        const titleH3 = document.createElement("h3");
-        titleH3.textContent = `${catDef.title} Summary`;
-
-        const badge = document.createElement("span");
-        badge.className = `badge ${catDef.badgeClass}`;
-        badge.textContent = catDef.value === SUPPLE_OVER_28_LABEL ? SUPPLE_OVER_28_LABEL : catDef.title;
-
-        const descSpan = document.createElement("span");
-        descSpan.className = "summary-desc";
-        descSpan.textContent = `— ${catDef.description}`;
-
-        titleWrap.appendChild(titleH3);
-        titleWrap.appendChild(badge);
-        titleWrap.appendChild(descSpan);
-
-        const resetBtnEl = document.createElement("button");
-        resetBtnEl.type = "button";
-        resetBtnEl.className = "btn btn-outline btn-sm";
-        resetBtnEl.textContent = "Reset to District";
-        resetBtnEl.style.display = selections.length > 0 ? "inline-flex" : "none";
-        resetBtnEl.addEventListener("click", () => {
-          categoryDrillStates[catKey] = [];
+        btn.addEventListener("click", () => {
+          activeCategoryKey = activeCategoryKey === catKey ? null : catKey;
           renderIndividualParCategoryFrames();
         });
 
-        headerEl.appendChild(titleWrap);
-        headerEl.appendChild(resetBtnEl);
+        parCategoryButtons.appendChild(btn);
+      });
 
-        const crumbEl = document.createElement("div");
-        crumbEl.className = "breadcrumb-bar";
-        renderBreadcrumbBar(crumbEl, selections, (nextSel) => {
-          categoryDrillStates[catKey] = nextSel;
-          renderIndividualParCategoryFrames();
-        });
+      // Do not display any table if no button is clicked
+      if (!activeCategoryKey) {
+        const placeholder = document.createElement("div");
+        placeholder.className = "category-placeholder";
+        placeholder.textContent = "Select a PAR category button above to view its summary table.";
+        parCategoryFrames.appendChild(placeholder);
+        return;
+      }
 
-        const wrapperEl = document.createElement("div");
-        wrapperEl.className = "table-wrapper";
+      const catDef = PAR_CATEGORY_DEFINITIONS.find(
+        (item) => String(item.value) === activeCategoryKey
+      );
+      if (!catDef) return;
 
-        const tableEl = document.createElement("table");
-        const theadEl = document.createElement("thead");
-        const tbodyEl = document.createElement("tbody");
+      const catKey = String(catDef.value);
+      if (!Array.isArray(categoryDrillStates[catKey])) {
+        categoryDrillStates[catKey] = [];
+      }
+      const selections = categoryDrillStates[catKey];
+      const activeLevelIdx = Math.min(selections.length, maxLevelIdx);
+      const currentLevel = DRILL_LEVELS[activeLevelIdx];
+      const canDrillFurther = activeLevelIdx < maxLevelIdx;
 
-        const trHead = document.createElement("tr");
-        const headerCols = [
-          { label: currentLevel.label, align: "left" },
-          { label: "Total Accounts", align: "center" },
-          { label: "Total OLB Principal", align: "center" },
-          { label: "Recovered Accounts", align: "center" },
-          { label: "Recovered OLB", align: "center" },
-          { label: "Partial Pay Accounts", align: "center" },
-          { label: "Partial Pay OLB", align: "center" },
-          { label: "Total Count Collected", align: "center" },
-          { label: "Total Amount Collected", align: "center" },
-          { label: "Client List", align: "center" }
-        ];
+      const categoryBaseRows = parRawRows.filter(
+        (row) => String(row[PAR_CATEGORIES_IDX]) === catKey
+      );
 
-        headerCols.forEach((col) => {
-          const th = document.createElement("th");
-          th.textContent = col.label;
-          if (col.align === "center") th.className = "num-header";
-          trHead.appendChild(th);
-        });
-        theadEl.appendChild(trHead);
+      const matchingRows = categoryBaseRows.filter((row) => {
+        for (let i = 0; i < selections.length; i++) {
+          const levelColIdx = DRILL_LEVELS[i].colIdx;
+          const rowVal = String(row[levelColIdx] ?? "").trim() || "(Blank)";
+          if (rowVal !== selections[i]) return false;
+        }
+        return true;
+      });
 
-        const groupsMap = new Map();
-        let grandTotalAccounts = 0;
-        let grandTotalOlbPrincipal = 0;
-        let grandRecoveredCount = 0;
-        let grandRecoveredOlb = 0;
-        let grandPartialCount = 0;
-        let grandPartialOlb = 0;
+      const cardEl = document.createElement("div");
+      cardEl.className = "summary-card category-card";
+      cardEl.setAttribute("data-cat", catKey);
 
-        matchingRows.forEach((row) => {
-          const rawGroupVal = String(row[currentLevel.colIdx] ?? "").trim();
-          const groupKey = rawGroupVal || "(Blank)";
-          const remark = row[REMARKS_IDX];
-          const principalNum = toNumber(row[OLB_PRINCIPAL_IDX]);
-          const olbMoveNum = toNumber(row[OLB_MOVEMENT_IDX]);
+      const headerEl = document.createElement("div");
+      headerEl.className = "summary-header";
 
-          const safePrincipal = Number.isNaN(principalNum) ? 0 : principalNum;
-          const safeMove = Number.isNaN(olbMoveNum) ? 0 : olbMoveNum;
+      const titleWrap = document.createElement("div");
+      titleWrap.className = "summary-title-wrap";
 
-          if (!groupsMap.has(groupKey)) {
-            groupsMap.set(groupKey, {
-              label: groupKey,
-              totalAccounts: 0,
-              totalOlbPrincipal: 0,
-              recoveredCount: 0,
-              recoveredOlb: 0,
-              partialCount: 0,
-              partialOlb: 0,
-              rows: []
-            });
-          }
+      const titleH3 = document.createElement("h3");
+      titleH3.textContent = `${catDef.title} Summary`;
 
-          const entry = groupsMap.get(groupKey);
-          entry.totalAccounts += 1;
-          entry.totalOlbPrincipal += safePrincipal;
+      const badge = document.createElement("span");
+      badge.className = `badge ${catDef.badgeClass}`;
+      badge.textContent = catDef.value === SUPPLE_OVER_28_LABEL ? SUPPLE_OVER_28_LABEL : catDef.title;
 
-          if (remark === "Recovered") {
-            entry.recoveredCount += 1;
-            entry.recoveredOlb += safeMove;
-            grandRecoveredCount += 1;
-            grandRecoveredOlb += safeMove;
-          } else if (remark === "Partial Pay") {
-            entry.partialCount += 1;
-            entry.partialOlb += safeMove;
-            grandPartialCount += 1;
-            grandPartialOlb += safeMove;
-          }
+      const descSpan = document.createElement("span");
+      descSpan.className = "summary-desc";
+      descSpan.textContent = `— ${catDef.description}`;
 
-          entry.rows.push(row);
+      titleWrap.appendChild(titleH3);
+      titleWrap.appendChild(badge);
+      titleWrap.appendChild(descSpan);
 
-          grandTotalAccounts += 1;
-          grandTotalOlbPrincipal += safePrincipal;
-        });
+      const headerActions = document.createElement("div");
+      headerActions.className = "header-actions";
 
-        const groupedList = Array.from(groupsMap.values()).sort((a, b) =>
-          a.label.localeCompare(b.label, undefined, { sensitivity: "base" })
-        );
+      const resetBtnEl = document.createElement("button");
+      resetBtnEl.type = "button";
+      resetBtnEl.className = "btn btn-outline btn-sm";
+      resetBtnEl.textContent = "Reset to District";
+      resetBtnEl.style.display = selections.length > 0 ? "inline-flex" : "none";
+      resetBtnEl.addEventListener("click", () => {
+        categoryDrillStates[catKey] = [];
+        renderIndividualParCategoryFrames();
+      });
 
-        if (groupedList.length === 0) {
-          const trEmpty = document.createElement("tr");
-          const tdEmpty = document.createElement("td");
-          tdEmpty.colSpan = 10;
-          tdEmpty.className = "empty-state";
-          tdEmpty.textContent = `No ${catDef.title} records found for the current selection.`;
-          trEmpty.appendChild(tdEmpty);
-          tbodyEl.appendChild(trEmpty);
-        } else {
-          groupedList.forEach((item) => {
-            const tr = document.createElement("tr");
-            if (canDrillFurther) {
-              tr.className = "drill-row";
-              tr.title = `Click to view ${DRILL_LEVELS[activeLevelIdx + 1].label}`;
-              tr.addEventListener("click", () => {
-                categoryDrillStates[catKey].push(item.label);
-                renderIndividualParCategoryFrames();
-              });
-            }
+      const closeTableBtn = document.createElement("button");
+      closeTableBtn.type = "button";
+      closeTableBtn.className = "btn btn-outline btn-sm";
+      closeTableBtn.textContent = "Hide Table";
+      closeTableBtn.addEventListener("click", () => {
+        activeCategoryKey = null;
+        renderIndividualParCategoryFrames();
+      });
 
-            const tdName = document.createElement("td");
-            tdName.textContent = item.label;
-            if (canDrillFurther) {
-              const hint = document.createElement("span");
-              hint.className = "drill-action";
-              hint.textContent = `→ ${DRILL_LEVELS[activeLevelIdx + 1].label}`;
-              tdName.appendChild(hint);
-            }
-            tr.appendChild(tdName);
+      headerActions.appendChild(resetBtnEl);
+      headerActions.appendChild(closeTableBtn);
 
-            const tdTotCount = document.createElement("td");
-            tdTotCount.className = "num-cell";
-            tdTotCount.style.fontWeight = "700";
-            tdTotCount.textContent = formatCountHideZero(item.totalAccounts);
-            tr.appendChild(tdTotCount);
+      headerEl.appendChild(titleWrap);
+      headerEl.appendChild(headerActions);
 
-            const tdTotPrin = document.createElement("td");
-            tdTotPrin.className = "num-cell";
-            tdTotPrin.style.fontWeight = "700";
-            tdTotPrin.textContent = formatCalculatedNumber(item.totalOlbPrincipal);
-            tr.appendChild(tdTotPrin);
+      const crumbEl = document.createElement("div");
+      crumbEl.className = "breadcrumb-bar";
+      renderBreadcrumbBar(crumbEl, selections, (nextSel) => {
+        categoryDrillStates[catKey] = nextSel;
+        renderIndividualParCategoryFrames();
+      });
 
-            const tdRecCount = document.createElement("td");
-            tdRecCount.className = "num-cell";
-            tdRecCount.textContent = formatCountHideZero(item.recoveredCount);
-            tr.appendChild(tdRecCount);
+      const wrapperEl = document.createElement("div");
+      wrapperEl.className = "table-wrapper";
 
-            const tdRecOlb = document.createElement("td");
-            tdRecOlb.className = "num-cell";
-            tdRecOlb.textContent = formatCalculatedNumber(item.recoveredOlb);
-            tr.appendChild(tdRecOlb);
+      const tableEl = document.createElement("table");
+      const theadEl = document.createElement("thead");
+      const tbodyEl = document.createElement("tbody");
 
-            const tdPartCount = document.createElement("td");
-            tdPartCount.className = "num-cell";
-            tdPartCount.textContent = formatCountHideZero(item.partialCount);
-            tr.appendChild(tdPartCount);
+      const trHead = document.createElement("tr");
+      const headerCols = [
+        { label: currentLevel.label, align: "left", shadeClass: "" },
+        { label: "Total Accounts", align: "center", shadeClass: "" },
+        { label: "Total OLB Principal", align: "center", shadeClass: "" },
+        { label: "Recovered Accounts", align: "center", shadeClass: "col-rec-acct" },
+        { label: "Recovered OLB", align: "center", shadeClass: "col-rec-olb" },
+        { label: "Partial Pay Accounts", align: "center", shadeClass: "col-part-acct" },
+        { label: "Partial Pay OLB", align: "center", shadeClass: "col-part-olb" },
+        { label: "Total Count Collected", align: "center", shadeClass: "" },
+        { label: "Total Amount Collected", align: "center", shadeClass: "" },
+        { label: "Client List", align: "center", shadeClass: "" }
+      ];
 
-            const tdPartOlb = document.createElement("td");
-            tdPartOlb.className = "num-cell";
-            tdPartOlb.textContent = formatCalculatedNumber(item.partialOlb);
-            tr.appendChild(tdPartOlb);
+      headerCols.forEach((col) => {
+        const th = document.createElement("th");
+        th.textContent = col.label;
+        const classes = [];
+        if (col.align === "center") classes.push("num-header");
+        if (col.shadeClass) classes.push(col.shadeClass);
+        if (classes.length > 0) th.className = classes.join(" ");
+        trHead.appendChild(th);
+      });
+      theadEl.appendChild(trHead);
 
-            const tdCountCollected = document.createElement("td");
-            tdCountCollected.className = "num-cell";
-            tdCountCollected.style.fontWeight = "700";
-            tdCountCollected.textContent = formatCountHideZero(item.recoveredCount + item.partialCount);
-            tr.appendChild(tdCountCollected);
+      const groupsMap = new Map();
+      let grandTotalAccounts = 0;
+      let grandTotalOlbPrincipal = 0;
+      let grandRecoveredCount = 0;
+      let grandRecoveredOlb = 0;
+      let grandPartialCount = 0;
+      let grandPartialOlb = 0;
 
-            const tdAmtCollected = document.createElement("td");
-            tdAmtCollected.className = "num-cell";
-            tdAmtCollected.style.fontWeight = "700";
-            tdAmtCollected.textContent = formatCalculatedNumber(item.recoveredOlb + item.partialOlb);
-            tr.appendChild(tdAmtCollected);
+      matchingRows.forEach((row) => {
+        const rawGroupVal = String(row[currentLevel.colIdx] ?? "").trim();
+        const groupKey = rawGroupVal || "(Blank)";
+        const remark = row[REMARKS_IDX];
+        const principalNum = toNumber(row[OLB_PRINCIPAL_IDX]);
+        const olbMoveNum = toNumber(row[OLB_MOVEMENT_IDX]);
 
-            const tdExport = document.createElement("td");
-            tdExport.className = "num-cell";
-            const exportRowBtn = document.createElement("button");
-            exportRowBtn.type = "button";
-            exportRowBtn.className = "btn btn-outline btn-sm";
-            exportRowBtn.textContent = "Export";
-            exportRowBtn.disabled = item.rows.length === 0;
-            exportRowBtn.addEventListener("click", (e) => {
-              e.stopPropagation();
-              exportClientList(`${catDef.title}_${currentLevel.label}_${item.label}`, item.rows);
-            });
-            tdExport.appendChild(exportRowBtn);
-            tr.appendChild(tdExport);
+        const safePrincipal = Number.isNaN(principalNum) ? 0 : principalNum;
+        const safeMove = Number.isNaN(olbMoveNum) ? 0 : olbMoveNum;
 
-            tbodyEl.appendChild(tr);
+        if (!groupsMap.has(groupKey)) {
+          groupsMap.set(groupKey, {
+            label: groupKey,
+            totalAccounts: 0,
+            totalOlbPrincipal: 0,
+            recoveredCount: 0,
+            recoveredOlb: 0,
+            partialCount: 0,
+            partialOlb: 0,
+            rows: []
           });
-
-          // Total Row
-          const trTotal = document.createElement("tr");
-          trTotal.className = "total-row";
-
-          const tdTotalLabel = document.createElement("td");
-          tdTotalLabel.textContent = "Total";
-          trTotal.appendChild(tdTotalLabel);
-
-          const tdGrandTotCount = document.createElement("td");
-          tdGrandTotCount.className = "num-cell";
-          tdGrandTotCount.textContent = formatCountHideZero(grandTotalAccounts);
-          trTotal.appendChild(tdGrandTotCount);
-
-          const tdGrandTotPrin = document.createElement("td");
-          tdGrandTotPrin.className = "num-cell";
-          tdGrandTotPrin.textContent = formatCalculatedNumber(grandTotalOlbPrincipal);
-          trTotal.appendChild(tdGrandTotPrin);
-
-          const tdGrandRecCount = document.createElement("td");
-          tdGrandRecCount.className = "num-cell";
-          tdGrandRecCount.textContent = formatCountHideZero(grandRecoveredCount);
-          trTotal.appendChild(tdGrandRecCount);
-
-          const tdGrandRecOlb = document.createElement("td");
-          tdGrandRecOlb.className = "num-cell";
-          tdGrandRecOlb.textContent = formatCalculatedNumber(grandRecoveredOlb);
-          trTotal.appendChild(tdGrandRecOlb);
-
-          const tdGrandPartCount = document.createElement("td");
-          tdGrandPartCount.className = "num-cell";
-          tdGrandPartCount.textContent = formatCountHideZero(grandPartialCount);
-          trTotal.appendChild(tdGrandPartCount);
-
-          const tdGrandPartOlb = document.createElement("td");
-          tdGrandPartOlb.className = "num-cell";
-          tdGrandPartOlb.textContent = formatCalculatedNumber(grandPartialOlb);
-          trTotal.appendChild(tdGrandPartOlb);
-
-          const tdGrandCountCollected = document.createElement("td");
-          tdGrandCountCollected.className = "num-cell";
-          tdGrandCountCollected.textContent = formatCountHideZero(grandRecoveredCount + grandPartialCount);
-          trTotal.appendChild(tdGrandCountCollected);
-
-          const tdGrandAmtCollected = document.createElement("td");
-          tdGrandAmtCollected.className = "num-cell";
-          tdGrandAmtCollected.textContent = formatCalculatedNumber(grandRecoveredOlb + grandPartialOlb);
-          trTotal.appendChild(tdGrandAmtCollected);
-
-          const tdGrandExport = document.createElement("td");
-          tdGrandExport.className = "num-cell";
-          const exportTotalBtn = document.createElement("button");
-          exportTotalBtn.type = "button";
-          exportTotalBtn.className = "btn btn-cerulean btn-sm";
-          exportTotalBtn.textContent = "Export All";
-          exportTotalBtn.disabled = matchingRows.length === 0;
-          exportTotalBtn.addEventListener("click", () => {
-            const scopeTag =
-              selections.length > 0
-                ? `${currentLevel.label}_${selections[selections.length - 1]}_All`
-                : "All_Districts";
-            exportClientList(`${catDef.title}_${scopeTag}`, matchingRows);
-          });
-          tdGrandExport.appendChild(exportTotalBtn);
-          trTotal.appendChild(tdGrandExport);
-
-          tbodyEl.appendChild(trTotal);
         }
 
-        tableEl.appendChild(theadEl);
-        tableEl.appendChild(tbodyEl);
-        wrapperEl.appendChild(tableEl);
+        const entry = groupsMap.get(groupKey);
+        entry.totalAccounts += 1;
+        entry.totalOlbPrincipal += safePrincipal;
 
-        cardEl.appendChild(headerEl);
-        cardEl.appendChild(crumbEl);
-        cardEl.appendChild(wrapperEl);
-        parCategoryFrames.appendChild(cardEl);
+        if (remark === "Recovered") {
+          entry.recoveredCount += 1;
+          entry.recoveredOlb += safeMove;
+          grandRecoveredCount += 1;
+          grandRecoveredOlb += safeMove;
+        } else if (remark === "Partial Pay") {
+          entry.partialCount += 1;
+          entry.partialOlb += safeMove;
+          grandPartialCount += 1;
+          grandPartialOlb += safeMove;
+        }
+
+        entry.rows.push(row);
+
+        grandTotalAccounts += 1;
+        grandTotalOlbPrincipal += safePrincipal;
       });
+
+      const groupedList = Array.from(groupsMap.values()).sort((a, b) =>
+        a.label.localeCompare(b.label, undefined, { sensitivity: "base" })
+      );
+
+      if (groupedList.length === 0) {
+        const trEmpty = document.createElement("tr");
+        const tdEmpty = document.createElement("td");
+        tdEmpty.colSpan = 10;
+        tdEmpty.className = "empty-state";
+        tdEmpty.textContent = `No ${catDef.title} records found for the current selection.`;
+        trEmpty.appendChild(tdEmpty);
+        tbodyEl.appendChild(trEmpty);
+      } else {
+        groupedList.forEach((item) => {
+          const tr = document.createElement("tr");
+          if (canDrillFurther) {
+            tr.className = "drill-row";
+            tr.title = `Click to view ${DRILL_LEVELS[activeLevelIdx + 1].label}`;
+            tr.addEventListener("click", () => {
+              categoryDrillStates[catKey].push(item.label);
+              renderIndividualParCategoryFrames();
+            });
+          }
+
+          const tdName = document.createElement("td");
+          tdName.textContent = item.label;
+          if (canDrillFurther) {
+            const hint = document.createElement("span");
+            hint.className = "drill-action";
+            hint.textContent = `→ ${DRILL_LEVELS[activeLevelIdx + 1].label}`;
+            tdName.appendChild(hint);
+          }
+          tr.appendChild(tdName);
+
+          const tdTotCount = document.createElement("td");
+          tdTotCount.className = "num-cell";
+          tdTotCount.style.fontWeight = "700";
+          tdTotCount.textContent = formatCountHideZero(item.totalAccounts);
+          tr.appendChild(tdTotCount);
+
+          const tdTotPrin = document.createElement("td");
+          tdTotPrin.className = "num-cell";
+          tdTotPrin.style.fontWeight = "700";
+          tdTotPrin.textContent = formatCalculatedNumber(item.totalOlbPrincipal);
+          tr.appendChild(tdTotPrin);
+
+          const tdRecCount = document.createElement("td");
+          tdRecCount.className = "num-cell col-rec-acct";
+          tdRecCount.textContent = formatCountHideZero(item.recoveredCount);
+          tr.appendChild(tdRecCount);
+
+          const tdRecOlb = document.createElement("td");
+          tdRecOlb.className = "num-cell col-rec-olb";
+          tdRecOlb.textContent = formatCalculatedNumber(item.recoveredOlb);
+          tr.appendChild(tdRecOlb);
+
+          const tdPartCount = document.createElement("td");
+          tdPartCount.className = "num-cell col-part-acct";
+          tdPartCount.textContent = formatCountHideZero(item.partialCount);
+          tr.appendChild(tdPartCount);
+
+          const tdPartOlb = document.createElement("td");
+          tdPartOlb.className = "num-cell col-part-olb";
+          tdPartOlb.textContent = formatCalculatedNumber(item.partialOlb);
+          tr.appendChild(tdPartOlb);
+
+          const tdCountCollected = document.createElement("td");
+          tdCountCollected.className = "num-cell";
+          tdCountCollected.style.fontWeight = "700";
+          tdCountCollected.textContent = formatCountHideZero(item.recoveredCount + item.partialCount);
+          tr.appendChild(tdCountCollected);
+
+          const tdAmtCollected = document.createElement("td");
+          tdAmtCollected.className = "num-cell";
+          tdAmtCollected.style.fontWeight = "700";
+          tdAmtCollected.textContent = formatCalculatedNumber(item.recoveredOlb + item.partialOlb);
+          tr.appendChild(tdAmtCollected);
+
+          const tdExport = document.createElement("td");
+          tdExport.className = "num-cell";
+          const exportRowBtn = document.createElement("button");
+          exportRowBtn.type = "button";
+          exportRowBtn.className = "btn btn-outline btn-sm";
+          exportRowBtn.textContent = "Export";
+          exportRowBtn.disabled = item.rows.length === 0;
+          exportRowBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            exportClientList(`${catDef.title}_${currentLevel.label}_${item.label}`, item.rows);
+          });
+          tdExport.appendChild(exportRowBtn);
+          tr.appendChild(tdExport);
+
+          tbodyEl.appendChild(tr);
+        });
+
+        // Total Row
+        const trTotal = document.createElement("tr");
+        trTotal.className = "total-row";
+
+        const tdTotalLabel = document.createElement("td");
+        tdTotalLabel.textContent = "Total";
+        trTotal.appendChild(tdTotalLabel);
+
+        const tdGrandTotCount = document.createElement("td");
+        tdGrandTotCount.className = "num-cell";
+        tdGrandTotCount.textContent = formatCountHideZero(grandTotalAccounts);
+        trTotal.appendChild(tdGrandTotCount);
+
+        const tdGrandTotPrin = document.createElement("td");
+        tdGrandTotPrin.className = "num-cell";
+        tdGrandTotPrin.textContent = formatCalculatedNumber(grandTotalOlbPrincipal);
+        trTotal.appendChild(tdGrandTotPrin);
+
+        const tdGrandRecCount = document.createElement("td");
+        tdGrandRecCount.className = "num-cell col-rec-acct";
+        tdGrandRecCount.textContent = formatCountHideZero(grandRecoveredCount);
+        trTotal.appendChild(tdGrandRecCount);
+
+        const tdGrandRecOlb = document.createElement("td");
+        tdGrandRecOlb.className = "num-cell col-rec-olb";
+        tdGrandRecOlb.textContent = formatCalculatedNumber(grandRecoveredOlb);
+        trTotal.appendChild(tdGrandRecOlb);
+
+        const tdGrandPartCount = document.createElement("td");
+        tdGrandPartCount.className = "num-cell col-part-acct";
+        tdGrandPartCount.textContent = formatCountHideZero(grandPartialCount);
+        trTotal.appendChild(tdGrandPartCount);
+
+        const tdGrandPartOlb = document.createElement("td");
+        tdGrandPartOlb.className = "num-cell col-part-olb";
+        tdGrandPartOlb.textContent = formatCalculatedNumber(grandPartialOlb);
+        trTotal.appendChild(tdGrandPartOlb);
+
+        const tdGrandCountCollected = document.createElement("td");
+        tdGrandCountCollected.className = "num-cell";
+        tdGrandCountCollected.textContent = formatCountHideZero(grandRecoveredCount + grandPartialCount);
+        trTotal.appendChild(tdGrandCountCollected);
+
+        const tdGrandAmtCollected = document.createElement("td");
+        tdGrandAmtCollected.className = "num-cell";
+        tdGrandAmtCollected.textContent = formatCalculatedNumber(grandRecoveredOlb + grandPartialOlb);
+        trTotal.appendChild(tdGrandAmtCollected);
+
+        const tdGrandExport = document.createElement("td");
+        tdGrandExport.className = "num-cell";
+        const exportTotalBtn = document.createElement("button");
+        exportTotalBtn.type = "button";
+        exportTotalBtn.className = "btn btn-cerulean btn-sm";
+        exportTotalBtn.textContent = "Export All";
+        exportTotalBtn.disabled = matchingRows.length === 0;
+        exportTotalBtn.addEventListener("click", () => {
+          const scopeTag =
+            selections.length > 0
+              ? `${currentLevel.label}_${selections[selections.length - 1]}_All`
+              : "All_Districts";
+          exportClientList(`${catDef.title}_${scopeTag}`, matchingRows);
+        });
+        tdGrandExport.appendChild(exportTotalBtn);
+        trTotal.appendChild(tdGrandExport);
+
+        tbodyEl.appendChild(trTotal);
+      }
+
+      tableEl.appendChild(theadEl);
+      tableEl.appendChild(tbodyEl);
+      wrapperEl.appendChild(tableEl);
+
+      cardEl.appendChild(headerEl);
+      cardEl.appendChild(crumbEl);
+      cardEl.appendChild(wrapperEl);
+      parCategoryFrames.appendChild(cardEl);
     }
 
     function mapMatrixToRows(dataMatrix, headerRowIndex, mode) {
@@ -1883,6 +2111,7 @@
 
     function loadParSheet(sheetName) {
       drillSelections = [];
+      activeCategoryKey = null;
       resetCategoryDrillStates();
 
       const worksheet = workbook.Sheets[sheetName];
@@ -1976,6 +2205,7 @@
       parHeaders = [...PAR_DISPLAY_COLUMNS];
       parRawRows = [];
       drillSelections = [];
+      activeCategoryKey = null;
       resetCategoryDrillStates();
 
       dq2RawRows = [];
