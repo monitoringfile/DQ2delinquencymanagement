@@ -498,6 +498,7 @@
 
     .header-actions {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
@@ -806,7 +807,15 @@
             <span class="badge badge-recovered">Recovered</span>
             <span class="badge badge-partial">Partial Pay</span>
           </div>
-          <button type="button" id="resetDrillBtn" class="btn btn-outline btn-sm" style="display: none;">Reset to District</button>
+          <div class="header-actions">
+            <button type="button" id="exportPartialOverallBtn" class="btn btn-yellow btn-sm" disabled>
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+              </svg>
+              Export Partial Pay
+            </button>
+            <button type="button" id="resetDrillBtn" class="btn btn-outline btn-sm" style="display: none;">Reset to District</button>
+          </div>
         </div>
         <div id="drillBreadcrumb" class="breadcrumb-bar">
           <span class="crumb-current">District</span>
@@ -970,6 +979,7 @@
     const welcomePanel = document.getElementById("welcomePanel");
 
     const parWorkspace = document.getElementById("parWorkspace");
+    const exportPartialOverallBtn = document.getElementById("exportPartialOverallBtn");
     const resetDrillBtn = document.getElementById("resetDrillBtn");
     const drillBreadcrumb = document.getElementById("drillBreadcrumb");
     const recoverySummaryHead = document.getElementById("recoverySummaryHead");
@@ -982,6 +992,7 @@
     let parHeaders = [...PAR_DISPLAY_COLUMNS];
     let parRawRows = [];
     let drillSelections = [];
+    let currentScopedPartialRows = [];
     let categoryDrillStates = {};
     let activeCategoryKey = null;
 
@@ -1213,6 +1224,18 @@
         }
         return true;
       });
+
+      // Capture Partial Pay accounts in current scope for export
+      currentScopedPartialRows = scopedParRows.filter(
+        (row) => row[REMARKS_IDX] === "Partial Pay"
+      );
+      exportPartialOverallBtn.disabled = currentScopedPartialRows.length === 0;
+      exportPartialOverallBtn.innerHTML = `
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+        </svg>
+        Export Partial Pay${currentScopedPartialRows.length > 0 ? ` (${currentScopedPartialRows.length.toLocaleString()})` : ""}
+      `;
 
       const groupsMap = new Map();
       let grandTotalAccounts = 0;
@@ -2111,6 +2134,7 @@
 
     function loadParSheet(sheetName) {
       drillSelections = [];
+      currentScopedPartialRows = [];
       activeCategoryKey = null;
       resetCategoryDrillStates();
 
@@ -2144,6 +2168,18 @@
       refreshWarnings();
       syncCrossTableLookups();
     }
+
+    // Export Partial Pay accounts in current Over All PAR Summary scope
+    exportPartialOverallBtn.addEventListener("click", () => {
+      if (currentScopedPartialRows.length === 0) return;
+
+      const scopeTag =
+        drillSelections.length > 0
+          ? `${DRILL_LEVELS[drillSelections.length - 1].label}_${drillSelections[drillSelections.length - 1]}`
+          : "All_Districts";
+
+      exportClientList(`Overall_Partial_Pay_${scopeTag}`, currentScopedPartialRows);
+    });
 
     // Drill-down reset button
     resetDrillBtn.addEventListener("click", () => {
@@ -2205,6 +2241,7 @@
       parHeaders = [...PAR_DISPLAY_COLUMNS];
       parRawRows = [];
       drillSelections = [];
+      currentScopedPartialRows = [];
       activeCategoryKey = null;
       resetCategoryDrillStates();
 
@@ -2233,3 +2270,4 @@
   </script>
 </body>
 </html>
+```[cite: 1]
