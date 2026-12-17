@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DQ2 Delinquency Management</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23231F20'/%3E%3Crect x='3' y='3' width='58' height='58' rx='12' fill='none' stroke='%23FDB813' stroke-width='2.5'/%3E%3Cpath d='M4 50h56v10H4z' fill='%230072CE' opacity='0.22'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif' font-weight='900' font-size='24' letter-spacing='-0.04em' fill='%23FDB813'%3EDQ2%3C/text%3E%3C/svg%3E"
+  />
   <!-- SheetJS for parsing .xlsx and .csv files -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
@@ -1016,6 +1021,14 @@
       return String(str ?? "").trim().toLowerCase();
     }
 
+    function isActiveStatus(updatedStatus) {
+      return String(updatedStatus ?? "").trim().toLowerCase() === "active";
+    }
+
+    function isOldParRecovery(updatedStatus) {
+      return String(updatedStatus ?? "").trim().toLowerCase() === "old par recovery";
+    }
+
     function toNumber(val) {
       if (typeof val === "number") return Number.isFinite(val) ? val : NaN;
       const cleaned = String(val ?? "").replace(/,/g, "").trim();
@@ -1092,7 +1105,7 @@
     }
 
     function computeOlbMovement(updatedStatus, olbPrincipalRaw, olbFromDq2Raw) {
-      if (updatedStatus === "Active") {
+      if (isActiveStatus(updatedStatus)) {
         const p = toNumber(olbPrincipalRaw);
         return Number.isNaN(p) ? "" : formatCalculatedNumber(p);
       }
@@ -1104,7 +1117,7 @@
     }
 
     function computeParRowRemarks(updatedStatus, olbMovementRaw) {
-      if (updatedStatus === "Old PAR Recovery") {
+      if (isOldParRecovery(updatedStatus) || isActiveStatus(updatedStatus)) {
         return "Recovered";
       }
       const olbMove = toNumber(olbMovementRaw);
